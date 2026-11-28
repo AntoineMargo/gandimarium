@@ -17,9 +17,12 @@
 [sub_resource type="Resource" id="Resource_l4g64"]
 script = ExtResource("5_qkju1")
 texture = ExtResource("6_c2c0a")
-scale_min = 0.02
-scale_max = 0.02
+amount = 30
+scale_min = 0.030000000000000002
+scale_max = 0.015
 colour = Color(0, 1, 1, 1)
+pulse_on_time = 0.09999999999999999
+pulse_off_time = 5.0
 metadata/_custom_type_script = "uid://bpcwimj6g726h"
 
 [sub_resource type="Resource" id="Resource_r34ii"]
@@ -27,12 +30,12 @@ script = ExtResource("5_c2c0a")
 sprite = ExtResource("6_c2c0a")
 sprite_scale = 0.05
 colour = Color(0, 1, 1, 1)
-speed = 700.0
-trajectory_arc = 35.0
-trajectory_randomness = 1.0
-trajectory_direction_randomness = 0.5
-wobble_amplitude = 5.0
+speed = 900.0
 particles = Array[ExtResource("5_qkju1")]([SubResource("Resource_l4g64")])
+trajectory_arc = 35.0
+wobble_amplitude = 5.0
+fade_in_time = 0.1
+fade_out_time = 0.05
 metadata/_custom_type_script = "uid://bhnkg8gkt5lg3"
 
 [sub_resource type="Resource" id="Resource_e6eo3"]

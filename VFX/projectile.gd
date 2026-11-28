@@ -4,12 +4,15 @@ class_name Projectile
 signal hit
 signal finished
 
+const PATH_SEGMENTS: int = 100
+
 # Config
 
 var sprite: Texture2D
 var sprite_scale: float = 1.0
 var colour: Color = Color(1.0, 1.0, 1.0, 1.0)
 var speed: float = 800.0
+var velocity_curve: Curve
 
 var trajectory_arc: float = 0.0
 var trajectory_randomness: float = 0.0
@@ -17,12 +20,25 @@ var trajectory_direction_randomness: float = 0.0
 var wobble_amplitude: float = 0.0
 var wobble_frequency: float = 3.0
 
-#var trail_length: int = 12
-#var trail_width: int = 1
-#var trail_width_curve: Curve
-#var trail_colour: Color = Color(1.0, 1.0, 1.0, 1.0)
+var scale_growth_per_second: float = 0.0
+var fade_in_time: float = 0.0
+var fade_out_time: float = 0.0
+
+var path_distances: PackedFloat32Array = PackedFloat32Array()
+var total_path_length: float = 0.0
+var distance_travelled: float = 0.0
+var path_segment_index: int = 1
+
+var initial_rotation: float = 0.0
+var rotation_speed: float = 0.0
+var rotation_curve: Curve
+
+var target_tile: Vector3i
+var activity_context: ActivityContext
 
 # Runtime
+
+@onready var projectile_sprite: Sprite2D = $Sprite2D
 
 var hit_effect_scene: PackedScene = null
 var target = null
@@ -35,8 +51,140 @@ var launch_position: Vector2
 var destination_position: Vector2
 var trajectory_offset: Vector2
 var trajectory_progress: float = 0.0
+var trajectory_duration: float = 0.0
 var wobble_phase: float = 0.0
-var trail_points: Array[Vector2] = []
+
+var is_flying: bool = false
+
+
+func get_trajectory_position(progress: float) -> Vector2:
+	var control_point: Vector2 = (
+		launch_position
+		+ (destination_position - launch_position) * 0.5
+		+ trajectory_offset
+	)
+
+	var p: Vector2 = (
+		(1.0 - progress) * (1.0 - progress) * launch_position
+		+ 2.0 * (1.0 - progress) * progress * control_point
+		+ progress * progress * destination_position
+	)
+
+	if wobble_amplitude > 0.0:
+		var direction: Vector2 = (
+			destination_position - launch_position
+		).normalized()
+
+		var perpendicular: Vector2 = Vector2(
+			-direction.y,
+			direction.x
+		)
+
+		var wobble: float = (
+			sin(progress * wobble_frequency * TAU + wobble_phase)
+			* sin(progress * PI)
+			* wobble_amplitude
+		)
+
+		p += perpendicular * wobble
+
+	return p
+
+
+func animate_projectile_visual(duration: float) -> void:
+	var sprite_node: Sprite2D = $Sprite2D
+
+	# Scale expansion.
+	if scale_growth_per_second != 0.0:
+		var initial_scale: Vector2 = sprite_node.scale
+		var final_scale: Vector2 = initial_scale + Vector2.ONE * scale_growth_per_second * duration
+
+		var scale_tween = create_tween()
+		scale_tween.tween_property(
+			sprite_node,
+			"scale",
+			final_scale,
+			duration
+		).set_trans(Tween.TRANS_LINEAR)
+
+	# Fade in.
+	if fade_in_time > 0.0:
+		var fade_in_duration: float = min(fade_in_time, duration)
+
+		sprite_node.modulate.a = 0.0
+
+		var fade_in_tween = create_tween()
+		fade_in_tween.tween_property(
+			sprite_node,
+			"modulate:a",
+			1.0,
+			fade_in_duration
+		).set_trans(Tween.TRANS_LINEAR)
+
+	# Fade out.
+	if fade_out_time > 0.0:
+		var fade_duration: float = min(fade_out_time, duration)
+		var fade_start: float = duration - fade_duration
+
+		var fade_out_tween = create_tween()
+		fade_out_tween.tween_property(
+			sprite_node,
+			"modulate:a",
+			0.0,
+			fade_duration
+		).set_delay(fade_start).set_trans(Tween.TRANS_LINEAR)
+
+
+func setup_pulse(emitter: GPUParticles2D, config: ParticleConfig) -> void:
+	var timer: Timer = Timer.new()
+	timer.name = "ParticlePulseTimer"
+	timer.one_shot = true
+	timer.set_meta("pulse_emitter", emitter)
+	timer.set_meta("pulse_config", config)
+
+	add_child(timer)
+
+	emitter.set_meta("pulse_active", false)
+
+	timer.timeout.connect(_on_pulse_timer_timeout.bind(emitter, config, timer))
+
+	if is_inside_tree():
+		if config.pulse_start_delay > 0.0:
+			timer.wait_time = config.pulse_start_delay
+			timer.start()
+		else:
+			start_pulse(emitter, config, timer)
+
+
+func start_pulse(
+	emitter: GPUParticles2D,
+	config: ParticleConfig,
+	timer: Timer
+) -> void:
+	emitter.set_meta("pulse_active", true)
+	emitter.emitting = true
+
+	timer.wait_time = config.pulse_on_time
+	timer.start()
+
+
+func _on_pulse_timer_timeout(emitter: GPUParticles2D, config: ParticleConfig, timer: Timer) -> void:
+	var pulse_active: bool = emitter.get_meta("pulse_active")
+
+	if pulse_active:
+		# End the pulse.
+		emitter.set_meta("pulse_active", false)
+		emitter.emitting = false
+
+		timer.wait_time = config.pulse_off_time
+	else:
+		# Begin the next pulse.
+		emitter.set_meta("pulse_active", true)
+		emitter.emitting = true
+
+		timer.wait_time = config.pulse_on_time
+
+	timer.start()
 
 
 func setup_particles(proj_config: ProjConfig) -> void:
@@ -86,7 +234,11 @@ func setup_particles(proj_config: ProjConfig) -> void:
 		emitter.name = "ParticleEmitter_%d" % get_child_count()
 
 		add_child(emitter)
-		emitter.emitting = true
+
+		if config.pulse_enabled:
+			setup_pulse(emitter, config)
+		else:
+			emitter.emitting = true
 
 
 func configure(config: ProjConfig) -> void:
@@ -94,11 +246,20 @@ func configure(config: ProjConfig) -> void:
 	sprite_scale = config.sprite_scale
 	colour = config.colour
 	speed = config.speed
+	velocity_curve = config.velocity_curve
 	trajectory_arc = config.trajectory_arc
 	trajectory_randomness = config.trajectory_randomness
 	trajectory_direction_randomness = config.trajectory_direction_randomness
 	wobble_amplitude = config.wobble_amplitude
 	wobble_frequency = config.wobble_frequency
+	
+	scale_growth_per_second = config.scale_growth_per_second
+	fade_in_time = config.fade_in_time
+	fade_out_time = config.fade_out_time
+	
+	initial_rotation = config.initial_rotation
+	rotation_speed = config.rotation_speed
+	rotation_curve = config.rotation_curve
 
 	$Sprite2D.texture = sprite
 	$Sprite2D.modulate = colour
@@ -107,56 +268,17 @@ func configure(config: ProjConfig) -> void:
 	setup_particles(config)
 
 
-@warning_ignore("shadowed_variable_base_class")
-func make_particles(
-	pos: Vector2,
-	direction: Vector2 = Vector2.UP,
-	amount: int = 20,
-	lifetime: float = 0.5,
-	velocity: float = 100.0,
-	spread: float = 180.0,
-	scale: float = 0.15,
-	burst_colour: Color = Color.WHITE
-) -> void:
-
-	var particles = GPUParticles2D.new()
-	@warning_ignore("shadowed_variable_base_class")
-	var material = ParticleProcessMaterial.new()
-
-	particles.texture = sprite
-	particles.amount = amount
-	particles.lifetime = lifetime
-	particles.one_shot = true
-	particles.explosiveness = 1.0
-	particles.emitting = false
-	particles.modulate = burst_colour
-
-	material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINT
-	material.direction = Vector3(direction.x, direction.y, 0.0)
-	material.spread = spread
-	material.initial_velocity_min = velocity * 0.5
-	material.initial_velocity_max = velocity
-	material.gravity = Vector3.ZERO
-	material.scale_min = scale * 0.5
-	material.scale_max = scale
-
-	particles.process_material = material
-
-	particles.global_position = pos
-	particles.finished.connect(particles.queue_free)
-
-	get_parent().add_child(particles)
-	particles.emitting = true
-
-
 func detach_particles() -> void:
 	var particle_parent = get_parent()
 
 	for child in get_children():
-		if child is GPUParticles2D:
+		if child is Timer and child.name == "ParticlePulseTimer":
+			child.stop()
+			child.queue_free()
+
+		elif child is GPUParticles2D:
 			child.emitting = false
 			child.reparent(particle_parent, true)
-
 			get_tree().create_timer(child.lifetime).timeout.connect(child.queue_free)
 
 
@@ -207,7 +329,7 @@ func launch_with_payload(ctx: ActivityContext):
 		launch(ctx.user.get_coords(), ctx.target, ctx)
 
 
-func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext):
+func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> void:
 	var wm = Global.world_manager
 	var from_pos: Vector2 = wm.tile_to_pixels(from_tile)
 	var to_pos: Vector2 = wm.tile_to_pixels(to_tile)
@@ -216,75 +338,133 @@ func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext):
 	destination_position = to_pos
 	global_position = from_pos
 
-	var direction = (to_pos - from_pos).normalized()
-	var perpendicular = Vector2(-direction.y, direction.x)
+	target_tile = to_tile
+	activity_context = ctx
 
-	var arc_magnitude = trajectory_arc
+	var direction: Vector2 = (to_pos - from_pos).normalized()
+	var perpendicular: Vector2 = Vector2(-direction.y, direction.x)
 
-	# Randomize arc magnitude.
+	var arc_magnitude: float = trajectory_arc
+
 	if trajectory_randomness > 0.0:
 		arc_magnitude *= randf_range(
 			1.0 - trajectory_randomness,
 			1.0 + trajectory_randomness
 		)
 
-	# Occasionally reverse arc direction.
 	if randf() < trajectory_direction_randomness:
 		arc_magnitude *= -1.0
 
 	trajectory_offset = perpendicular * arc_magnitude
-
 	wobble_phase = randf() * TAU
 
 	look_at(to_pos)
 
-	var distance = from_pos.distance_to(to_pos)
-	var duration = distance / speed
+	projectile_sprite.rotation = deg_to_rad(initial_rotation)
 
-	var tween = create_tween()
-	tween.tween_method(
-		_update_trajectory,
-		0.0,
-		1.0,
-		duration
-	).set_trans(Tween.TRANS_LINEAR)
+	build_path_lookup()
 
-	tween.finished.connect(_on_hit.bind(to_tile, ctx))
+	distance_travelled = 0.0
+	path_segment_index = 1
+
+	if total_path_length <= 0.0:
+		update_trajectory(1.0)
+		_on_hit(target_tile, activity_context)
+		return
+
+	is_flying = true
 
 
-func _update_trajectory(progress: float):
+func update_trajectory(progress: float) -> void:
 	trajectory_progress = progress
+	global_position = get_trajectory_position(progress)
 
-	var control_point = (
-		launch_position
-		+ (destination_position - launch_position) * 0.5
-		+ trajectory_offset
+
+func build_path_lookup() -> void:
+	path_distances.resize(PATH_SEGMENTS + 1)
+	path_distances[0] = 0.0
+
+	var previous_position: Vector2 = get_trajectory_position(0.0)
+	var accumulated_distance: float = 0.0
+
+	for i in range(1, PATH_SEGMENTS + 1):
+		var progress: float = float(i) / float(PATH_SEGMENTS)
+		var current_position: Vector2 = get_trajectory_position(progress)
+
+		accumulated_distance += previous_position.distance_to(current_position)
+		path_distances[i] = accumulated_distance
+
+		previous_position = current_position
+
+	total_path_length = accumulated_distance
+
+
+func _process(delta: float) -> void:
+	if not is_flying:
+		return
+
+	var progress: float = distance_travelled / total_path_length
+
+	var velocity_multiplier: float = 1.0
+	if velocity_curve:
+		velocity_multiplier = maxf(0.0, velocity_curve.sample(progress))
+
+	var rotation_multiplier: float = 1.0
+	if rotation_curve:
+		rotation_multiplier = rotation_curve.sample(progress)
+
+	distance_travelled += speed * velocity_multiplier * delta
+
+	projectile_sprite.rotation += deg_to_rad(
+		rotation_speed * rotation_multiplier * delta
 	)
 
-	# Quadratic Bézier interpolation
-	var p = (
-		(1.0 - progress) * (1.0 - progress) * launch_position
-		+ 2.0 * (1.0 - progress) * progress * control_point
-		+ progress * progress * destination_position
+	if distance_travelled >= total_path_length:
+		distance_travelled = total_path_length
+		update_trajectory(1.0)
+		is_flying = false
+		_on_hit(target_tile, activity_context)
+		return
+
+	# Find the lookup-table segment containing the current distance.
+	while (
+		path_segment_index < PATH_SEGMENTS
+		and path_distances[path_segment_index] < distance_travelled
+	):
+		path_segment_index += 1
+
+	var previous_distance: float = path_distances[path_segment_index - 1]
+	var next_distance: float = path_distances[path_segment_index]
+
+	var segment_progress: float = (
+		(distance_travelled - previous_distance)
+		/ (next_distance - previous_distance)
 	)
 
-	# Optional wobble
-	if wobble_amplitude > 0.0:
-		var direction = (destination_position - launch_position).normalized()
-		var perpendicular = Vector2(-direction.y, direction.x)
+	var previous_t: float = (
+		float(path_segment_index - 1) / float(PATH_SEGMENTS)
+	)
+	var next_t: float = (
+		float(path_segment_index) / float(PATH_SEGMENTS)
+	)
 
-		var wobble = sin(
-			progress * wobble_frequency * TAU + wobble_phase
-		) * sin(progress * PI) * wobble_amplitude
+	var trajectory_parameter: float = lerpf(
+		previous_t,
+		next_t,
+		segment_progress
+	)
 
-		p += perpendicular * wobble
-
-	global_position = p
-
-
-func _process(_delta: float):
-	return
+	update_trajectory(trajectory_parameter)
 
 
 func _ready() -> void:
-	pass
+	for child in get_children():
+		if child is Timer and child.name == "ParticlePulseTimer":
+			var emitter: GPUParticles2D = child.get_meta("pulse_emitter")
+			var config: ParticleConfig = child.get_meta("pulse_config")
+
+			if config.pulse_start_delay > 0.0:
+				child.wait_time = config.pulse_start_delay
+				child.start()
+			else:
+				start_pulse(emitter, config, child)

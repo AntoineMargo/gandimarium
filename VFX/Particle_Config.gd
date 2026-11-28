@@ -54,3 +54,15 @@ class_name ParticleConfig
 ## 0 = particles are emitted evenly throughout the emission cycle.
 ## 1 = particles are emitted together in a burst.
 @export_range(0.0, 1.0, 0.01) var explosiveness: float = 0.0
+
+## Enables periodic pulsing.
+@export var pulse_enabled: bool = false
+
+## 0.01–10 seconds: how long the emitter emits during each pulse.
+@export_range(0.01, 10.0, 0.01) var pulse_on_time: float = 0.2
+
+## 0.01–10 seconds: how long the emitter rests between pulses.
+@export_range(0.01, 10.0, 0.01) var pulse_off_time: float = 0.8
+
+## 0–10 seconds: delay before the first pulse begins.
+@export_range(0.0, 10.0, 0.01) var pulse_start_delay: float = 0.0
