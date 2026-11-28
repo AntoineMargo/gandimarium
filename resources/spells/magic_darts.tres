@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_0hifr"]
 [ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_jiqyk"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_0hifr"]
-[ext_resource type="PackedScene" uid="uid://bm40yjohcu4wn" path="res://VFX/projectile.tscn" id="4_r3c7v"]
 [ext_resource type="Script" uid="uid://bhnkg8gkt5lg3" path="res://VFX/proj_config.gd" id="5_c2c0a"]
 [ext_resource type="Script" uid="uid://bpcwimj6g726h" path="res://VFX/Particle_Config.gd" id="5_qkju1"]
 [ext_resource type="Texture2D" uid="uid://bl0e5w6ym6n2b" path="res://art/particles/flare_13.png" id="6_c2c0a"]
@@ -18,10 +17,10 @@
 script = ExtResource("5_qkju1")
 texture = ExtResource("6_c2c0a")
 amount = 30
-scale_min = 0.030000000000000002
+scale_min = 0.03
 scale_max = 0.015
 colour = Color(0, 1, 1, 1)
-pulse_on_time = 0.09999999999999999
+pulse_on_time = 0.1
 pulse_off_time = 5.0
 metadata/_custom_type_script = "uid://bpcwimj6g726h"
 
@@ -50,6 +49,7 @@ metadata/_custom_type_script = "uid://otrxaros8gk8"
 
 [sub_resource type="Resource" id="Resource_errbm"]
 script = ExtResource("8_mfknl")
+use_projectile = true
 projectile_config = SubResource("Resource_r34ii")
 projectile_batch_mode = false
 name = "Magic Darts"

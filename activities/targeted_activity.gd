@@ -1,11 +1,12 @@
 extends Activity
 class_name TargetedActivity
 
-#@export var projectile: PackedScene = null
-@export var projectile: PackedScene = preload("res://VFX/projectile.tscn")
+@export var use_projectile: bool = false
 @export var projectile_config: ProjConfig
 @export var projectile_batch_mode: bool = true
 @export var number_of_targets: int = 1
+
+var projectile: PackedScene = preload("res://VFX/projectile.tscn")
 var number_of_targets_left = 0
 var cm = null
 var wm = null
@@ -254,7 +255,7 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 					else:
 						frozen_ctx.delayed_calls.append(func(): effect.apply(self, frozen_ctx.user, frozen_ctx.degree))
 
-			if projectile:
+			if use_projectile:
 				if shape == Enums.Shape.BURST:
 					if projectile_batch_mode:
 						for delayed_call in frozen_ctx.delayed_calls:
@@ -273,7 +274,7 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 				for delayed_call in frozen_ctx.delayed_calls:
 					delayed_call.call()
 
-		if projectile and projectile_batch_mode:
+		if use_projectile and projectile_batch_mode:
 			if shape == Enums.Shape.BURST:
 				# firing a single projectile for all the calls (effects to targets) loaded into batch_ctx
 				fire_projectile(batch_ctx)
