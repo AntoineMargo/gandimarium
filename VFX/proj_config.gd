@@ -1,8 +1,15 @@
 extends Resource
 class_name ProjConfig
 
-## Texture used for the projectile's main visual.
-@export var sprite: Texture2D
+### Texture used for the projectile's main visual.
+#@export var sprite: Texture2D
+
+
+#@export_group("Sprite Animation")
+@export var sprite_frames: SpriteFrames
+#@export var animation_name: StringName = &"default"
+@export var animation_speed: float = 1.0
+
 
 ## 0.01–5.0: multiplier applied to the sprite's original size.
 @export_range(0.01, 5.0, 0.01) var sprite_scale: float = 1.0

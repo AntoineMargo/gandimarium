@@ -183,10 +183,6 @@ func BasicControls():
 			print("Is built-in: ", item_container.item.resource_path.is_empty())
 			return
 
-
-	if Input.is_action_just_pressed("L"):
-		pass
-
 	if Input.is_action_just_pressed("J"):
 		var coords = wm.get_tile_coords_under_cursor()
 		var layer_coords = Vector2i(coords.x, coords.y)
@@ -223,15 +219,6 @@ func BasicControls():
 		character.rebuild_shader()
 		SignalBus.message.emit("Shader for selected creature has been rebuilt!")
 
-	if Input.is_action_just_pressed("B"):
-		if not Global.selected_char:
-			return
-		var character = Global.selected_char
-		SignalBus.message.emit("Activity modifiers active:")
-		for mod in character.data.activity_modifiers:
-			SignalBus.message.emit("Mod %s" % mod.name)
-		#SignalBus.message.emit("Available MP: %d" % Global.selected_char.get_stat("current_mp"))
-
 	if Input.is_action_just_pressed("X"):
 		if not Global.selected_char:
 			return
@@ -239,6 +226,13 @@ func BasicControls():
 		SignalBus.message.emit("Current mp: %d" % current_mp)
 		var current_ap = Global.selected_char.get_stat("current_ap")
 		SignalBus.message.emit("Current ap: %d" % current_ap)
+
+	if Input.is_action_just_pressed("L"):
+		if not Global.selected_char:
+			return
+		Global.selected_char.data.level = 24
+		while Global.selected_char.data.applied_level < 24:
+			Global.selected_char.level_up()
 
 	if Input.is_action_just_pressed("V"):
 		if not Global.selected_char:
@@ -248,6 +242,16 @@ func BasicControls():
 				Global.selected_char.data.level += 1
 		Global.selected_char.level_up()
 		#Global.selected_char.restore_to_full()
+
+	if Input.is_action_just_pressed("B"):
+		if not Global.selected_char:
+			return
+		var character = Global.selected_char
+		SignalBus.message.emit("Activity modifiers active:")
+		for mod in character.data.activity_modifiers:
+			SignalBus.message.emit("Mod %s" % mod.name)
+		#SignalBus.message.emit("Available MP: %d" % Global.selected_char.get_stat("current_mp"))
+
 
 	if Input.is_action_just_pressed("Backspace"):
 		SignalBus.request_toggle_crisis.emit(Global.focus_char)

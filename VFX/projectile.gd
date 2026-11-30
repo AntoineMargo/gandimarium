@@ -8,7 +8,7 @@ const PATH_SEGMENTS: int = 100
 
 # Config
 
-var sprite: Texture2D
+#var sprite: Texture2D
 var sprite_scale: float = 1.0
 var colour: Color = Color(1.0, 1.0, 1.0, 1.0)
 var speed: float = 800.0
@@ -38,7 +38,8 @@ var activity_context: ActivityContext
 
 # Runtime
 
-@onready var projectile_sprite: Sprite2D = $Sprite2D
+#@onready var projectile_sprite: Sprite2D = $Sprite2D
+@onready var projectile_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 var hit_effect_scene: PackedScene = null
 var target = null
@@ -92,16 +93,19 @@ func get_trajectory_position(progress: float) -> Vector2:
 
 
 func animate_projectile_visual(duration: float) -> void:
-	var sprite_node: Sprite2D = $Sprite2D
+	#print("Animating projectile. Duration: ", duration)
+	#print("Sprite: ", projectile_sprite)
+	#print("Initial scale: ", projectile_sprite.scale)
+	#print("Initial modulate: ", projectile_sprite.modulate)
 
 	# Scale expansion.
 	if scale_growth_per_second != 0.0:
-		var initial_scale: Vector2 = sprite_node.scale
+		var initial_scale: Vector2 = projectile_sprite.scale
 		var final_scale: Vector2 = initial_scale + Vector2.ONE * scale_growth_per_second * duration
 
 		var scale_tween = create_tween()
 		scale_tween.tween_property(
-			sprite_node,
+			projectile_sprite,
 			"scale",
 			final_scale,
 			duration
@@ -111,11 +115,11 @@ func animate_projectile_visual(duration: float) -> void:
 	if fade_in_time > 0.0:
 		var fade_in_duration: float = min(fade_in_time, duration)
 
-		sprite_node.modulate.a = 0.0
+		projectile_sprite.modulate.a = 0.0
 
 		var fade_in_tween = create_tween()
 		fade_in_tween.tween_property(
-			sprite_node,
+			projectile_sprite,
 			"modulate:a",
 			1.0,
 			fade_in_duration
@@ -128,7 +132,7 @@ func animate_projectile_visual(duration: float) -> void:
 
 		var fade_out_tween = create_tween()
 		fade_out_tween.tween_property(
-			sprite_node,
+			projectile_sprite,
 			"modulate:a",
 			0.0,
 			fade_duration
@@ -242,7 +246,11 @@ func setup_particles(proj_config: ProjConfig) -> void:
 
 
 func configure(config: ProjConfig) -> void:
-	sprite = config.sprite
+	projectile_sprite.sprite_frames = config.sprite_frames
+	#projectile_sprite.animation = config.animation_name
+	projectile_sprite.speed_scale = config.animation_speed
+	projectile_sprite.play()
+
 	sprite_scale = config.sprite_scale
 	colour = config.colour
 	speed = config.speed
@@ -252,25 +260,23 @@ func configure(config: ProjConfig) -> void:
 	trajectory_direction_randomness = config.trajectory_direction_randomness
 	wobble_amplitude = config.wobble_amplitude
 	wobble_frequency = config.wobble_frequency
-	
+
 	scale_growth_per_second = config.scale_growth_per_second
 	fade_in_time = config.fade_in_time
 	fade_out_time = config.fade_out_time
-	
+
 	initial_rotation = config.initial_rotation
 	rotation_speed = config.rotation_speed
 	rotation_curve = config.rotation_curve
 
-	$Sprite2D.texture = sprite
-	$Sprite2D.modulate = colour
-	$Sprite2D.scale = Vector2.ONE * sprite_scale
+	# Sprite appearance
+	projectile_sprite.modulate = colour
+	projectile_sprite.scale = Vector2.ONE * sprite_scale
 
 	setup_particles(config)
 
 
 func detach_particles() -> void:
-	var particle_parent = get_parent()
-
 	for child in get_children():
 		if child is Timer and child.name == "ParticlePulseTimer":
 			child.stop()
@@ -278,7 +284,7 @@ func detach_particles() -> void:
 
 		elif child is GPUParticles2D:
 			child.emitting = false
-			child.reparent(particle_parent, true)
+			child.reparent(Global.game_session, true)
 			get_tree().create_timer(child.lifetime).timeout.connect(child.queue_free)
 
 
@@ -373,6 +379,7 @@ func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> voi
 		return
 
 	is_flying = true
+	animate_projectile_visual(total_path_length / speed)
 
 
 func update_trajectory(progress: float) -> void:

@@ -24,17 +24,28 @@ pulse_on_time = 0.1
 pulse_off_time = 5.0
 metadata/_custom_type_script = "uid://bpcwimj6g726h"
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_6tpmh"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_c2c0a")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
 [sub_resource type="Resource" id="Resource_r34ii"]
 script = ExtResource("5_c2c0a")
-sprite = ExtResource("6_c2c0a")
+sprite_frames = SubResource("SpriteFrames_6tpmh")
 sprite_scale = 0.05
 colour = Color(0, 1, 1, 1)
-speed = 900.0
+speed = 550.0
 particles = Array[ExtResource("5_qkju1")]([SubResource("Resource_l4g64")])
 trajectory_arc = 35.0
 wobble_amplitude = 5.0
 fade_in_time = 0.1
-fade_out_time = 0.05
+fade_out_time = 0.1
 metadata/_custom_type_script = "uid://bhnkg8gkt5lg3"
 
 [sub_resource type="Resource" id="Resource_e6eo3"]

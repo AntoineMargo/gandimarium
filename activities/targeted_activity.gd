@@ -15,17 +15,15 @@ signal completed
 
 func fire_projectile(batch_ctx: ActivityContext) -> void:
 	var proj_instance = projectile.instantiate()
+	Global.game_session.add_child(proj_instance)
 	if projectile_config:
 		proj_instance.configure(projectile_config)
 
 	if hit_effect_scene:
 		proj_instance.hit_effect_scene = hit_effect_scene
 
-	var parent = user.node
-	parent.add_child(proj_instance)
-	
 	batch_ctx.projectile_instance = proj_instance
-	
+
 	proj_instance.launch_with_payload(batch_ctx)
 
 
