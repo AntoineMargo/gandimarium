@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dlfydl10unimd"]
+
+[ext_resource type="Script" uid="uid://36g3oj7hogcb" path="res://VFX/visual_effect.gd" id="1_munym"]
+
+[node name="VisualEffect" type="Node2D" unique_id=745868710]
+script = ExtResource("1_munym")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2117053570]
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=1113089344]

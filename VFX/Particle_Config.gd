@@ -50,6 +50,9 @@ class_name ParticleConfig
 
 @export_group("Emission")
 
+## 0–1: Sets duration (cannot be higher than parent's duration)
+@export var emission_duration: float = 10
+
 ## 0–1: controls how concentrated particle emission is in time.
 ## 0 = particles are emitted evenly throughout the emission cycle.
 ## 1 = particles are emitted together in a burst.

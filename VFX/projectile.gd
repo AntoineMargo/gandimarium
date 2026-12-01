@@ -1,4 +1,4 @@
-extends Node2D
+extends VisualEffect
 class_name Projectile
 
 signal hit
@@ -41,7 +41,15 @@ var activity_context: ActivityContext
 #@onready var projectile_sprite: Sprite2D = $Sprite2D
 @onready var projectile_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
-var hit_effect_scene: PackedScene = null
+#var hit_effect_scene: PackedScene = null
+var general_hit_effect_scene: PackedScene = preload("res://VFX/hit_effect.tscn")
+var specific_hit_effect_scene: PackedScene = preload("res://VFX/hit_effect.tscn")
+#var general_hit_effect_scene: HitEffect = null
+#var specific_hit_effect: HitEffect = null
+
+var general_hit_effect_config: HitEffectConfig = null
+var specific_hit_effect_config: HitEffectConfig = null
+
 var target = null
 var payload: Array[Callable] = []
 var activity_already_hit = null
@@ -56,6 +64,98 @@ var trajectory_duration: float = 0.0
 var wobble_phase: float = 0.0
 
 var is_flying: bool = false
+
+
+func configure(config: ProjConfig) -> void:
+	projectile_sprite.sprite_frames = config.sprite_frames
+	#projectile_sprite.animation = config.animation_name
+	projectile_sprite.speed_scale = config.animation_speed
+	projectile_sprite.play()
+
+	sprite_scale = config.sprite_scale
+	colour = config.colour
+	speed = config.speed
+	velocity_curve = config.velocity_curve
+	trajectory_arc = config.trajectory_arc
+	trajectory_randomness = config.trajectory_randomness
+	trajectory_direction_randomness = config.trajectory_direction_randomness
+	wobble_amplitude = config.wobble_amplitude
+	wobble_frequency = config.wobble_frequency
+
+	scale_growth_per_second = config.scale_growth_per_second
+	fade_in_time = config.fade_in_time
+	fade_out_time = config.fade_out_time
+
+	initial_rotation = config.initial_rotation
+	rotation_speed = config.rotation_speed
+	rotation_curve = config.rotation_curve
+
+	# Sprite appearance
+	projectile_sprite.modulate = colour
+	projectile_sprite.scale = Vector2.ONE * sprite_scale
+
+	setup_particles(config)
+
+
+## Starting method - omitting configure() - of the class, which calls launch().
+func launch_with_payload(ctx: ActivityContext):
+	target = ctx.target
+	payload = ctx.delayed_calls
+	if ctx.already_hit != null:
+		activity_already_hit = ctx.already_hit
+	if target is Object and target.has_method("get_coords"):
+		launch(ctx.user.get_coords(), ctx.target.get_coords(), ctx)
+	elif target is Barrier:
+		launch(ctx.user.get_coords(), ctx.target.parent_creature.get_coords(), ctx)
+	else:
+		launch(ctx.user.get_coords(), ctx.target, ctx)
+
+
+func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> void:
+	var wm = Global.world_manager
+	var from_pos: Vector2 = wm.tile_to_pixels(from_tile)
+	var to_pos: Vector2 = wm.tile_to_pixels(to_tile)
+
+	launch_position = from_pos
+	destination_position = to_pos
+	global_position = from_pos
+
+	target_tile = to_tile
+	activity_context = ctx
+
+	var direction: Vector2 = (to_pos - from_pos).normalized()
+	var perpendicular: Vector2 = Vector2(-direction.y, direction.x)
+
+	var arc_magnitude: float = trajectory_arc
+
+	if trajectory_randomness > 0.0:
+		arc_magnitude *= randf_range(
+			1.0 - trajectory_randomness,
+			1.0 + trajectory_randomness
+		)
+
+	if randf() < trajectory_direction_randomness:
+		arc_magnitude *= -1.0
+
+	trajectory_offset = perpendicular * arc_magnitude
+	wobble_phase = randf() * TAU
+
+	look_at(to_pos)
+
+	projectile_sprite.rotation = deg_to_rad(initial_rotation)
+
+	build_path_lookup()
+
+	distance_travelled = 0.0
+	path_segment_index = 1
+
+	if total_path_length <= 0.0:
+		update_trajectory(1.0)
+		_on_hit(target_tile, activity_context)
+		return
+
+	is_flying = true
+	animate_projectile_visual(total_path_length / speed)
 
 
 func get_trajectory_position(progress: float) -> Vector2:
@@ -93,11 +193,6 @@ func get_trajectory_position(progress: float) -> Vector2:
 
 
 func animate_projectile_visual(duration: float) -> void:
-	#print("Animating projectile. Duration: ", duration)
-	#print("Sprite: ", projectile_sprite)
-	#print("Initial scale: ", projectile_sprite.scale)
-	#print("Initial modulate: ", projectile_sprite.modulate)
-
 	# Scale expansion.
 	if scale_growth_per_second != 0.0:
 		var initial_scale: Vector2 = projectile_sprite.scale
@@ -245,37 +340,6 @@ func setup_particles(proj_config: ProjConfig) -> void:
 			emitter.emitting = true
 
 
-func configure(config: ProjConfig) -> void:
-	projectile_sprite.sprite_frames = config.sprite_frames
-	#projectile_sprite.animation = config.animation_name
-	projectile_sprite.speed_scale = config.animation_speed
-	projectile_sprite.play()
-
-	sprite_scale = config.sprite_scale
-	colour = config.colour
-	speed = config.speed
-	velocity_curve = config.velocity_curve
-	trajectory_arc = config.trajectory_arc
-	trajectory_randomness = config.trajectory_randomness
-	trajectory_direction_randomness = config.trajectory_direction_randomness
-	wobble_amplitude = config.wobble_amplitude
-	wobble_frequency = config.wobble_frequency
-
-	scale_growth_per_second = config.scale_growth_per_second
-	fade_in_time = config.fade_in_time
-	fade_out_time = config.fade_out_time
-
-	initial_rotation = config.initial_rotation
-	rotation_speed = config.rotation_speed
-	rotation_curve = config.rotation_curve
-
-	# Sprite appearance
-	projectile_sprite.modulate = colour
-	projectile_sprite.scale = Vector2.ONE * sprite_scale
-
-	setup_particles(config)
-
-
 func detach_particles() -> void:
 	for child in get_children():
 		if child is Timer and child.name == "ParticlePulseTimer":
@@ -288,22 +352,53 @@ func detach_particles() -> void:
 			get_tree().create_timer(child.lifetime).timeout.connect(child.queue_free)
 
 
-func spawn_hit_effect(pos, ctx: ActivityContext):
-	if hit_effect_scene:
-		var fx = hit_effect_scene.instantiate()
-		fx.context = ctx
-		fx.global_position = pos
-		get_parent().add_child(fx)
+func spawn_general_hit_effect(pos, ctx: ActivityContext):
+	if general_hit_effect_scene:
+		var general_hit_effect = general_hit_effect_scene.instantiate()
+		general_hit_effect.activity_context = ctx
+		general_hit_effect.global_position = pos
+		Global.game_session.add_child(general_hit_effect)
+		general_hit_effect.configure(general_hit_effect_config)
+		general_hit_effect.start(pos, ctx)
+
+
+func spawn_specific_hit_effects(ctx: ActivityContext):
+	var wm = Global.world_manager
+	
+	if specific_hit_effect_config:
+		var affected_tiles: Array[Vector3i] = ctx.affected_tiles
+		if affected_tiles.is_empty():
+			return
+		
+		for tile in affected_tiles:
+			var specific_hit_effect_instance = specific_hit_effect_scene.duplicate()
+			specific_hit_effect_instance.context = ctx
+			specific_hit_effect_instance.global_position = tile
+			Global.game_session.add_child(specific_hit_effect_instance)
+			specific_hit_effect_instance.configure(specific_hit_effect_config)
+			var pixel_pos: Vector2 = wm.tile_to_pixels(tile)
+			specific_hit_effect_instance.start(pixel_pos, ctx)
+
+
+#func spawn_general_hit_effect(config: HitEffectConfig, at_tile: Vector3i) -> void:
+	#var effect = general_hit_effect_scene.instantiate()
+#
+	#Global.game_session.add_child(effect)
+#
+	#var wm = Global.world_manager
+	#effect.global_position = wm.tile_to_pixels(at_tile)
+#
+	#effect.configure(config)
+	#effect.play()
 
 
 func _on_hit(target_pos, ctx: ActivityContext):
 	var wm = Global.world_manager
 	var pixel_pos: Vector2 = wm.tile_to_pixels(target_pos)
-	spawn_hit_effect(pixel_pos, ctx)
+	spawn_general_hit_effect(pixel_pos, ctx)
+	spawn_specific_hit_effects(ctx)
 
 	detach_particles()
-	#if has_node("GPUParticles2D"):
-		#$GPUParticles2D.emitting = false
 
 	if activity_already_hit != null and activity_already_hit.has(target):
 		finished.emit()
@@ -320,66 +415,6 @@ func _on_hit(target_pos, ctx: ActivityContext):
 	hit.emit(target)
 	finished.emit()
 	queue_free()
-
-
-func launch_with_payload(ctx: ActivityContext):
-	target = ctx.target
-	payload = ctx.delayed_calls
-	if ctx.already_hit != null:
-		activity_already_hit = ctx.already_hit
-	if target is Object and target.has_method("get_coords"):
-		launch(ctx.user.get_coords(), ctx.target.get_coords(), ctx)
-	elif target is Barrier:
-		launch(ctx.user.get_coords(), ctx.target.parent_creature.get_coords(), ctx)
-	else:
-		launch(ctx.user.get_coords(), ctx.target, ctx)
-
-
-func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> void:
-	var wm = Global.world_manager
-	var from_pos: Vector2 = wm.tile_to_pixels(from_tile)
-	var to_pos: Vector2 = wm.tile_to_pixels(to_tile)
-
-	launch_position = from_pos
-	destination_position = to_pos
-	global_position = from_pos
-
-	target_tile = to_tile
-	activity_context = ctx
-
-	var direction: Vector2 = (to_pos - from_pos).normalized()
-	var perpendicular: Vector2 = Vector2(-direction.y, direction.x)
-
-	var arc_magnitude: float = trajectory_arc
-
-	if trajectory_randomness > 0.0:
-		arc_magnitude *= randf_range(
-			1.0 - trajectory_randomness,
-			1.0 + trajectory_randomness
-		)
-
-	if randf() < trajectory_direction_randomness:
-		arc_magnitude *= -1.0
-
-	trajectory_offset = perpendicular * arc_magnitude
-	wobble_phase = randf() * TAU
-
-	look_at(to_pos)
-
-	projectile_sprite.rotation = deg_to_rad(initial_rotation)
-
-	build_path_lookup()
-
-	distance_travelled = 0.0
-	path_segment_index = 1
-
-	if total_path_length <= 0.0:
-		update_trajectory(1.0)
-		_on_hit(target_tile, activity_context)
-		return
-
-	is_flying = true
-	animate_projectile_visual(total_path_length / speed)
 
 
 func update_trajectory(progress: float) -> void:

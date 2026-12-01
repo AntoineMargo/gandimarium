@@ -124,7 +124,7 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 					else:
 						frozen_ctx.delayed_calls.append(func(): effect.apply(self, frozen_ctx.user, frozen_ctx.degree))
 
-			if projectile:
+			if projectile_config:
 				if shape == Enums.Shape.BURST:
 					if projectile_batch_mode:
 						for delayed_call in frozen_ctx.delayed_calls:
@@ -132,9 +132,10 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 							batch_payload.append(delayed_call)
 					else:
 						# firing the projectile at that target
-						projectile.apply_context(frozen_ctx)
+						launch_projectile(frozen_ctx)
+						await Global.game_session.get_tree().create_timer(0.15).timeout
 				elif shape == Enums.Shape.LINE:
-					var call_delay = compute_hit_delay(frozen_ctx.target, batch_ctx)
+					var call_delay = compute_hit_delay(frozen_ctx.target, batch_ctx, projectile_config)
 
 					for delayed_call in frozen_ctx.delayed_calls:
 						_schedule_call(delayed_call, call_delay, already_hit, frozen_ctx.target)
@@ -142,13 +143,16 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 				for delayed_call in frozen_ctx.delayed_calls:
 					delayed_call.call()
 
-		if projectile:
-			if shape == Enums.Shape.BURST and not batch_payload.is_empty():
+		if projectile_config and projectile_batch_mode:
+			if shape == Enums.Shape.BURST:
 				# firing a single projectile for all the calls (effects to targets) loaded into batch_ctx
-				projectile.apply_context(batch_ctx)
+				launch_projectile(batch_ctx)
 			elif shape == Enums.Shape.LINE:
 				# firing the "empty" projectile (calls are delayed separately and already)
-				projectile.apply_context(batch_ctx)
+				launch_projectile(batch_ctx)
+		else:
+			if general_hit_effect_config:
+				play_general_hit_effect(batch_ctx)
 
 		drop_item_on_target(target)
 

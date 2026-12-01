@@ -5,7 +5,7 @@
 [node name="HitEffect" type="Node2D" unique_id=43089789]
 script = ExtResource("1_p2m7o")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1008673007]
-z_index = 200
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=326417878]
+z_index = 1000
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=46367043]

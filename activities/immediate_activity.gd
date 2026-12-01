@@ -173,9 +173,9 @@ func resolve() -> void:
 			else:
 				effect.apply(self, self_ctx.user, self_ctx.degree)
 
-	if hit_effect_scene:
+	if general_hit_effect_config:
 		self_ctx.affected_tiles = affected_tiles
-		fire_hit_effect(self_ctx)
+		play_general_hit_effect(self_ctx)
 
 	_finalize_concentration(self_ctx)
 	target_points.clear()

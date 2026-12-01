@@ -35,10 +35,9 @@ class_name Activity
 @export var barrier_interaction: Enums.BarrierInteraction = Enums.BarrierInteraction.IGNORE
 @export var can_only_hit_once: bool = true
 
-#@export var effects_per_tile: Array[Effect] = []
-@export var cast_scene: PackedScene = null
-@export var hit_effect_scene: PackedScene = null
-@export var hit_effect_config: Dictionary = {}
+@export var cast_effect_config: VisualConfig = null
+@export var general_hit_effect_config: HitEffectConfig = null
+@export var specific_hit_effect_config: HitEffectConfig = null
 
 @export var requires_crisis: bool = false
 @export var requires_roll: bool = true
@@ -63,27 +62,49 @@ var condition_id: String = ""
 var target_points: Array[Vector3i] = []
 var target_entities: Array = []
 
+var cast_effect_scene: PackedScene = preload("res://VFX/visual_effect.tscn")
+var general_hit_effect_scene: PackedScene = preload("res://VFX/hit_effect.tscn")
+var specific_hit_effect_scene: PackedScene = preload("res://VFX/hit_effect.tscn")
+
 var imported_context: ActivityContext = null
 
 
-func fire_hit_effect(ctx: ActivityContext) -> void:
-	var wm = Global.world_manager
-	var target_pos: Vector3i
-	if ctx.target is Vector3i:
-		target_pos = ctx.target
-	else:
-		target_pos = ctx.target.get_coords()
+func play_general_hit_effect(_ctx: ActivityContext) -> void:
+	#var wm = Global.world_manager
+	#var target_pos: Vector3i
+	#if ctx.target is Vector3i:
+		#target_pos = ctx.target
+	#else:
+		#target_pos = ctx.target.get_coords()
 		
-	var pixel_pos: Vector2 = wm.tile_to_pixels(target_pos)
+	#var pixel_pos: Vector2 = wm.tile_to_pixels(target_pos)
 
-	var fx = hit_effect_scene.instantiate()
+	var visual_effect = general_hit_effect_scene.instantiate()
 	
-	if fx.has_method("configure"):
-		fx.configure(hit_effect_config)
-	fx.context = ctx
-	fx.global_position = pixel_pos
-	var parent = user.get_parent()
-	parent.add_child(fx)
+	if visual_effect.has_method("configure"):
+		Global.game_session.add_child(visual_effect)
+		visual_effect.configure(general_hit_effect_config)
+	#visual_effect.context = ctx
+	#visual_effect.global_position = pixel_pos
+	#Global.game_session.add_child(visual_effect)
+
+
+func play_specific_hit_effect(ctx: ActivityContext) -> void:
+	var affected_tiles: Array[Vector3i] = ctx.affected_tiles
+	if affected_tiles.is_empty():
+		return
+
+	var base_effect = specific_hit_effect_scene.instantiate()
+	# PROBLEM: Configuring animations seemingly requires being in the tree already...
+	base_effect.configure(specific_hit_effect_config)
+	base_effect.context = ctx
+
+	for tile in affected_tiles:
+		var visual_effect = base_effect.duplicate()
+		var pixel_pos: Vector2 = Global.world_manager.tile_to_pixels(tile)
+
+		visual_effect.global_position = pixel_pos
+		Global.game_session.add_child(visual_effect)
 
 
 func _setup_concentration():
