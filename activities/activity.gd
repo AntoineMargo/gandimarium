@@ -37,7 +37,7 @@ class_name Activity
 
 @export var cast_effect_config: VisualConfig = null
 @export var general_hit_effect_config: HitEffectConfig = null
-@export var specific_hit_effect_config: HitEffectConfig = null
+@export var specific_hit_effect_config: SpecHitEffectConfig = null
 
 @export var requires_crisis: bool = false
 @export var requires_roll: bool = true

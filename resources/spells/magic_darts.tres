@@ -15,6 +15,10 @@
 [ext_resource type="Script" uid="uid://sg6vjj4j36i4" path="res://abilities/spell_container.gd" id="12_274on"]
 [ext_resource type="Script" uid="uid://kalwpa2j0ckf" path="res://activity_modifiers/addition_num_modifier.gd" id="13_0ay6q"]
 
+[sub_resource type="Curve" id="Curve_r34ii"]
+_data = [Vector2(0, 0.16042781), 0.0, 0.0, 0, 0, Vector2(0.50109404, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.13368982), 0.0, 0.0, 0, 0]
+point_count = 3
+
 [sub_resource type="Resource" id="Resource_p2m7o"]
 script = ExtResource("5_qkju1")
 texture = ExtResource("6_c2c0a")
@@ -23,7 +27,7 @@ lifetime = 0.3
 direction = Vector2(0, 0)
 velocity_min = 125.0
 velocity_max = 175.0
-scale_min = 0.009999999999999998
+scale_min = 0.00999999999999999
 scale_max = 0.015
 colour = Color(0, 1, 1, 1)
 explosiveness = 1.0
@@ -44,12 +48,12 @@ animations = [{
 script = ExtResource("4_r34ii")
 duration = 0.2
 sprite_frames = SubResource("SpriteFrames_4t6tk")
-sprite_scale = 0.02
+sprite_scale = 0.1
 colour = Color(0, 0.75686276, 1, 1)
 particles = Array[ExtResource("5_qkju1")]([SubResource("Resource_p2m7o")])
-scale_growth_per_second = 1.0
 fade_in_time = 0.1
 fade_out_time = 0.1
+growth_curve = SubResource("Curve_r34ii")
 rotation_speed = 720.0
 metadata/_custom_type_script = "uid://dahupc8ryqfye"
 

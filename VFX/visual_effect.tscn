@@ -6,5 +6,6 @@
 script = ExtResource("1_munym")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2117053570]
+z_index = 1000
 
 [node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=1113089344]

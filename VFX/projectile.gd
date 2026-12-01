@@ -20,6 +20,7 @@ var trajectory_direction_randomness: float = 0.0
 var wobble_amplitude: float = 0.0
 var wobble_frequency: float = 3.0
 
+var growth_curve: Curve = null
 var scale_growth_per_second: float = 0.0
 var fade_in_time: float = 0.0
 var fade_out_time: float = 0.0
@@ -82,6 +83,7 @@ func configure(config: ProjConfig) -> void:
 	wobble_amplitude = config.wobble_amplitude
 	wobble_frequency = config.wobble_frequency
 
+	growth_curve = config.growth_curve
 	scale_growth_per_second = config.scale_growth_per_second
 	fade_in_time = config.fade_in_time
 	fade_out_time = config.fade_out_time
@@ -203,6 +205,19 @@ func animate_projectile_visual(duration: float) -> void:
 			projectile_sprite,
 			"scale",
 			final_scale,
+			duration
+		).set_trans(Tween.TRANS_LINEAR)
+
+	# Scale animation.
+	if growth_curve:
+		var initial_scale: Vector2 = projectile_sprite.scale
+
+		var scale_tween = create_tween()
+		scale_tween.tween_method(
+			func(progress: float) -> void:
+				projectile_sprite.scale = initial_scale * growth_curve.sample(progress),
+			0.0,
+			1.0,
 			duration
 		).set_trans(Tween.TRANS_LINEAR)
 
@@ -353,7 +368,7 @@ func detach_particles() -> void:
 
 
 func spawn_general_hit_effect(pos, ctx: ActivityContext):
-	if general_hit_effect_scene:
+	if general_hit_effect_config:
 		var general_hit_effect = general_hit_effect_scene.instantiate()
 		general_hit_effect.activity_context = ctx
 		general_hit_effect.global_position = pos
@@ -370,26 +385,16 @@ func spawn_specific_hit_effects(ctx: ActivityContext):
 		if affected_tiles.is_empty():
 			return
 		
+		var specific_hit_effect = specific_hit_effect_scene.instantiate()
+		
 		for tile in affected_tiles:
-			var specific_hit_effect_instance = specific_hit_effect_scene.duplicate()
-			specific_hit_effect_instance.context = ctx
-			specific_hit_effect_instance.global_position = tile
+			var specific_hit_effect_instance = specific_hit_effect.duplicate()
 			Global.game_session.add_child(specific_hit_effect_instance)
+			specific_hit_effect_instance.activity_context = ctx
+			specific_hit_effect_instance.global_position = Vector2(tile.x, tile.y)
 			specific_hit_effect_instance.configure(specific_hit_effect_config)
 			var pixel_pos: Vector2 = wm.tile_to_pixels(tile)
-			specific_hit_effect_instance.start(pixel_pos, ctx)
-
-
-#func spawn_general_hit_effect(config: HitEffectConfig, at_tile: Vector3i) -> void:
-	#var effect = general_hit_effect_scene.instantiate()
-#
-	#Global.game_session.add_child(effect)
-#
-	#var wm = Global.world_manager
-	#effect.global_position = wm.tile_to_pixels(at_tile)
-#
-	#effect.configure(config)
-	#effect.play()
+			specific_hit_effect_instance.start(pixel_pos, ctx, tile)
 
 
 func _on_hit(target_pos, ctx: ActivityContext):

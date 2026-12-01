@@ -3,11 +3,11 @@ class_name HitEffect
 
 # Config
 
-#var sprite: Texture2D
 var sprite_scale: float = 1.0
 var colour: Color = Color(1.0, 1.0, 1.0, 1.0)
 var duration: float = 1.0
 
+var growth_curve: Curve = null
 var scale_growth_per_second: float = 0.0
 var fade_in_time: float = 0.0
 var fade_out_time: float = 0.0
@@ -18,6 +18,7 @@ var rotation_curve: Curve
 
 #var target_tile: Vector3i
 var activity_context: ActivityContext
+var default_anim: bool = false
 
 # Runtime
 
@@ -28,6 +29,14 @@ var is_playing: bool = false
 
 
 func configure(config: HitEffectConfig) -> void:
+	if not config:
+		return
+	
+	if config is SpecHitEffectConfig:
+		default_anim = config.default_anim
+		colour = config.colour
+		return
+
 	duration = config.duration
 	
 	visual_sprite.sprite_frames = config.sprite_frames
@@ -37,6 +46,7 @@ func configure(config: HitEffectConfig) -> void:
 	sprite_scale = config.sprite_scale
 	colour = config.colour
 
+	growth_curve = config.growth_curve
 	scale_growth_per_second = config.scale_growth_per_second
 	fade_in_time = config.fade_in_time
 	fade_out_time = config.fade_out_time
@@ -127,9 +137,23 @@ func detach_particles() -> void:
 			get_tree().create_timer(child.lifetime).timeout.connect(child.queue_free)
 
 
-func start(pos: Vector2, ctx: ActivityContext) -> void:
+func play_default_animation(layer_coords: Vector2i) -> void:
+	var wm = Global.world_manager
+	if colour:
+		wm.flash_tile_overlay(layer_coords, colour)
+	else:
+		var flash_colour: Color = Color(0.957, 0.459, 0.212, 1.0)
+		wm.flash_tile_overlay(layer_coords, flash_colour)
+
+
+func start(pos: Vector2, ctx: ActivityContext, tile: Vector3i = Vector3i(-1, -1, -1)) -> void:
 	global_position = pos
 	activity_context = ctx
+	
+	var layer_coords: Vector2i = Vector2i(tile.x, tile.y)
+	if default_anim:
+		play_default_animation(layer_coords)
+		return
 
 	visual_sprite.rotation = deg_to_rad(initial_rotation)
 
@@ -150,6 +174,19 @@ func animate_visual() -> void:
 			visual_sprite,
 			"scale",
 			final_scale,
+			duration
+		).set_trans(Tween.TRANS_LINEAR)
+
+	# Scale animation.
+	if growth_curve:
+		var initial_scale: Vector2 = visual_sprite.scale
+
+		var scale_tween = create_tween()
+		scale_tween.tween_method(
+			func(progress: float) -> void:
+				visual_sprite.scale = initial_scale * growth_curve.sample(progress),
+			0.0,
+			1.0,
 			duration
 		).set_trans(Tween.TRANS_LINEAR)
 

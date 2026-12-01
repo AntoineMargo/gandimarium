@@ -2,7 +2,7 @@ extends Resource
 class_name VisualConfig
 
 #@export_group("Sprite Animation")
-@export var sprite_frames: SpriteFrames
+@export var sprite_frames: SpriteFrames = null
 #@export var animation_name: StringName = &"default"
 @export var animation_speed: float = 1.0
 
@@ -27,6 +27,10 @@ class_name VisualConfig
 
 ## 0–5 seconds: time taken to fade from full opacity to transparent at the end.
 @export_range(0.0, 5.0, 0.01) var fade_out_time: float = 0.0
+
+## X: distance progress (0–1).
+## Y: 0.01–5.0: multiplier applied to the sprite's original size.
+@export var growth_curve: Curve
 
 @export_group("Rotation")
 

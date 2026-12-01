@@ -58,7 +58,6 @@
 [ext_resource type="Script" uid="uid://ckh556ahfopjg" path="res://conditions/area_condition.gd" id="50_mc5au"]
 [ext_resource type="Script" uid="uid://dwlhkak5s0ikl" path="res://effects/area_condition_general_effect.gd" id="51_apscq"]
 [ext_resource type="Script" uid="uid://62ayu2esarc8" path="res://effects/area_condition_tile_effect.gd" id="52_j5kdn"]
-[ext_resource type="PackedScene" uid="uid://c4rhj2g0r2lc1" path="res://VFX/hit_effect.tscn" id="53_3k8ai"]
 [ext_resource type="Texture2D" uid="uid://tc7lpf4etv0w" path="res://art/interface/activities/bright-explosion.png" id="57_j5kdn"]
 [ext_resource type="Script" uid="uid://otrxaros8gk8" path="res://effects/spell_damage_effect.gd" id="58_2mcys"]
 [ext_resource type="Texture2D" uid="uid://bhd3mp57mbhk3" path="res://art/interface/activities/spell-book.png" id="58_3k8ai"]
@@ -67,6 +66,7 @@
 [ext_resource type="Texture2D" uid="uid://bl0e5w6ym6n2b" path="res://art/particles/flare_13.png" id="61_40qv7"]
 [ext_resource type="Script" uid="uid://bhnkg8gkt5lg3" path="res://VFX/proj_config.gd" id="62_0p4o7"]
 [ext_resource type="Texture2D" uid="uid://cck67vrbo78lq" path="res://art/particles/flare_12.png" id="63_mhg82"]
+[ext_resource type="Script" uid="uid://dxr10so2wiwec" path="res://VFX/spec_hit_effect_config.gd" id="63_ncuwk"]
 [ext_resource type="Script" uid="uid://cbya6mmgqnklb" path="res://effects/finish_dimension_effect.gd" id="64_6tpmh"]
 [ext_resource type="Script" uid="uid://ctoi0qqlyxwmk" path="res://effects/create_dimension_effect.gd" id="64_h3362"]
 [ext_resource type="Script" uid="uid://dk2ibknskb7og" path="res://effects/create_prop_effect.gd" id="66_sqphr"]
@@ -265,6 +265,12 @@ colour = Color(1, 0.59607846, 0, 1)
 particles = Array[ExtResource("60_ncuwk")]([SubResource("Resource_fvefn")])
 metadata/_custom_type_script = "uid://bhnkg8gkt5lg3"
 
+[sub_resource type="Resource" id="Resource_ncuwk"]
+script = ExtResource("63_ncuwk")
+default_anim = true
+colour = Color(1, 0.57254905, 0, 1)
+metadata/_custom_type_script = "uid://dxr10so2wiwec"
+
 [sub_resource type="Resource" id="Resource_mhmpc"]
 script = ExtResource("27_j0ybq")
 metadata/_custom_type_script = "uid://rltw2jbxjfsu"
@@ -278,7 +284,6 @@ metadata/_custom_type_script = "uid://otrxaros8gk8"
 
 [sub_resource type="Resource" id="Resource_c17f0"]
 script = ExtResource("34_2mmfy")
-use_projectile = true
 projectile_config = SubResource("Resource_p2m7o")
 name = "Fireball"
 id = "act_fireball"
@@ -291,7 +296,7 @@ reach = 5
 spread = 4
 target_effects = Array[ExtResource("1_3uv03")]([SubResource("Resource_wv1fw")])
 targeting_type = 0
-hit_effect_scene = ExtResource("53_3k8ai")
+specific_hit_effect_config = SubResource("Resource_ncuwk")
 is_spell = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 

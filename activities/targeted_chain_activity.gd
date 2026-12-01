@@ -6,13 +6,15 @@ class_name TargetedChainActivity
 func find_next_target(ctx):
 	return ctx.user
 
-func execute_single_target(ctx):
-	if projectile:
-		projectile.apply_context(ctx)
-		await ctx.projectile_instance.finished
-	else:
-		for delayed_call in ctx.delayed_calls:
-			delayed_call.call()
+#func execute_single_target(ctx):
+	#if projectile_config:
+		#projectile.apply_context(ctx)
+		#await ctx.projectile_instance.finished
+	#else:
+		#for delayed_call in ctx.delayed_calls:
+			#delayed_call.call()
+
+
 
 func resolve_with_targets(targets: Array[Vector3i]) -> void:
 	remove_invalid_points(targets)
@@ -96,13 +98,13 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 					else:
 						frozen_ctx.delayed_calls.append(func(): effect.apply(self, frozen_ctx.user, frozen_ctx.degree))
 
-			if projectile:
-				projectile.apply_context(frozen_ctx)
-				await frozen_ctx.projectile_instance.finished
-			else:
-				for delayed_call in frozen_ctx.delayed_calls:
-					delayed_call.call()
-				
+			#if projectile_config:
+				#projectile.apply_context(frozen_ctx)
+				#await frozen_ctx.projectile_instance.finished
+			#else:
+				#for delayed_call in frozen_ctx.delayed_calls:
+					#delayed_call.call()
+				#
 			find_next_target(ctx)
 			
 			var current = ctx.target
@@ -118,7 +120,7 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 				step_ctx.projectile_instance = null
 				step_ctx.delayed_calls.clear()
 
-				await execute_single_target(step_ctx)
+				#await execute_single_target(step_ctx)
 
 				visited[current] = true
 
