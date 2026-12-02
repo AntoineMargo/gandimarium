@@ -1,5 +1,5 @@
 extends VisualEffect
-class_name Projectile
+class_name MovingVisualEffect
 
 signal hit
 signal finished
@@ -10,6 +10,7 @@ const PATH_SEGMENTS: int = 100
 
 #var sprite: Texture2D
 var sprite_scale: float = 1.0
+var offset: Vector2 = Vector2(0.0, 0.0)
 var colour: Color = Color(1.0, 1.0, 1.0, 1.0)
 var speed: float = 800.0
 var velocity_curve: Curve
@@ -43,13 +44,11 @@ var activity_context: ActivityContext
 @onready var visual_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 #var hit_effect_scene: PackedScene = null
-var general_hit_effect_scene: PackedScene = preload("res://VFX/hit_effect.tscn")
-var specific_hit_effect_scene: PackedScene = preload("res://VFX/hit_effect.tscn")
-#var general_hit_effect_scene: HitEffect = null
-#var specific_hit_effect: HitEffect = null
+var general_hit_effect_scene: PackedScene = preload("res://VFX/AttachedVisualEffect.tscn")
+var specific_hit_effect_scene: PackedScene = preload("res://VFX/AttachedVisualEffect.tscn")
 
-var general_hit_effect_config: HitEffectConfig = null
-var specific_hit_effect_config: HitEffectConfig = null
+var general_hit_effect_config: AttachedVisualConfig = null
+var specific_hit_effect_config: AttachedVisualConfig = null
 
 var target = null
 var payload: Array[Callable] = []
@@ -67,12 +66,13 @@ var wobble_phase: float = 0.0
 var is_flying: bool = false
 
 
-func configure(config: ProjConfig) -> void:
+func configure(config: MovingVisualConfig) -> void:
 	visual_sprite.sprite_frames = config.sprite_frames
 	visual_sprite.speed_scale = config.animation_speed
 	visual_sprite.play()
 
 	sprite_scale = config.sprite_scale
+	offset = config.offset
 	colour = config.colour
 	speed = config.speed
 	velocity_curve = config.velocity_curve
@@ -125,14 +125,14 @@ func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> voi
 	var from_pos: Vector2 = wm.tile_to_pixels(from_tile)
 	var to_pos: Vector2 = wm.tile_to_pixels(to_tile)
 
-	launch_position = from_pos
+	launch_position = from_pos + offset
 	destination_position = to_pos
-	global_position = from_pos
+	global_position = launch_position
 
 	target_tile = to_tile
 	activity_context = ctx
 
-	var direction: Vector2 = (to_pos - from_pos).normalized()
+	var direction: Vector2 = (destination_position - launch_position).normalized()
 	var perpendicular: Vector2 = Vector2(-direction.y, direction.x)
 
 	var arc_magnitude: float = trajectory_arc
@@ -149,7 +149,7 @@ func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> voi
 	trajectory_offset = perpendicular * arc_magnitude
 	wobble_phase = randf() * TAU
 
-	look_at(to_pos)
+	look_at(destination_position)
 
 	visual_sprite.rotation = deg_to_rad(initial_rotation)
 
@@ -165,6 +165,53 @@ func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> voi
 
 	is_flying = true
 	animate_projectile_visual(total_path_length / speed)
+
+
+#func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> void:
+	#var wm = Global.world_manager
+	#var from_pos: Vector2 = wm.tile_to_pixels(from_tile)
+	#var to_pos: Vector2 = wm.tile_to_pixels(to_tile)
+#
+	#launch_position = from_pos
+	#destination_position = to_pos
+	#global_position = from_pos
+#
+	#target_tile = to_tile
+	#activity_context = ctx
+#
+	#var direction: Vector2 = (to_pos - from_pos).normalized()
+	#var perpendicular: Vector2 = Vector2(-direction.y, direction.x)
+#
+	#var arc_magnitude: float = trajectory_arc
+#
+	#if trajectory_randomness > 0.0:
+		#arc_magnitude *= randf_range(
+			#1.0 - trajectory_randomness,
+			#1.0 + trajectory_randomness
+		#)
+#
+	#if randf() < trajectory_direction_randomness:
+		#arc_magnitude *= -1.0
+#
+	#trajectory_offset = perpendicular * arc_magnitude
+	#wobble_phase = randf() * TAU
+#
+	#look_at(to_pos)
+#
+	#visual_sprite.rotation = deg_to_rad(initial_rotation)
+#
+	#build_path_lookup()
+#
+	#distance_travelled = 0.0
+	#path_segment_index = 1
+#
+	#if total_path_length <= 0.0:
+		#update_trajectory(1.0)
+		#_on_hit(target_tile, activity_context)
+		#return
+#
+	#is_flying = true
+	#animate_projectile_visual(total_path_length / speed)
 
 
 func get_trajectory_position(progress: float) -> Vector2:
@@ -308,7 +355,7 @@ func _on_pulse_timer_timeout(emitter: GPUParticles2D, config: ParticleConfig, ti
 	timer.start()
 
 
-func setup_particles(proj_config: ProjConfig) -> void:
+func setup_particles(proj_config: MovingVisualConfig) -> void:
 	for config in proj_config.particles:
 		var emitter: GPUParticles2D = GPUParticles2D.new()
 		@warning_ignore("shadowed_variable_base_class")

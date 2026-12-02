@@ -1,9 +1,12 @@
 extends Node2D
-class_name HitEffect
+class_name AttachedVisualEffect
 
 # Config
 
+var id: String
+
 var sprite_scale: float = 1.0
+var offset: Vector2 = Vector2(0.0, 0.0)
 var colour: Color = Color(1.0, 1.0, 1.0, 1.0)
 var duration: float = 1.0
 
@@ -28,22 +31,26 @@ var elapsed_time: float = 0.0
 var is_playing: bool = false
 
 
-func configure(config: HitEffectConfig) -> void:
+func configure(config: AttachedVisualConfig) -> void:
 	if not config:
 		return
 	
-	if config is SpecHitEffectConfig:
+	if config.default_anim:
 		default_anim = config.default_anim
 		colour = config.colour
 		return
 
+	id = config.id
 	duration = config.duration
+	if duration == 0.0:
+		duration = 86400
 	
 	visual_sprite.sprite_frames = config.sprite_frames
 	visual_sprite.speed_scale = config.animation_speed
 	visual_sprite.play()
 
 	sprite_scale = config.sprite_scale
+	offset = config.offset
 	colour = config.colour
 
 	growth_curve = config.growth_curve
@@ -70,7 +77,7 @@ func configure(config: HitEffectConfig) -> void:
 	setup_particles(config)
 
 
-func setup_particles(hit_effect_config: HitEffectConfig) -> void:
+func setup_particles(hit_effect_config: VisualConfig) -> void:
 	for config in hit_effect_config.particles:
 		var emitter: GPUParticles2D = GPUParticles2D.new()
 		@warning_ignore("shadowed_variable_base_class")
@@ -154,12 +161,12 @@ func play_default_animation(layer_coords: Vector2i) -> void:
 		wm.flash_tile_overlay(layer_coords, flash_colour)
 
 
-func start(pos: Vector2, ctx: ActivityContext, tile: Vector3i = Vector3i(-1, -1, -1)) -> void:
-	global_position = pos
+func start(pos: Vector2, ctx: ActivityContext = null, tile: Vector3i = Vector3i(-1, -1, -1)) -> void:
+	global_position = pos + offset
 	activity_context = ctx
-	
-	var layer_coords: Vector2i = Vector2i(tile.x, tile.y)
+
 	if default_anim:
+		var layer_coords: Vector2i = Vector2i(tile.x, tile.y)
 		play_default_animation(layer_coords)
 		return
 

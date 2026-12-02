@@ -28,8 +28,8 @@ func get_references_from_uids() -> void:
 
 func re_setup() -> void:
 	get_references_from_uids()
-	apply_vfx()
 	setup_signals()
+	apply_vfx()
 	SignalBus.event.connect(handle_area_exit)
 
 
@@ -59,22 +59,6 @@ func initialize(ctx: Context) -> void:
 	get_references_from_uids()
 
 
-func apply_vfx() -> void:
-	clear_vfx()
-	
-	if vfx_scenes.is_empty():
-		return
-
-	for vfx_scene in vfx_scenes:
-		var vfx = vfx_scene.instantiate()
-		vfx.setup(self)
-
-		Global.game_session.add_child(vfx)
-		#Global.world_manager.VFX_scenes.append(vfx)
-		vfx_instances.append(vfx)
-
-
-
 func finalize():
 	if is_finalized:
 		return
@@ -101,10 +85,6 @@ func register_linked_condition(condition: Condition):
 
 
 func apply_to_entity(entity: Entity):
-	#var entity_uid: int = entity.get_uid()
-	#var saved_uid: int = affected_entities_uids.get(entity_uid)
-	#if saved_uid:
-		#return
 
 	if affected_entities.has(entity):
 		return

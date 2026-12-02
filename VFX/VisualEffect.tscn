@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://dlfydl10unimd"]
 
-[ext_resource type="Script" uid="uid://36g3oj7hogcb" path="res://VFX/visual_effect.gd" id="1_munym"]
+[ext_resource type="Script" uid="uid://36g3oj7hogcb" path="res://VFX/VisualEffect.gd" id="1_6gpug"]
 
 [node name="VisualEffect" type="Node2D" unique_id=745868710]
-script = ExtResource("1_munym")
+script = ExtResource("1_6gpug")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2117053570]
 z_index = 1000

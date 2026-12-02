@@ -16,7 +16,7 @@
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="12_5uvg8"]
 [ext_resource type="Script" uid="uid://c87bku6q55ul5" path="res://VFX/projectile_config.gd" id="13_ffqtg"]
 [ext_resource type="Texture2D" uid="uid://cp5pv7gwp78ne" path="res://art/objects/bolt3.png" id="14_pfjud"]
-[ext_resource type="PackedScene" uid="uid://bm40yjohcu4wn" path="res://VFX/projectile.tscn" id="15_i3ngn"]
+[ext_resource type="PackedScene" uid="uid://bm40yjohcu4wn" path="res://VFX/MovingVisualEffect.tscn" id="15_i3ngn"]
 [ext_resource type="Script" uid="uid://c7cvd1ql5dxas" path="res://AI/act_tag.gd" id="15_vb0bw"]
 [ext_resource type="Script" uid="uid://b7tjqqmnvivdt" path="res://effects/proj_vfx_effect.gd" id="16_vb0bw"]
 [ext_resource type="Script" uid="uid://bsu4c08c52n7w" path="res://activities/targeted_throw_activity.gd" id="17_ffqtg"]

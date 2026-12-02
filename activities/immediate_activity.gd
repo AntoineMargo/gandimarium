@@ -176,6 +176,8 @@ func resolve() -> void:
 	if general_hit_effect_config:
 		self_ctx.affected_tiles = affected_tiles
 		play_general_hit_effect(self_ctx)
+	else:
+		play_default_hit_effect(affected_tiles)
 
 	_finalize_concentration(self_ctx)
 	target_points.clear()

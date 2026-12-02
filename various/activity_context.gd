@@ -14,7 +14,7 @@ var result: int = 0
 
 var affected_tiles: Array[Vector3i] = []
 
-var projectile_instance: Projectile = null
+var projectile_instance: MovingVisualEffect = null
 
 var shared_context: SharedContext = null
 

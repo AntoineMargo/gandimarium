@@ -10,6 +10,9 @@ class_name VisualConfig
 ## 0.01–5.0: multiplier applied to the sprite's original size.
 @export_range(0.01, 5.0, 0.01) var sprite_scale: float = 1.0
 
+## Sets the offset in pixels at launch of the animation.
+@export var offset: Vector2 = Vector2(0, 0)
+
 ## Any Color: tint applied to the projectile sprite.
 @export var colour: Color = Color(1.0, 1.0, 1.0, 1.0)
 

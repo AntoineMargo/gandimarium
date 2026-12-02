@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://c4rhj2g0r2lc1"]
 
-[ext_resource type="Script" uid="uid://dvj8o4ad1ijey" path="res://VFX/hit_effect.gd" id="1_p2m7o"]
+[ext_resource type="Script" uid="uid://dvj8o4ad1ijey" path="res://VFX/AttachedVisualEffect.gd" id="1_mx2tp"]
 
-[node name="HitEffect" type="Node2D" unique_id=43089789]
-script = ExtResource("1_p2m7o")
+[node name="AttachedVisualEffect" type="Node2D" unique_id=43089789]
+script = ExtResource("1_mx2tp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=326417878]
 z_index = 1000

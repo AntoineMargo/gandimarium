@@ -3,9 +3,9 @@ class_name TargetedActivity
 
 @export var projectile_batch_mode: bool = true
 @export var number_of_targets: int = 1
-@export var projectile_config: ProjConfig = null
+@export var projectile_config: MovingVisualConfig = null
 
-var projectile_scene: PackedScene = preload("res://VFX/projectile.tscn")
+var projectile_scene: PackedScene = preload("res://VFX/MovingVisualEffect.tscn")
 var number_of_targets_left = 0
 var cm = null
 var wm = null
@@ -133,7 +133,7 @@ func select_target():
 		SignalBus.message.emit("Invalid target.")
 
 
-func compute_hit_delay(final_target, batch_ctx: ActivityContext, config: ProjConfig) -> float:
+func compute_hit_delay(final_target, batch_ctx: ActivityContext, config: MovingVisualConfig) -> float:
 	var target_pos: Vector3i
 	if final_target.has_method("get_coords"):
 		target_pos = final_target.get_coords()
@@ -289,6 +289,8 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 		elif not projectile_config:
 			if general_hit_effect_config:
 				play_general_hit_effect(batch_ctx)
+			else:
+				play_default_hit_effect(affected_tiles)
 
 	for effect in self_final_effects:
 		if effect is Effect:

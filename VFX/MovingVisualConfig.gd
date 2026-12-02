@@ -1,5 +1,5 @@
 extends VisualConfig
-class_name ProjConfig
+class_name MovingVisualConfig
 
 @export_group("Velocity")
 
@@ -13,7 +13,7 @@ class_name ProjConfig
 @export var velocity_curve: Curve
 
 ### Any number of hit effects attached to this projectile.
-#@export var hit_effects: Array[HitEffectConfig] = []
+#@export var hit_effects: Array[AttachedVisualConfig] = []
 
 @export_group("Trajectory")
 

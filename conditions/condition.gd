@@ -26,11 +26,13 @@ signal ended
 ## AI should re-plan if this Condition is acquired during their turn.
 @export var plan_disrupting: bool = false
 
-@export var vfx_scenes: Array[PackedScene]
+@export var static_visual_configs: Array[AttachedVisualConfig] = []
 @export var shader_effects: Array[ShaderEffect]
+#@export var vfx_scenes: Array[PackedScene] # to be removed.
 
 # === Runtime ===
 
+var visual_effect_scene: PackedScene = preload("res://VFX/AttachedVisualEffect.tscn")
 var vfx_instances: Array[Node] = []
 
 var user = null
@@ -63,6 +65,7 @@ func re_setup() -> void:
 		target = Global.state_manager.get_creature_by_uid(target_uid)
 	
 	setup_signals()
+	apply_vfx()
 
 
 func setup_signals() -> void:
@@ -75,18 +78,17 @@ func setup_signals() -> void:
 func apply_vfx() -> void:
 	clear_vfx()
 	
-	if vfx_scenes.is_empty():
+	if static_visual_configs.is_empty():
 		return
 	
-	for vfx_scene in vfx_scenes:
-		var vfx = vfx_scene.instantiate()
-		#vfx.modulate = Color(0.5, 0.5, 0.5, 0.5)
-
+	for config in static_visual_configs:
 		if target and target.vfx_container:
-			target.vfx_container.add_child(vfx)
+			var vfx = visual_effect_scene.instantiate()
 			vfx_instances.append(vfx)
-			if vfx.has_method("setup"):
-				vfx.setup(target)
+			target.vfx_container.add_child(vfx)
+			vfx.configure(config)
+			var pos: Vector2 = target.vfx_container.global_position
+			vfx.start(pos + config.offset)
 
 
 func clear_vfx() -> void:

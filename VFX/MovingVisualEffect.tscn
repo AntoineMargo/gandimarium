@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://bm40yjohcu4wn"]
 
-[ext_resource type="Script" uid="uid://bqn6moayd3kvg" path="res://VFX/projectile.gd" id="1_lxgyi"]
+[ext_resource type="Script" uid="uid://bqn6moayd3kvg" path="res://VFX/MovingVisualEffect.gd" id="1_ms7pt"]
 
-[node name="Projectile" type="Node2D" unique_id=745868710]
-script = ExtResource("1_lxgyi")
+[node name="MovingVisualEffect" type="Node2D" unique_id=745868710]
+script = ExtResource("1_ms7pt")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2117053570]
 z_index = 1000
