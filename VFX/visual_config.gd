@@ -16,6 +16,12 @@ class_name VisualConfig
 ## Any number of particle emitter configurations attached to this projectile.
 @export var particles: Array[ParticleConfig] = []
 
+## Optional shader.
+@export var shader_material: ShaderMaterial = null
+
+### To be used for the shader if it requires one.
+#@export var shader_texture: Texture2D
+
 @export_group("Sprite Animation")
 
 ## -10 to 10 scale units per second.

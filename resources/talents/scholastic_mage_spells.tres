@@ -70,6 +70,9 @@
 [ext_resource type="Script" uid="uid://cbya6mmgqnklb" path="res://effects/finish_dimension_effect.gd" id="64_6tpmh"]
 [ext_resource type="Script" uid="uid://ctoi0qqlyxwmk" path="res://effects/create_dimension_effect.gd" id="64_h3362"]
 [ext_resource type="Script" uid="uid://dk2ibknskb7og" path="res://effects/create_prop_effect.gd" id="66_sqphr"]
+[ext_resource type="Shader" uid="uid://4bxxbfis8eft" path="res://shaders/textured_sphere.gdshader" id="69_mhg82"]
+[ext_resource type="Texture2D" uid="uid://cbv41nstgyg8s" path="res://art/textures/polygon.jpg" id="70_c17f0"]
+[ext_resource type="Texture2D" uid="uid://dox64a3bop436" path="res://art/particles/square.png" id="71_mhg82"]
 
 [sub_resource type="Resource" id="Resource_sf1yt"]
 script = ExtResource("36_hwbcj")
@@ -373,9 +376,72 @@ icon = ExtResource("58_s8bqb")
 activities = Array[ExtResource("26_v5jdu")]([SubResource("Resource_2mcys")])
 metadata/_custom_type_script = "uid://sg6vjj4j36i4"
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mhg82"]
+shader = ExtResource("69_mhg82")
+shader_parameter/Color_Shield = Vector4(0, 255, 255, 1)
+shader_parameter/Step = 0.5
+shader_parameter/Speed = Vector3(0.1, 0.1, 0)
+shader_parameter/Texture = ExtResource("70_c17f0")
+shader_parameter/Size_Inner = 0.1
+shader_parameter/Opaticy = 1.0
+shader_parameter/Size_Outer = 0.3
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2ygua"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("71_mhg82")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="Resource" id="Resource_42ax4"]
+script = ExtResource("62_0p4o7")
+speed = 100.0
+sprite_frames = SubResource("SpriteFrames_2ygua")
+sprite_scale = 0.1
+colour = Color(1, 1, 0, 1)
+shader_material = SubResource("ShaderMaterial_mhg82")
+metadata/_custom_type_script = "uid://bhnkg8gkt5lg3"
+
+[sub_resource type="Resource" id="Resource_1ceu5"]
+script = ExtResource("58_2mcys")
+die_size = 6
+resistance = 7
+metadata/_custom_type_script = "uid://otrxaros8gk8"
+
+[sub_resource type="Resource" id="Resource_jyyjs"]
+script = ExtResource("34_2mmfy")
+projectile_config = SubResource("Resource_42ax4")
+name = "Test Spell"
+id = "act_test_spell"
+icon = ExtResource("58_s8bqb")
+tags = Array[int]([1, 18])
+AP_cost = 2
+reach = 50
+spread = 3
+target_effects = Array[ExtResource("1_3uv03")]([SubResource("Resource_1ceu5")])
+targeting_type = 0
+metadata/_custom_type_script = "uid://bxau8hir6ormb"
+
+[sub_resource type="Resource" id="Resource_4t6tk"]
+script = ExtResource("26_v5jdu")
+activity = SubResource("Resource_jyyjs")
+metadata/_custom_type_script = "uid://buw2ftcnsdqla"
+
+[sub_resource type="Resource" id="Resource_munym"]
+script = ExtResource("3_glfbk")
+name = "Test Spell"
+description = "act_test_spell"
+icon = ExtResource("58_s8bqb")
+activities = Array[ExtResource("26_v5jdu")]([SubResource("Resource_4t6tk")])
+metadata/_custom_type_script = "uid://sg6vjj4j36i4"
+
 [sub_resource type="Resource" id="Resource_wqd4r"]
 script = ExtResource("2_m11lv")
-spells = Array[ExtResource("3_glfbk")]([ExtResource("4_glfbk"), ExtResource("5_wqd4r"), ExtResource("6_rqpy1"), ExtResource("7_b2hvq"), ExtResource("8_u81v1"), ExtResource("9_frlgl"), ExtResource("10_eubeo"), ExtResource("11_j8ccw"), ExtResource("12_k724e"), ExtResource("13_j8ccw"), ExtResource("14_dva2d"), ExtResource("15_s1sgk"), ExtResource("21_2uh2x"), ExtResource("17_5dmfs"), ExtResource("18_gobpa"), ExtResource("19_smut8"), ExtResource("20_v5jdu"), ExtResource("21_j0ybq"), ExtResource("22_4ay3v"), ExtResource("23_dva2d"), ExtResource("24_a3m6j"), ExtResource("25_a3m6j"), ExtResource("26_xjtne"), ExtResource("27_y0xrv"), ExtResource("28_fnnw1"), ExtResource("29_k7lab"), SubResource("Resource_b8cdl"), SubResource("Resource_6rs1c"), SubResource("Resource_3k8ai"), SubResource("Resource_mctsj")])
+spells = Array[ExtResource("3_glfbk")]([ExtResource("4_glfbk"), ExtResource("5_wqd4r"), ExtResource("6_rqpy1"), ExtResource("7_b2hvq"), ExtResource("8_u81v1"), ExtResource("9_frlgl"), ExtResource("10_eubeo"), ExtResource("11_j8ccw"), ExtResource("12_k724e"), ExtResource("13_j8ccw"), ExtResource("14_dva2d"), ExtResource("15_s1sgk"), ExtResource("21_2uh2x"), ExtResource("17_5dmfs"), ExtResource("18_gobpa"), ExtResource("19_smut8"), ExtResource("20_v5jdu"), ExtResource("21_j0ybq"), ExtResource("22_4ay3v"), ExtResource("23_dva2d"), ExtResource("24_a3m6j"), ExtResource("25_a3m6j"), ExtResource("26_xjtne"), ExtResource("27_y0xrv"), ExtResource("28_fnnw1"), ExtResource("29_k7lab"), SubResource("Resource_b8cdl"), SubResource("Resource_6rs1c"), SubResource("Resource_3k8ai"), SubResource("Resource_mctsj"), SubResource("Resource_munym")])
 metadata/_custom_type_script = "uid://2oaio4mh2bc8"
 
 [resource]

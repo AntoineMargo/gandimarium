@@ -39,8 +39,8 @@ var activity_context: ActivityContext
 
 # Runtime
 
-#@onready var projectile_sprite: Sprite2D = $Sprite2D
-@onready var projectile_sprite: AnimatedSprite2D = $AnimatedSprite2D
+#@onready var visual_sprite: Sprite2D = $Sprite2D
+@onready var visual_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 #var hit_effect_scene: PackedScene = null
 var general_hit_effect_scene: PackedScene = preload("res://VFX/hit_effect.tscn")
@@ -68,10 +68,9 @@ var is_flying: bool = false
 
 
 func configure(config: ProjConfig) -> void:
-	projectile_sprite.sprite_frames = config.sprite_frames
-	#projectile_sprite.animation = config.animation_name
-	projectile_sprite.speed_scale = config.animation_speed
-	projectile_sprite.play()
+	visual_sprite.sprite_frames = config.sprite_frames
+	visual_sprite.speed_scale = config.animation_speed
+	visual_sprite.play()
 
 	sprite_scale = config.sprite_scale
 	colour = config.colour
@@ -93,8 +92,16 @@ func configure(config: ProjConfig) -> void:
 	rotation_curve = config.rotation_curve
 
 	# Sprite appearance
-	projectile_sprite.modulate = colour
-	projectile_sprite.scale = Vector2.ONE * sprite_scale
+	visual_sprite.modulate = colour
+	visual_sprite.scale = Vector2.ONE * sprite_scale
+	
+	if config.shader_material:
+		var shader_material: ShaderMaterial = config.shader_material.duplicate()
+
+		#if config.shader_texture:
+			#shader_material.set_shader_parameter("Texture", config.shader_texture)
+
+		visual_sprite.material = shader_material
 
 	setup_particles(config)
 
@@ -144,7 +151,7 @@ func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> voi
 
 	look_at(to_pos)
 
-	projectile_sprite.rotation = deg_to_rad(initial_rotation)
+	visual_sprite.rotation = deg_to_rad(initial_rotation)
 
 	build_path_lookup()
 
@@ -197,12 +204,12 @@ func get_trajectory_position(progress: float) -> Vector2:
 func animate_projectile_visual(duration: float) -> void:
 	# Scale expansion.
 	if scale_growth_per_second != 0.0:
-		var initial_scale: Vector2 = projectile_sprite.scale
+		var initial_scale: Vector2 = visual_sprite.scale
 		var final_scale: Vector2 = initial_scale + Vector2.ONE * scale_growth_per_second * duration
 
 		var scale_tween = create_tween()
 		scale_tween.tween_property(
-			projectile_sprite,
+			visual_sprite,
 			"scale",
 			final_scale,
 			duration
@@ -210,12 +217,12 @@ func animate_projectile_visual(duration: float) -> void:
 
 	# Scale animation.
 	if growth_curve:
-		var initial_scale: Vector2 = projectile_sprite.scale
+		var initial_scale: Vector2 = visual_sprite.scale
 
 		var scale_tween = create_tween()
 		scale_tween.tween_method(
 			func(progress: float) -> void:
-				projectile_sprite.scale = initial_scale * growth_curve.sample(progress),
+				visual_sprite.scale = initial_scale * growth_curve.sample(progress),
 			0.0,
 			1.0,
 			duration
@@ -225,11 +232,11 @@ func animate_projectile_visual(duration: float) -> void:
 	if fade_in_time > 0.0:
 		var fade_in_duration: float = min(fade_in_time, duration)
 
-		projectile_sprite.modulate.a = 0.0
+		visual_sprite.modulate.a = 0.0
 
 		var fade_in_tween = create_tween()
 		fade_in_tween.tween_property(
-			projectile_sprite,
+			visual_sprite,
 			"modulate:a",
 			1.0,
 			fade_in_duration
@@ -242,7 +249,7 @@ func animate_projectile_visual(duration: float) -> void:
 
 		var fade_out_tween = create_tween()
 		fade_out_tween.tween_property(
-			projectile_sprite,
+			visual_sprite,
 			"modulate:a",
 			0.0,
 			fade_duration
@@ -462,7 +469,7 @@ func _process(delta: float) -> void:
 
 	distance_travelled += speed * velocity_multiplier * delta
 
-	projectile_sprite.rotation += deg_to_rad(
+	visual_sprite.rotation += deg_to_rad(
 		rotation_speed * rotation_multiplier * delta
 	)
 

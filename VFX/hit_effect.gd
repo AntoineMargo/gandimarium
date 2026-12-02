@@ -58,6 +58,14 @@ func configure(config: HitEffectConfig) -> void:
 	# Sprite appearance
 	visual_sprite.modulate = colour
 	visual_sprite.scale = Vector2.ONE * sprite_scale
+	
+	if config.shader_material:
+		var shader_material: ShaderMaterial = config.shader_material.duplicate()
+
+		#if config.shader_texture:
+			#shader_material.set_shader_parameter("Texture", config.shader_texture)
+
+		visual_sprite.material = shader_material
 
 	setup_particles(config)
 
