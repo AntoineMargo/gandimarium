@@ -562,7 +562,9 @@ func restore_hp(amount: int) -> void:
 func restore_pp(amount: int) -> void:
 	var ep: int = data.current_ep
 	var pp: int = data.current_pp
-	var max_pp: int = data.derived_stats.max_pp
+	var base_max_pp: int = data.derived_stats.max_pp
+	var reserved_pp: int = data.reserved_pp
+	var max_pp: int = base_max_pp - reserved_pp
 	var missing_pp: int = max_pp - pp
 	
 	if ep < amount:
@@ -574,6 +576,7 @@ func restore_pp(amount: int) -> void:
 	data.current_ep -= amount
 	data.current_pp += amount
 	SignalBus.update_ui_for_char.emit()
+
 
 #func take_healing(healing: int) -> void:
 	#change_stat("current_hp", healing)
@@ -716,13 +719,17 @@ func consume_mp(number: float, allows_ap_consumption: bool = false) -> bool:
 		return true
 
 
-func consume_pp(number) -> bool:
+func consume_pp(number: int) -> bool:
 	if data.current_pp - number < 0:
 		return false
 	data.current_pp -= number
 	if data.current_pp < 0:
 		data.current_pp = 0
 	return true
+
+
+func reserve_pp(number: int) -> void:
+	data.reserved_pp += number
 
 
 ## Adds a number of MP equal to the speed of the character times the number of AP determined by the argument.

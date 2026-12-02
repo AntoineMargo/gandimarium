@@ -8,6 +8,7 @@ class_name Concentration
 #@export_storage var source_user_uid = null
 @export_storage var start_time: int
 @export_storage var PP_consumed: int = 0
+@export_storage var PP_reserved: int = 0
 
 @export_storage var name: String = ""
 @export_storage var id: String = ""
@@ -15,18 +16,6 @@ class_name Concentration
 
 var source = null
 
-
-#func setup(src, drain: bool = false):
-	#source = src
-	#if source.user:
-		#source_user_uid = source.user.get_uid()
-	#start_time = Global.time_manager.get_total_seconds()
-#
-	#if drain:
-		#drains_pp = true
-#
-	#setup_signals()
-	
 
 func setup(src, drain: bool = false):
 	if src:
@@ -66,13 +55,11 @@ func setup_signals():
 			condition.ended.connect(cancel)
 
 
-func finalize_setup():
+func finalize_setup(PP_amount: int):
+	PP_reserved = PP_amount
 	for condition in linked_conditions:
 		if not condition.ended.is_connected(cancel):
 			condition.ended.connect(cancel)
-		#if not condition.update_info.is_connected(update_info):
-			#condition.update_info.connect(update_info)
-
 
 func update_info(_info):
 	pass
@@ -103,12 +90,14 @@ func register_condition(condition: Condition):
 func cancel():
 	if SignalBus.time_changed.is_connected(tick_tock):
 		SignalBus.time_changed.disconnect(tick_tock)
+	
 	for condition in linked_conditions:
 		if is_instance_valid(condition):
 			if condition.ended.is_connected(cancel):
 				condition.ended.disconnect(cancel)
 			condition.remove_source(id)
 	linked_conditions.clear()
+	source.reserve_pp(-PP_reserved)
 	source.remove_concentration(self)
 	SignalBus.update_ui_for_char.emit()
 

@@ -22,31 +22,92 @@ var activity_button = preload("res://interface/bottom_bar/ActivityButton.tscn")
 var spell_button = preload("res://interface/bottom_bar/spell_button.tscn")
 var concentration_slot = preload("res://interface/bottom_bar/concentration_slot.tscn")
 
+var hp_bar = null
+var hp_label = null
+
+var pp_bar = null
+var pp_bar_proj = null
+var PP_bar_reserved = null
+var pp_label = null
+
+var ep_bar = null
+var ep_label = null
+
+var crisis_mode = null
+var end_turn = null
+
+var set_toggler = null
+
+var w1 = null
+var w2 = null
+
+var w1_slash = null
+var w1_pierce = null
+var w1_crush = null
+
+var w2_slash = null
+var w2_pierce = null
+var w2_crush = null
+
+var c1 = null
+var c2 = null
+var c3 = null
+
+var slider = null
+
+var spell_list = null
+var scroll_container = null
+var separator = null
+var concentrations = null
+
+var end_turn_button = null
+var crisis_button = null
+
 ## Basic configuration of interface nodes on game startup
 func set_ui_node(node: Node):
 	ui_node = node
 	
-	var crisis_mode = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/CrisisModeButton")
-	var end_turn = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/EndTurnButton")
+	end_turn_button = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/EndTurnButton")
+	crisis_button = ui_node.get_node("PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/CrisisModeButton")
+	
+	spell_list = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/ScrollContainer/SpellList")
+	scroll_container = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/ScrollContainer")
+	separator = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/VSeparator3")
+	concentrations = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/ConcentrationScroll/Concentrations")
+	
+	hp_bar = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/HP_bar")
+	hp_label = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/HP_bar/HP_Label")
+	
+	pp_bar = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper/PP_bar")
+	pp_bar_proj = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper/PP_bar_preview")
+	PP_bar_reserved = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper/PP_bar_reserved")
+	pp_label = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper/PP_Label")
+	
+	ep_bar = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/EP_bar")
+	ep_label = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/EP_bar/EP_Label")
+	
+	
+	crisis_mode = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/CrisisModeButton")
+	end_turn = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/EndTurnButton")
 
-	var set_toggler = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/CheckButton")
+	set_toggler = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/CheckButton")
 
-	var w1 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon1Container/Weapon1")
-	var w2 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/Weapon2")
+	w1 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon1Container/Weapon1")
+	w2 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/Weapon2")
 
-	var w1_slash = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon1Container/W1_AttackType1")
-	var w1_pierce = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon1Container/W1_AttackType2")
-	var w1_crush = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon1Container/W1_AttackType3")
+	w1_slash = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon1Container/W1_AttackType1")
+	w1_pierce = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon1Container/W1_AttackType2")
+	w1_crush = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon1Container/W1_AttackType3")
 
-	var w2_slash = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/W2_AttackType1")
-	var w2_pierce = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/W2_AttackType2")
-	var w2_crush = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/W2_AttackType3")
+	w2_slash = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/W2_AttackType1")
+	w2_pierce = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/W2_AttackType2")
+	w2_crush = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/W2_AttackType3")
 
-	var c1 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/Strike")
-	var c2 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/Shoot")
-	var c3 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/Throw")
+	c1 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/Strike")
+	c2 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/Shoot")
+	c3 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/Throw")
 
-	var slider = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/SpellRankSlider")
+	slider = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/SpellRankSlider")
 
 	if crisis_mode:
 		crisis_mode.connect("toggled", Callable(self, "on_crisis_mode_toggled"))
@@ -293,10 +354,6 @@ func update_active_category_buttons():
 		return
 	var active_category = character.data.equipment.active_category
 
-	var c1 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/Strike")
-	var c2 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/Shoot")
-	var c3 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/WeaponSetsContainer/Throw")
-
 	if c1 and c2 and c3:
 		c1.button_pressed = active_category == 0
 		c2.button_pressed = active_category == 1
@@ -310,9 +367,6 @@ func update_weapon_buttons():
 	var character = Global.selected_char
 	if character == null:
 		return
-
-	var w1 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon1Container/Weapon1")
-	var w2 = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/Weapon2")
 
 	if w1 and w2:
 		w1.button_pressed = character.data.equipment.active_hand == 0
@@ -468,11 +522,6 @@ func _create_activity_button(activity: Activity, node_grid):
 
 func update_spell_list():
 	var character = Global.selected_char
-	var spell_list = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/ScrollContainer/SpellList")
-	var scroll_container = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/ScrollContainer")
-	var separator = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/VSeparator3")
-	var slider = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/SpellRankSlider")
-
 	for child in spell_list.get_children():
 		child.queue_free()
 
@@ -501,8 +550,7 @@ func update_spell_list():
 
 func update_concentration_slots():
 	var character = Global.selected_char
-	var container = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/ConcentrationScroll/Concentrations")
-	for child in container.get_children():
+	for child in concentrations.get_children():
 		child.queue_free()
 
 	var concentration_slots: int = character.get_stat_enum(Enums.StatType.POINT, Enums.Point.CONCENTRATION)
@@ -513,50 +561,45 @@ func update_concentration_slots():
 			slot.setup(concentration)
 		else:
 			slot.setup(null) # Empty slot
-		container.add_child(slot)
+		concentrations.add_child(slot)
 
 
 func update_char_info():
-	var character = Global.selected_char
+	var creature = Global.selected_char
 
-	var hp_bar = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/HP_bar")
-	var hp_label = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/HP_bar/HP_Label")
-	
-	var pp_bar = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper/PP_bar")
-	var pp_bar_proj = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper/PP_bar_preview")
-	var pp_label = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper/PP_Label")
-	
-	var ep_bar = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/EP_bar")
-	var ep_label = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/EP_bar/EP_Label")
+	var current_hp: int = creature.get_stat("current_hp")
+	var max_hp: int = creature.get_stat("max_hp")
 
-	hp_bar.max_value = character.get_stat("max_hp")
-	hp_bar.value     = character.get_stat("current_hp")
-	hp_label.text    = "%d/%d" % [
-		character.get_stat("current_hp"),
-		character.get_stat("max_hp")
-	]
+	hp_bar.max_value = max_hp
+	hp_bar.value     = current_hp
+	hp_label.text    = "%d/%d" % [current_hp, max_hp]
 
-	pp_bar.max_value = character.get_stat("max_pp")
-	pp_bar.value     = character.get_stat("current_pp")
-	pp_bar_proj.max_value = character.get_stat("max_pp")
+	var current_pp: int = creature.get_stat("current_pp")
+	var max_pp: int = creature.get_stat("max_pp")
+	var reserved_pp: int = creature.get_stat("reserved_pp")
+
+	pp_bar.max_value = max_pp
+	pp_bar.value = current_pp
+	pp_bar_proj.max_value = max_pp
 	
-	if character.data.casting_table:
-		var current_spell_cost = character.get_current_spell_cost()
-		pp_bar_proj.value = character.get_stat("current_pp") - current_spell_cost
+	PP_bar_reserved.max_value = max_pp
+	PP_bar_reserved.value = reserved_pp
+	if PP_bar_reserved.value > 0:
+		PP_bar_reserved.visible = true
 	else:
-		pp_bar_proj.value     = character.get_stat("current_pp")
-	
-	pp_label.text    = "%d/%d" % [
-		character.get_stat("current_pp"),
-		character.get_stat("max_pp")
-	]
+		PP_bar_reserved.visible = false
 
-	ep_bar.max_value = character.get_stat("max_ep")
-	ep_bar.value     = character.get_stat("current_ep")
-	ep_label.text    = "%d/%d" % [
-		character.get_stat("current_ep"),
-		character.get_stat("max_ep")
-	]
+	_update_pp_bar_proj(creature)
+
+	pp_label.text    = "%d/%d" % [current_pp, max_pp]
+
+	var current_ep: int = creature.get_stat("current_ep")
+	var max_ep: int = creature.get_stat("max_ep")
+
+	ep_bar.max_value = max_ep
+	ep_bar.value     = current_ep
+	ep_label.text    = "%d/%d" % [current_ep, max_ep]
+
 
 func update_ui_for_char():
 	if Global.selected_char == null or Global.selected_char != Global.focus_char:
@@ -589,6 +632,7 @@ func _on_activity_button_toggled(_pressed: bool, button: TextureButton):
 	button.set_pressed_no_signal(active)
 	_set_button_active(button, active)
 
+
 func _on_activity_button_pressed(button: TextureButton):
 	var activity = button.get_meta("activity")
 	if not activity:
@@ -599,38 +643,48 @@ func _on_activity_button_pressed(button: TextureButton):
 	else:
 		print("Invalid or missing activity.")
 
-func _on_toggle_end_turn_button():
-	var end_turn_button = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/EndTurnButton")
 
+func _on_toggle_end_turn_button():
 	if end_turn_button.disabled == true:
 		end_turn_button.disabled = false
 	else:
 		end_turn_button.disabled = true
 
+
 func _on_crisis_state_changed():
-	var crisis_button = ui_node.get_node("PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/CrisisModeButton")
 	crisis_button.set_pressed_no_signal(Global.crisis_manager.crisis_mode)
 
+
+func _update_pp_bar_proj(creature: Creature):
+	var pp_bar_fill: StyleBoxFlat = pp_bar.get_theme_stylebox("fill").duplicate()
+	var current_pp: int = creature.get_stat("current_pp")
+
+	if creature.data.casting_table:
+		var current_spell_cost = creature.get_current_spell_cost()
+		var projected_value: int = current_pp - current_spell_cost
+		pp_bar_proj.value = projected_value
+		if projected_value <= 0:
+			pp_bar_fill.bg_color = Color.RED
+			pp_bar.add_theme_stylebox_override("fill", pp_bar_fill)
+		else:
+			pp_bar_fill.bg_color = Color.CYAN
+			pp_bar.add_theme_stylebox_override("fill", pp_bar_fill)
+	else:
+		pp_bar_proj.value = current_pp
+
+
 func _on_slider_value_changed(value):
-	var character = Global.selected_char
-	var slider = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/SpellRankSlider")
+	var creature = Global.selected_char
+	creature.set_current_spell_rank(value)
+	slider.tooltip_text = "Spell rank selected: %d" % creature.data.current_spell_rank
 	
-	#character.data.current_spell_rank = value
-	character.set_current_spell_rank(value)
-	slider.tooltip_text = "Spell rank selected: %d" % character.data.current_spell_rank
+	pp_bar_proj.visible = true
 	
-	var PP_bar_preview = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper/PP_bar_preview")
-	PP_bar_preview.visible = true
-	
-	var cost = character.get_current_spell_cost()
-	character.data.derived_stats.current_spell_cost = cost
-	PP_bar_preview.value = character.data.current_pp - cost
-	
+	_update_pp_bar_proj(creature)
 	update_spell_list_for_chosen_rank()
-	
+
+
 func update_spell_list_for_chosen_rank():
-	var spell_list = ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/ScrollContainer/SpellList")
-	
 	for child in spell_list.get_children():
 		if child.spell.minimum_rank > Global.selected_char.data.current_spell_rank:
 			child.modulate = Color(0.5, 0.5, 0.5, 1.0)
@@ -638,6 +692,7 @@ func update_spell_list_for_chosen_rank():
 		else:
 			child.modulate = Color(1, 1, 1, 1.0)
 			child.mouse_filter = Control.MOUSE_FILTER_STOP
+
 
 func _ready() -> void:
 	#SignalBus.update_inventory.connect(_on_update_inventory_window)

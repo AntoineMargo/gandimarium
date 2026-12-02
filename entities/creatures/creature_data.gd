@@ -46,11 +46,13 @@ class_name CreatureData
 @export var current_hp: int = 0
 @export var temp_hp: int = 0
 @export var current_pp: int = 0
+@export var reserved_pp: int = 0
 @export var temp_pp: int = 0
 @export var current_ep: int = 0
 @export var temp_ep: int = 0
 @export var current_mp: float = 0
 @export var temp_mp: float = 0
+
 @export var current_ap: int = 0
 @export var current_reactions: int = 1
 @export var current_spell_rank: int = 1

@@ -11,15 +11,27 @@
 bg_color = Color(2.9480084e-06, 0.46219367, 0.05253657, 1)
 shadow_size = 2
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_neveg"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_whaje"]
-bg_color = Color(0, 0.8473907, 0.8877926, 1)
+bg_color = Color(0, 0.84705883, 0.8862745, 1)
 corner_detail = 1
 shadow_size = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b7752"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p5au4"]
 bg_color = Color(0, 0.1254902, 0.8862745, 1)
 corner_detail = 1
 shadow_size = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tp4io"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r24ra"]
+bg_color = Color(0.9397625, 0.0010746634, 0.98978966, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bfbnh"]
 bg_color = Color(0.6094804, 0.60159653, 0.22683543, 1)
@@ -251,11 +263,11 @@ offset_right = 100.0
 offset_bottom = 15.0
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 12
+theme_override_styles/background = SubResource("StyleBoxFlat_neveg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_whaje")
 show_percentage = false
 
 [node name="PP_bar_preview" type="ProgressBar" parent="PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper" unique_id=793951759]
-modulate = Color(0, 1, 1, 1)
 z_index = 5
 custom_minimum_size = Vector2(0, 15)
 layout_mode = 0
@@ -263,7 +275,21 @@ offset_right = 100.0
 offset_bottom = 15.0
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 12
+theme_override_styles/background = SubResource("StyleBoxFlat_b7752")
 theme_override_styles/fill = SubResource("StyleBoxFlat_p5au4")
+show_percentage = false
+
+[node name="PP_bar_reserved" type="ProgressBar" parent="PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper" unique_id=1415431987]
+z_index = 6
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 0
+offset_right = 100.0
+offset_bottom = 15.0
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 12
+theme_override_styles/background = SubResource("StyleBoxFlat_tp4io")
+theme_override_styles/fill = SubResource("StyleBoxFlat_r24ra")
+fill_mode = 1
 show_percentage = false
 
 [node name="PP_Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/CharInfoVBox1/PP_bar_wrapper" unique_id=1442021489]

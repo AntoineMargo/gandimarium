@@ -9,8 +9,11 @@ class_name Activity
 @export var AP_cost: int = 1
 ## Leave PP_cost at -1 for spells; it indicates to the program that it needs to be replaced with a rank appropriate cost.
 @export var PP_cost: int = -1
+
 @export var EP_cost: int = 0
 @export var requires_concentration: bool = false
+## By default, concentration reserves the PP_cost. Turn this to true in order to disable.
+@export var concentration_PP_not_reserved: bool = false
 @export var reach_requires_LOS: bool = true
 @export var spread_requires_LOS: bool = true
 @export var attacking_aptitude: Enums.Aptitude = Enums.Aptitude.WILL
@@ -117,11 +120,10 @@ func _finalize_concentration(_context: ActivityContext):
 	if requires_concentration:
 		if concentration.linked_conditions.size() > 0:
 			user.add_concentration(concentration)
-			concentration.finalize_setup()
+			concentration.finalize_setup(PP_cost)
 			
 		else:
 			concentration.cancel()
-
 
 func _build_shared_context():
 	var shared_ctx = SharedContext.new()
@@ -290,6 +292,8 @@ func _consume_pp(ctx):
 	if PP_cost < 0:
 		return
 	ctx.user.consume_pp(PP_cost)
+	if requires_concentration and not concentration_PP_not_reserved:
+		ctx.user.reserve_pp(PP_cost)
 
 
 func _get_spell_cost(ctx: ActivityContext) -> void:
