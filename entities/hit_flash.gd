@@ -7,7 +7,7 @@ var hit_tween: Tween
 const HIT_FLASH_COLOR: Color = Color(1, 0.1, 0.1)  # greyish-white
 const MISS_FLASH_COLOR: Color = Color(0.85, 0.85, 0.9)  # greyish-white
 
-func play_hit_flash(damage: float, max_damage: float = 30.0, min_intensity: float = 0.2, max_intensity: float = 1.0):
+func play_hit_flash(hit: float, max_hit: float = 33.0, min_intensity: float = 0.2, max_intensity: float = 1.0):
 	
 	if hit_tween and hit_tween.is_running():
 		hit_tween.kill()
@@ -16,7 +16,7 @@ func play_hit_flash(damage: float, max_damage: float = 30.0, min_intensity: floa
 
 	hit_tween = create_tween()
 
-	var t = clamp(damage / max_damage, 0.0, 1.0)
+	var t = clamp(hit / max_hit, 0.0, 1.0)
 	var intensity_multiplier = min_intensity + (max_intensity - min_intensity) * t
 
 	hit_tween.tween_method(

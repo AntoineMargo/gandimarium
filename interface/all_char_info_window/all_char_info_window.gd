@@ -36,4 +36,3 @@ func _ready() -> void:
 	#control.z_index = 100
 	control.mouse_filter = control.MOUSE_FILTER_STOP
 	exit_button.pressed.connect(_on_exit_pressed)
-	#SignalBus.update_character_window.connect(_update_for_char)

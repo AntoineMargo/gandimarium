@@ -1216,7 +1216,7 @@ func select_creature_on_tile(coordinates: Vector3i) -> bool:
 					#SignalBus.update_character_info_page.emit()
 					SignalBus.update_all_character_ui.emit()
 					SignalBus.update_inventory.emit()
-					SignalBus.update_character_window.emit(element)
+					SignalBus.update_spells_tab.emit()
 					print("Selected character: ", element.data.name)
 					return true
 	return false

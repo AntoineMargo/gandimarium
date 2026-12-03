@@ -120,7 +120,10 @@ func BasicControls():
 	if Input.is_action_just_pressed("I"):
 		if not Global.selected_char:
 			return
+		#SignalBus.update_all_character_ui.emit()
+		SignalBus.update_character_info_page.emit()
 		SignalBus.update_inventory.emit()
+		SignalBus.update_spells_tab.emit()
 		Global.game_session.all_info_window.tabs.set_current_tab(1)
 		Global.game_session.all_info_window.visible = not Global.game_session.all_info_window.visible
 		print("Toggling inventory.")
@@ -128,8 +131,10 @@ func BasicControls():
 	if Input.is_action_just_pressed("C"):
 		if not Global.selected_char:
 			return
+		#SignalBus.update_all_character_ui.emit()
 		SignalBus.update_character_info_page.emit()
 		SignalBus.update_inventory.emit()
+		SignalBus.update_spells_tab.emit()
 		var window = Global.game_session.all_info_window
 		window.tabs.set_current_tab(0)
 		if window.visible == false:

@@ -10,7 +10,8 @@ func _on_toggled(pressed: bool) -> void:
 	var ready_spells = character.data.spells_ready
 
 	if pressed:
-		if ready_spells.size() >= character.data.max_spells_ready:
+		var max_spells_ready: int = character.data.max_spells_ready
+		if ready_spells.size() >= max_spells_ready:
 			check_button.button_pressed = false
 			return
 

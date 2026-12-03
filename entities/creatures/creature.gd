@@ -522,8 +522,10 @@ func take_damage(damage: int, resistance: Enums.Resistance) -> void:
 		change_stat("current_hp", -final_damage)
 		health_status_change()
 		if node:
+			var max_hp: int = get_stat("max_hp")
+			var hit_strength: float = (float(final_damage) / max_hp) * 100.0
 			node.hit_shake(2)
-			node.play_hit_flash(final_damage)
+			node.play_hit_flash(hit_strength)
 			node.update_hp_bar()
 	SignalBus.dialog_damage_taken.emit(data.name, final_damage)
 
@@ -1346,8 +1348,9 @@ func level_up() -> void:
 
 ## This initialises the base stats, meant to be used on spawn
 func initialize_character() -> void:
-	if data.uid == 0:
-		data.uid = Global.state_manager.next_uid(Enums.UIDType.CREATURE)
+	if !data.has_been_initialized:
+		if data.uid == 0:
+			data.uid = Global.state_manager.next_uid(Enums.UIDType.CREATURE)
 
 		data.attributes     = _ensure_resource(data.attributes, func(): return Attributes.new())
 		data.base_stats     = _ensure_resource(data.base_stats, func(): return BaseStats.new())
@@ -1360,7 +1363,9 @@ func initialize_character() -> void:
 		if data.major_archetype and data.major_archetype.type == Enums.Archetype.SCHOLASTIC_MAGE:
 			data.max_spells_ready = data.attributes.get_attribute(Enums.Attribute.ACUITY)
 		else:
-			data.max_spells_ready = 99999
+			data.max_spells_ready = 9999
+
+	data.has_been_initialized = true
 
 	data.talent_pool.assign(Library.general_talents)
 	build_stats()

@@ -1,4 +1,5 @@
 extends Panel
+class_name InventoryTab
 
 var equipment_labels: Dictionary = {}
 

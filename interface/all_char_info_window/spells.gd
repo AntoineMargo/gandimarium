@@ -1,10 +1,15 @@
 extends Panel
+class_name SpellsTab
 
 @onready var spell_list = get_node_or_null("%SpellList")
 
 @onready var spell_element = preload("res://interface/all_char_info_window/available_spell.tscn")
 
-func _update_for_char(creature: Creature):
+func _update_for_char():
+	var creature: Creature = Global.selected_char
+	if !creature:
+		return
+
 	if not creature:
 		return
 	for child in spell_list.get_children():
@@ -25,7 +30,7 @@ func _update_for_char(creature: Creature):
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	SignalBus.update_character_window.connect(_update_for_char)
+	SignalBus.update_spells_tab.connect(_update_for_char)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

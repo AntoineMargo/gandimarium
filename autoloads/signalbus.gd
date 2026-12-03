@@ -67,7 +67,7 @@ signal drop_item_on_tile(character)
 signal update_all_character_ui()
 signal end_crisis_turn()
 
-signal update_character_window(character: Creature)
+signal update_spells_tab(character: Creature)
 
 #World
 signal simple_interact()

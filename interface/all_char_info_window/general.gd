@@ -1,4 +1,5 @@
 extends Panel
+class_name CharacterTab
 
 func get_archetype_name(archetype) -> String:
 	if archetype:
