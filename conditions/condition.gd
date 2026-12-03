@@ -29,7 +29,6 @@ signal info
 
 @export var static_visual_configs: Array[AttachedVisualConfig] = []
 @export var shader_effects: Array[ShaderEffect]
-#@export var vfx_scenes: Array[PackedScene] # to be removed.
 
 # === Runtime ===
 

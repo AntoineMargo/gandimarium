@@ -3,8 +3,12 @@
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_t6m65"]
 [ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_13wjb"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_5cwtd"]
+[ext_resource type="Texture2D" uid="uid://dh7or8vth1jqm" path="res://art/interface/activities/cloud.png" id="3_6j5xd"]
+[ext_resource type="Script" uid="uid://bpcwimj6g726h" path="res://VFX/ParticleConfig.gd" id="4_8n585"]
 [ext_resource type="Script" uid="uid://bxau8hir6ormb" path="res://activities/targeted_activity.gd" id="4_mpnnx"]
 [ext_resource type="Script" uid="uid://bdnlnlska34ps" path="res://filters/filter.gd" id="5_78q6f"]
+[ext_resource type="Script" uid="uid://bhnkg8gkt5lg3" path="res://VFX/MovingVisualConfig.gd" id="5_jwupx"]
+[ext_resource type="Texture2D" uid="uid://dox64a3bop436" path="res://art/particles/square.png" id="6_6j5xd"]
 [ext_resource type="Script" uid="uid://ckdmms8hloauu" path="res://effects/effect.gd" id="6_wrc7h"]
 [ext_resource type="Script" uid="uid://cfpj1qbuyeinb" path="res://effects/finalize_are_condition_effect.gd" id="7_5cwtd"]
 [ext_resource type="Script" uid="uid://18l4gn7hleqe" path="res://various/abstract_stat_entry_container.gd" id="8_5cwtd"]
@@ -28,6 +32,26 @@
 [ext_resource type="Script" uid="uid://b0qu1tp0r0tqr" path="res://managers/map_manager/map_data.gd" id="18_w0y81"]
 [ext_resource type="Script" uid="uid://bfmc58snh20aw" path="res://entities/props/prop.gd" id="19_oo4ie"]
 [ext_resource type="Script" uid="uid://cf0skbkepwdb5" path="res://VFX/AttachedVisualConfig.gd" id="23_lq8cq"]
+[ext_resource type="Texture2D" uid="uid://bxoxor74fxs88" path="res://art/particles/50.png" id="30_jwupx"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_8tex4"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_6j5xd")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="Resource" id="Resource_oe12q"]
+script = ExtResource("5_jwupx")
+speed = 5000.0
+sprite_frames = SubResource("SpriteFrames_8tex4")
+sprite_scale = 0.01
+colour = Color(1, 1, 1, 0)
+metadata/_custom_type_script = "uid://bhnkg8gkt5lg3"
 
 [sub_resource type="Resource" id="Resource_2x3kp"]
 script = ExtResource("7_5cwtd")
@@ -69,6 +93,7 @@ metadata/_custom_type_script = "uid://417qkf3j2ise"
 script = ExtResource("8_v53se")
 name = "Solid Fog"
 id = "cond_solid_fog"
+icon = ExtResource("3_6j5xd")
 effects = Array[ExtResource("6_wrc7h")]([SubResource("Resource_vuhvc"), SubResource("Resource_mm3b5")])
 plan_disrupting = true
 metadata/_custom_type_script = "uid://dvi4ohsador2o"
@@ -85,14 +110,35 @@ script = ExtResource("11_0qi3v")
 condition = SubResource("Resource_fm8u5")
 metadata/_custom_type_script = "uid://dwlhkak5s0ikl"
 
+[sub_resource type="SpriteFrames" id="SpriteFrames_c17f0"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("30_jwupx")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="Resource" id="Resource_whaqm"]
+script = ExtResource("23_lq8cq")
+duration = 0.0
+sprite_frames = SubResource("SpriteFrames_c17f0")
+sprite_scale = 0.15000000000000002
+colour = Color(0.6665689, 0.66656864, 0.66656864, 1)
+metadata/_custom_type_script = "uid://cf0skbkepwdb5"
+
 [sub_resource type="Resource" id="Resource_n5vkd"]
 script = ExtResource("12_mm3b5")
 metadata/_custom_type_script = "uid://62ayu2esarc8"
 
 [sub_resource type="Resource" id="Resource_k724e"]
 script = ExtResource("4_mpnnx")
+projectile_config = SubResource("Resource_oe12q")
 name = "Solid Fog"
 id = "spell_solid_fog"
+icon = ExtResource("3_6j5xd")
 AP_cost = 2
 requires_concentration = true
 reach = 20
@@ -102,6 +148,7 @@ self_final_effects = Array[ExtResource("6_wrc7h")]([SubResource("Resource_2x3kp"
 target_effects = Array[ExtResource("6_wrc7h")]([SubResource("Resource_n5vkd")])
 targeting_type = 0
 affected_type = 1
+specific_hit_effect_config = SubResource("Resource_whaqm")
 is_spell = true
 per_round_drain = true
 builds_condition = true
@@ -115,5 +162,6 @@ metadata/_custom_type_script = "uid://buw2ftcnsdqla"
 [resource]
 script = ExtResource("13_gjpf7")
 name = "Solid Fog"
+icon = ExtResource("3_6j5xd")
 activities = Array[ExtResource("1_t6m65")]([SubResource("Resource_2uh2x")])
 metadata/_custom_type_script = "uid://sg6vjj4j36i4"

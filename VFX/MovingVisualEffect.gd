@@ -441,6 +441,10 @@ func spawn_specific_hit_effects(ctx: ActivityContext):
 		
 		var specific_hit_effect = specific_hit_effect_scene.instantiate()
 		
+		var area_condition: AreaCondition = null
+		if !ctx.shared_context.created_area_conditions.is_empty():
+			area_condition = ctx.shared_context.created_area_conditions[0]
+		
 		for tile in affected_tiles:
 			var specific_hit_effect_instance = specific_hit_effect.duplicate()
 			Global.game_session.add_child(specific_hit_effect_instance)
@@ -449,6 +453,9 @@ func spawn_specific_hit_effects(ctx: ActivityContext):
 			specific_hit_effect_instance.configure(specific_hit_effect_config)
 			var pixel_pos: Vector2 = wm.tile_to_pixels(tile)
 			specific_hit_effect_instance.start(pixel_pos, ctx, tile)
+			
+			if area_condition:
+				area_condition.vfx_instances.append(specific_hit_effect_instance)
 
 
 func _on_hit(target_pos, ctx: ActivityContext):
