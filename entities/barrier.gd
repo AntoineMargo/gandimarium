@@ -1,6 +1,7 @@
 extends Resource
 class_name Barrier
 
+@export var id: String = "default"
 @export var priority: int = 1
 @export var direction: Enums.BarrierDirection =  Enums.BarrierDirection.INBOUND
 @export var durability: int = 1
@@ -9,6 +10,7 @@ class_name Barrier
 var parent_creature: Creature = null
 var parent_condition: Condition
 var original_target = null
+
 
 func verify_compatibility(ctx: ActivityContext) -> bool:
 	if ctx.activity.barrier_interaction == Enums.BarrierInteraction.STOP:
@@ -21,7 +23,8 @@ func verify_compatibility(ctx: ActivityContext) -> bool:
 			if direction == Enums.BarrierDirection.OUTBOUND:
 				return true
 	return false
-	
+
+
 func handle_activity(ctx: ActivityContext) -> bool:
 	original_target = null
 	if verify_compatibility(ctx):
@@ -30,6 +33,13 @@ func handle_activity(ctx: ActivityContext) -> bool:
 		return true
 	else:
 		return false
+
+
+func gather_info() -> void:
+	var info: String = "Durability: %d" % [durability]
+	parent_condition.information = info
+	parent_condition.send_info()
+
 
 func take_damage(damage: int, resistance: Enums.Resistance):
 	var final_damage = damage
@@ -51,6 +61,13 @@ func take_damage(damage: int, resistance: Enums.Resistance):
 				SignalBus.message.emit("%s took %d damage instead of %s!" % [parent_condition.name, final_damage, original_target.data.name])
 	if durability <= 0:
 		parent_condition.dispose()
+	else:
+		gather_info()
+
+
+func destroy() -> void:
+	if parent_creature and parent_creature.has_method("remove_barrier"):
+			parent_creature.remove_barrier(self)
 
 #func setup -> void:
 	#pass

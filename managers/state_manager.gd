@@ -580,10 +580,10 @@ func load_map_state(map_data: MapData) -> void:
 
 		for area_condition in map_state.area_conditions.values():
 			area_condition.re_setup()
-			print("STATE AREA CONDITION")
-			print(area_condition.get_instance_id())
-			print(area_condition.uid)
-			print(area_condition.resource_path)
+			#print("STATE AREA CONDITION")
+			#print(area_condition.get_instance_id())
+			#print(area_condition.uid)
+			#print(area_condition.resource_path)
 
 
 func create_new_game_state() -> void:

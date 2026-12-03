@@ -106,7 +106,7 @@ func _cleanup() -> void:
 	target_points.clear()
 	cm = null
 	wm = null
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 func execute() -> void:
 	cm = Global.crisis_manager

@@ -128,7 +128,7 @@ func BasicControls():
 	if Input.is_action_just_pressed("C"):
 		if not Global.selected_char:
 			return
-		SignalBus.update_character_info.emit()
+		SignalBus.update_character_info_page.emit()
 		SignalBus.update_inventory.emit()
 		var window = Global.game_session.all_info_window
 		window.tabs.set_current_tab(0)

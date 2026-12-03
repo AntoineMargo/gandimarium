@@ -231,7 +231,7 @@ func on_weapon_set_toggled(_button_pressed: bool) -> void:
 			Global.selected_char.set_active_set(1)
 		else:
 			Global.selected_char.set_active_set(0)
-		update_ui_for_char()
+		update_all_character_ui()
 
 func update_active_attack_buttons():
 	if ui_node == null or Global.selected_char == null:
@@ -400,7 +400,7 @@ func update_weapon_buttons_text():
 		ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/Weapon2").text = default_item_container.item.name
 
 
-func _on_update_character_info() -> void:
+func _on_update_character_info_page() -> void:
 	#Global.character_window.character = Global.selected_char
 	Global.character_window.update(Global.selected_char)
 
@@ -555,16 +555,16 @@ func update_concentration_slots():
 
 	var concentration_slots: int = character.get_stat_enum(Enums.StatType.POINT, Enums.Point.CONCENTRATION)
 	for i in range(concentration_slots):
-		var slot = concentration_slot.instantiate()
+		var slot: ConcentrationSlot = concentration_slot.instantiate()
 		if i < character.data.concentrations.size():
-			var concentration = character.data.concentrations[i]
+			var concentration: Concentration = character.data.concentrations[i]
 			slot.setup(concentration)
 		else:
 			slot.setup(null) # Empty slot
 		concentrations.add_child(slot)
 
 
-func update_char_info():
+func update_char_ui_point_values():
 	var creature = Global.selected_char
 
 	var current_hp: int = creature.get_stat("current_hp")
@@ -589,7 +589,7 @@ func update_char_info():
 	else:
 		PP_bar_reserved.visible = false
 
-	_update_pp_bar_proj(creature)
+	update_pp_bar_proj(creature)
 
 	pp_label.text    = "%d/%d" % [current_pp, max_pp]
 
@@ -601,10 +601,12 @@ func update_char_info():
 	ep_label.text    = "%d/%d" % [current_ep, max_ep]
 
 
-func update_ui_for_char():
-	if Global.selected_char == null or Global.selected_char != Global.focus_char:
+func update_all_character_ui():
+	var creature: Creature = Global.selected_char
+	if !creature or creature != Global.focus_char:
 		return
-	update_char_info()
+
+	update_char_ui_point_values()
 	update_weapon_buttons()
 	update_weapon_buttons_text()
 	update_active_category_buttons()
@@ -613,8 +615,7 @@ func update_ui_for_char():
 	update_spell_list()
 	update_concentration_slots()
 	update_activity_buttons()
-	await get_tree().process_frame
-	#Global.ui_log.scroll_vertical = Global.ui_log.get_line_count()
+	#await get_tree().process_frame
 
 func _on_activity_button_toggled(_pressed: bool, button: TextureButton):
 	var activity = button.get_meta("activity")
@@ -655,7 +656,7 @@ func _on_crisis_state_changed():
 	crisis_button.set_pressed_no_signal(Global.crisis_manager.crisis_mode)
 
 
-func _update_pp_bar_proj(creature: Creature):
+func update_pp_bar_proj(creature: Creature):
 	var pp_bar_fill: StyleBoxFlat = pp_bar.get_theme_stylebox("fill").duplicate()
 	var current_pp: int = creature.get_stat("current_pp")
 
@@ -680,7 +681,7 @@ func _on_slider_value_changed(value):
 	
 	pp_bar_proj.visible = true
 	
-	_update_pp_bar_proj(creature)
+	update_pp_bar_proj(creature)
 	update_spell_list_for_chosen_rank()
 
 
@@ -696,12 +697,14 @@ func update_spell_list_for_chosen_rank():
 
 func _ready() -> void:
 	#SignalBus.update_inventory.connect(_on_update_inventory_window)
-	#SignalBus.update_character_info.connect(_on_update_character_info)
+	#SignalBus.update_character_info_page.connect(_on_update_character_info_page)
 	SignalBus.drop_item_on_tile.connect(_on_drop_item_on_tile)
-	SignalBus.update_ui_for_char.connect(update_ui_for_char)
+	SignalBus.update_all_character_ui.connect(update_all_character_ui)
+	SignalBus.update_char_ui_point_values.connect(update_char_ui_point_values)
+	SignalBus.update_concentration_slots.connect(update_concentration_slots)
 	SignalBus.toggle_end_turn_button.connect(_on_toggle_end_turn_button)
 	SignalBus.crisis_state_changed.connect(_on_crisis_state_changed)
 	await get_tree().process_frame
-	await get_tree().process_frame
-	await get_tree().process_frame
+	#await get_tree().process_frame
+	#await get_tree().process_frame
 	#await get_tree().create_timer(0.1).timeout

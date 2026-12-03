@@ -14,7 +14,6 @@
 [ext_resource type="Script" uid="uid://ckh556ahfopjg" path="res://conditions/area_condition.gd" id="9_vuhvc"]
 [ext_resource type="Script" uid="uid://5c3jlvd4s3cf" path="res://various/stat_entry_container.gd" id="10_0qi3v"]
 [ext_resource type="Script" uid="uid://cpuyout31r1c5" path="res://effects/change_stat_effect.gd" id="10_5cwtd"]
-[ext_resource type="PackedScene" uid="uid://cewqwbv1wbl5j" path="res://VFX/area/area_condition_VFX.tscn" id="10_13wjb"]
 [ext_resource type="Script" uid="uid://dwlhkak5s0ikl" path="res://effects/area_condition_general_effect.gd" id="11_0qi3v"]
 [ext_resource type="Script" uid="uid://bexiblxwp7bqt" path="res://various/status_entry.gd" id="11_5cwtd"]
 [ext_resource type="Script" uid="uid://62ayu2esarc8" path="res://effects/area_condition_tile_effect.gd" id="12_mm3b5"]
@@ -25,8 +24,10 @@
 [ext_resource type="Script" uid="uid://ckotia3crvrnt" path="res://conditions/trigger.gd" id="15_v53se"]
 [ext_resource type="Script" uid="uid://kxlcr30xnqsn" path="res://entities/creatures/creature.gd" id="16_q7m5m"]
 [ext_resource type="Script" uid="uid://3dqccyt3kjma" path="res://items/item_container.gd" id="17_oo4ie"]
+[ext_resource type="Script" uid="uid://ct2uh3hw8ywmu" path="res://entities/barrier.gd" id="17_q7m5m"]
 [ext_resource type="Script" uid="uid://b0qu1tp0r0tqr" path="res://managers/map_manager/map_data.gd" id="18_w0y81"]
 [ext_resource type="Script" uid="uid://bfmc58snh20aw" path="res://entities/props/prop.gd" id="19_oo4ie"]
+[ext_resource type="Script" uid="uid://cf0skbkepwdb5" path="res://VFX/AttachedVisualConfig.gd" id="23_lq8cq"]
 
 [sub_resource type="Resource" id="Resource_2x3kp"]
 script = ExtResource("7_5cwtd")
@@ -77,7 +78,6 @@ script = ExtResource("9_vuhvc")
 applied_condition = SubResource("Resource_b3iya")
 name = "Solid Fog"
 id = "area_cond_solid_fog"
-vfx_scenes = Array[PackedScene]([ExtResource("10_13wjb")])
 metadata/_custom_type_script = "uid://ckh556ahfopjg"
 
 [sub_resource type="Resource" id="Resource_j8ccw"]

@@ -16,10 +16,12 @@
 [ext_resource type="Script" uid="uid://kxlcr30xnqsn" path="res://entities/creatures/creature.gd" id="12_7fmqx"]
 [ext_resource type="Script" uid="uid://ckotia3crvrnt" path="res://conditions/trigger.gd" id="12_c62sf"]
 [ext_resource type="Script" uid="uid://sg6vjj4j36i4" path="res://abilities/spell_container.gd" id="12_dfo0a"]
+[ext_resource type="Script" uid="uid://ct2uh3hw8ywmu" path="res://entities/barrier.gd" id="12_omexy"]
 [ext_resource type="Script" uid="uid://cphr788gebsk2" path="res://VFX/shader_effect.gd" id="12_vngne"]
 [ext_resource type="Script" uid="uid://3dqccyt3kjma" path="res://items/item_container.gd" id="13_a1j48"]
 [ext_resource type="Script" uid="uid://b0qu1tp0r0tqr" path="res://managers/map_manager/map_data.gd" id="14_ot4bc"]
 [ext_resource type="Script" uid="uid://bfmc58snh20aw" path="res://entities/props/prop.gd" id="15_a1j48"]
+[ext_resource type="Script" uid="uid://cf0skbkepwdb5" path="res://VFX/AttachedVisualConfig.gd" id="19_ot4bc"]
 
 [sub_resource type="Resource" id="Resource_c62sf"]
 script = ExtResource("5_5y5lw")

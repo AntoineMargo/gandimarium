@@ -116,13 +116,13 @@ func add_available_spell(spell: SpellContainer) -> void:
 
 func add_concentration(concentration: Concentration) -> void:
 	data.concentrations.append(concentration)
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 
 func remove_concentration(concentration: Concentration) -> void:
 	data.concentrations.erase(concentration)
-	SignalBus.update_character_info.emit()
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_character_info_page.emit()
+	SignalBus.update_all_character_ui.emit()
 
 
 func toggle_activity_modifier(modifier: Modifier) -> void:
@@ -135,7 +135,7 @@ func toggle_activity_modifier(modifier: Modifier) -> void:
 
 func add_activity_modifier(modifier: Modifier) -> void:
 	data.activity_modifiers.append(modifier)
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 
 func remove_activity_modifier(modifier: Modifier) -> void:
@@ -144,14 +144,20 @@ func remove_activity_modifier(modifier: Modifier) -> void:
 			data.activity_modifiers.erase(existing_mod)
 			return
 
+func remove_barrier(barrier: Barrier) -> void:
+	for existing_barrier in data.barriers:
+		if existing_barrier.id == barrier.id:
+			data.barriers.erase(existing_barrier)
+			return
+
 
 func add_barrier(barrier: Barrier, ctx: Context) -> void:
-	var instance = barrier.duplicate(true)
-	instance.parent_creature = self
-	instance.parent_condition = ctx.condition
+	barrier.parent_creature = self
+	barrier.parent_condition = ctx.condition
 	var barriers: Array[Barrier] = data.barriers
-	barriers.append(instance)
+	barriers.append(barrier)
 	barriers.sort_custom(func(a, b): return a.priority < b.priority)
+	barrier.gather_info()
 
 
 func process_barriers(ctx: ActivityContext) -> void:
@@ -265,8 +271,8 @@ func add_condition_from(ctx: Context) -> Condition:
 	data.conditions.append(inst)
 	inst.initialize(ctx)
 	if Global.selected_char == self:
-		SignalBus.update_ui_for_char.emit()
-		SignalBus.update_character_info.emit()
+		SignalBus.update_all_character_ui.emit()
+		SignalBus.update_character_info_page.emit()
 	return inst
 
 
@@ -282,7 +288,7 @@ func remove_condition_by_id(condition_id: String) -> void:
 	end_mutation()
 	if Global.selected_char == self:
 		SignalBus.update_inventory.emit()
-		SignalBus.update_character_info.emit()
+		SignalBus.update_character_info_page.emit()
 
 
 func remove_condition(condition: Condition, immediate: bool = false) -> void:
@@ -295,7 +301,7 @@ func remove_condition(condition: Condition, immediate: bool = false) -> void:
 		end_mutation()
 	if Global.selected_char == self:
 		SignalBus.update_inventory.emit()
-		SignalBus.update_character_info.emit()
+		SignalBus.update_character_info_page.emit()
 
 
 func get_item_condition_ctxs(item: Item) -> Array[Context]:
@@ -426,7 +432,7 @@ func equip_item(item_or_container) -> bool:
 		add_item_conditions(container.item)
 	if Global.selected_char == self:
 		SignalBus.update_inventory.emit()
-		SignalBus.update_character_info.emit()
+		SignalBus.update_character_info_page.emit()
 	return true
 
 
@@ -448,7 +454,7 @@ func equip_item_in_slot(item_or_container, slot: Enums.EquipmentSlot, force: boo
 	end_mutation()
 	if Global.selected_char == self:
 		SignalBus.update_inventory.emit()
-		SignalBus.update_character_info.emit()
+		SignalBus.update_character_info_page.emit()
 	return true
 
 
@@ -458,7 +464,7 @@ func unequip_slot(slot: Enums.EquipmentSlot) -> ItemContainer:
 	end_mutation()
 	if Global.selected_char == self:
 		SignalBus.update_inventory.emit()
-		SignalBus.update_character_info.emit()
+		SignalBus.update_character_info_page.emit()
 	return container
 
 
@@ -467,14 +473,14 @@ func remove_item_container(item_container: ItemContainer) -> ItemContainer:
 		data.inventory.remove_container(item_container)
 		if Global.selected_char == self:
 			SignalBus.update_inventory.emit()
-			SignalBus.update_character_info.emit()
+			SignalBus.update_character_info_page.emit()
 	else:
 		start_mutation()
 		data.equipment.remove_container(item_container)
 		end_mutation()
 		if Global.selected_char == self:
 			SignalBus.update_inventory.emit()
-			SignalBus.update_character_info.emit()
+			SignalBus.update_character_info_page.emit()
 	return item_container
 
 
@@ -483,14 +489,14 @@ func remove_item(item: Item) -> Item:
 		data.inventory.remove_item(item)
 		if Global.selected_char == self:
 			SignalBus.update_inventory.emit()
-			SignalBus.update_character_info.emit()
+			SignalBus.update_character_info_page.emit()
 	else:
 		start_mutation()
 		data.equipment.remove_item(item)
 		end_mutation()
 		if Global.selected_char == self:
 			SignalBus.update_inventory.emit()
-			SignalBus.update_character_info.emit()
+			SignalBus.update_character_info_page.emit()
 	return item
 
 
@@ -556,7 +562,7 @@ func restore_hp(amount: int) -> void:
 	if node:
 		node.update_hp_bar()
 	SignalBus.dialog_healing_taken.emit(data.name, amount)
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 
 func restore_pp(amount: int) -> void:
@@ -575,7 +581,7 @@ func restore_pp(amount: int) -> void:
 	
 	data.current_ep -= amount
 	data.current_pp += amount
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 
 #func take_healing(healing: int) -> void:
@@ -708,7 +714,7 @@ func consume_mp(number: float, allows_ap_consumption: bool = false) -> bool:
 		while get_stat("current_mp") < number:
 			if consume_ap(1):
 				set_stat("current_mp", get_stat("current_mp") + get_stat("max_mp"))
-				SignalBus.update_ui_for_char.emit()
+				SignalBus.update_all_character_ui.emit()
 			else:
 				break
 
@@ -809,7 +815,7 @@ func perform_attack(target) -> void:
 func perform_operate(prop: Prop) -> void:
 	if consume_ap(1):
 		prop.operate(self)
-		SignalBus.update_ui_for_char.emit()
+		SignalBus.update_all_character_ui.emit()
 
 
 func get_all_equipped_items() -> Array[ItemContainer]:
@@ -1335,7 +1341,7 @@ func level_up() -> void:
 
 	build_stats()
 	restore_to_full()
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 
 ## This initialises the base stats, meant to be used on spawn
@@ -1491,8 +1497,8 @@ func update_stats() -> void:
 	SignalBus.add_to_initiative.emit(self)
 	rebuild_shader()
 	if self == Global.selected_char:
-		SignalBus.update_character_info.emit()
-		SignalBus.update_ui_for_char.emit()
+		SignalBus.update_all_character_ui.emit()
+		SignalBus.update_character_info_page.emit()
 
 
 func update_vigour() -> void:
@@ -1544,7 +1550,7 @@ func turn_start() -> void:
 	if data.player_controlled:
 		Global.selected_char = self
 		Global.world_manager.selection_highlight.update_selection_highlight()
-		SignalBus.update_ui_for_char.emit()
+		SignalBus.update_all_character_ui.emit()
 		Global.world_manager.path_preview.get_char_data()
 	else:
 		Global.focus_char = null

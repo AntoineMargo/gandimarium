@@ -29,7 +29,7 @@ func _cleanup() -> void:
 	Global.game_session.activity_handler = null
 	origin = Vector3i(0, 0, 0)
 	target_points.clear()
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 
 func cancel_activity():
@@ -177,11 +177,12 @@ func resolve() -> void:
 		self_ctx.affected_tiles = affected_tiles
 		play_general_hit_effect(self_ctx)
 	else:
-		play_default_hit_effect(affected_tiles)
+		if resort_to_default_anim:
+			play_default_hit_effect(affected_tiles)
 
 	_finalize_concentration(self_ctx)
 	target_points.clear()
-	#SignalBus.update_ui_for_char.emit()
+	#SignalBus.update_all_character_ui.emit()
 	
 	SignalBus.event.emit(ReactionEvent.activity_completed(self_ctx))
 	

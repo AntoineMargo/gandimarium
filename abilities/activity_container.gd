@@ -25,7 +25,7 @@ func query_current_activity(user) -> Activity:
 
 func cycle_activity():
 	current_index = (current_index + 1) % activities.size()
-	print("current index: %d" % [current_index])
+	#print("current index: %d" % [current_index])
 
 
 func destroy(owner: Creature):

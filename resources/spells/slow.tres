@@ -14,12 +14,14 @@
 [ext_resource type="Script" uid="uid://dvi4ohsador2o" path="res://conditions/condition.gd" id="12_2sgcs"]
 [ext_resource type="Script" uid="uid://kxlcr30xnqsn" path="res://entities/creatures/creature.gd" id="12_2tog4"]
 [ext_resource type="Script" uid="uid://cphr788gebsk2" path="res://VFX/shader_effect.gd" id="12_8tw48"]
+[ext_resource type="Script" uid="uid://ct2uh3hw8ywmu" path="res://entities/barrier.gd" id="12_yysd2"]
 [ext_resource type="Script" uid="uid://ckotia3crvrnt" path="res://conditions/trigger.gd" id="13_8tw48"]
 [ext_resource type="Script" uid="uid://3dqccyt3kjma" path="res://items/item_container.gd" id="13_g6lhw"]
 [ext_resource type="Script" uid="uid://cfewvgpf7mgvs" path="res://effects/add_condition_effect.gd" id="13_peqxd"]
 [ext_resource type="Script" uid="uid://sg6vjj4j36i4" path="res://abilities/spell_container.gd" id="14_5y761"]
 [ext_resource type="Script" uid="uid://b0qu1tp0r0tqr" path="res://managers/map_manager/map_data.gd" id="14_p4h26"]
 [ext_resource type="Script" uid="uid://bfmc58snh20aw" path="res://entities/props/prop.gd" id="15_g6lhw"]
+[ext_resource type="Script" uid="uid://cf0skbkepwdb5" path="res://VFX/AttachedVisualConfig.gd" id="19_p4h26"]
 
 [sub_resource type="Resource" id="Resource_4ay3v"]
 script = ExtResource("5_bpa8w")

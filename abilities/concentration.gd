@@ -15,6 +15,7 @@ class_name Concentration
 @export_storage var drains_pp: bool = false
 
 var source = null
+var information: String = ""
 
 
 func setup(src, drain: bool = false):
@@ -30,7 +31,7 @@ func setup(src, drain: bool = false):
 	if drain:
 		drains_pp = true
 
-	setup_signals()
+	#setup_signals()
 
 
 func re_setup() -> void:
@@ -53,16 +54,26 @@ func setup_signals():
 	for condition in linked_conditions:
 		if not condition.ended.is_connected(cancel):
 			condition.ended.connect(cancel)
+			
+		if not condition.info.is_connected(update_info):
+			condition.info.connect(update_info)
+
+		condition.send_info()
 
 
 func finalize_setup(PP_amount: int):
 	PP_reserved = PP_amount
-	for condition in linked_conditions:
-		if not condition.ended.is_connected(cancel):
-			condition.ended.connect(cancel)
+	setup_signals()
+	#for condition in linked_conditions:
+		#if not condition.ended.is_connected(cancel):
+			#condition.ended.connect(cancel)
+	
 
-func update_info(_info):
-	pass
+
+
+func update_info(received_info: String):
+	information = received_info
+	SignalBus.update_concentration_slots.emit()
 
 
 func tick_tock(_days, _hours, _minutes, _seconds):
@@ -79,7 +90,8 @@ func tick_tock(_days, _hours, _minutes, _seconds):
 			cancel()
 			return
 		PP_consumed += 1
-		SignalBus.update_ui_for_char.emit()
+		SignalBus.update_char_ui_point_values.emit()
+		#SignalBus.update_all_character_ui.emit()
 
 
 func register_condition(condition: Condition):
@@ -91,15 +103,17 @@ func cancel():
 	if SignalBus.time_changed.is_connected(tick_tock):
 		SignalBus.time_changed.disconnect(tick_tock)
 	
-	for condition in linked_conditions:
+	for condition: Condition in linked_conditions:
 		if is_instance_valid(condition):
 			if condition.ended.is_connected(cancel):
 				condition.ended.disconnect(cancel)
+			if condition.info.is_connected(update_info):
+				condition.info.disconnect(update_info)
 			condition.remove_source(id)
 	linked_conditions.clear()
 	source.reserve_pp(-PP_reserved)
 	source.remove_concentration(self)
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 
 func move_area(reaction_event: ReactionEvent) -> void:

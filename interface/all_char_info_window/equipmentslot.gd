@@ -62,7 +62,7 @@ func _drop_data(_position: Vector2, data) -> void:
 	
 	SignalBus.update_inventory.emit()
 	SignalBus.update_container.emit()
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 func _get_drag_data(_at_position: Vector2) -> ItemContainer:
 	var um = Global.ui_manager
@@ -82,7 +82,7 @@ func _get_drag_data(_at_position: Vector2) -> ItemContainer:
 	var removed_container: ItemContainer = Global.selected_char.unequip_slot(slot)
 	SignalBus.update_inventory.emit()
 	SignalBus.update_container.emit()
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 	return removed_container
 
 func get_item_from_slot() -> ItemContainer:

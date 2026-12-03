@@ -26,7 +26,7 @@ func build_condition_squares() -> void:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	SignalBus.update_ui_for_char.connect(build_condition_squares)
+	SignalBus.update_all_character_ui.connect(build_condition_squares)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

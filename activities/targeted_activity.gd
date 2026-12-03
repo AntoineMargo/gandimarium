@@ -79,7 +79,7 @@ func _cleanup() -> void:
 	wm = null
 	origin = Vector3i(0, 0, 0)
 	target_points.clear()
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 
 func execute() -> void:
@@ -111,7 +111,7 @@ func cancel_activity():
 	_cleanup()
 
 func select_target():
-	print("number_of_targets_left: ", number_of_targets_left)
+	#print("number_of_targets_left: ", number_of_targets_left)
 	var coords = wm.get_hovered_tile()
 	if is_valid_target_point(coords):
 		if targeting_type == Enums.Targeting.ENTITIES:
@@ -290,7 +290,8 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 			if general_hit_effect_config:
 				play_general_hit_effect(batch_ctx)
 			else:
-				play_default_hit_effect(affected_tiles)
+				if resort_to_default_anim:
+					play_default_hit_effect(affected_tiles)
 
 	for effect in self_final_effects:
 		if effect is Effect:

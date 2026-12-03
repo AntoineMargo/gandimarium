@@ -45,7 +45,7 @@ func try_perform_activity(activity) -> bool:
 	if not enough_power_points_for_activity(activity):
 		return false
 	Global.focus_char.perform_activity(activity)
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 	return true
 
 func handle_next_turn():
@@ -93,7 +93,7 @@ func start_crisis(creature):
 		SignalBus.dialog_start_crisis_mode.emit()
 		SignalBus.start_crisis_mode.emit(creature)
 		#SignalBus.on_start_crisis.emit()
-		SignalBus.update_ui_for_char.emit()
+		SignalBus.update_all_character_ui.emit()
 		Global.game_session.player_lock = true
 		handle_next_turn()
 
@@ -107,7 +107,7 @@ func end_crisis(creature):
 		SignalBus.toggle_end_turn_button.emit()
 		SignalBus.end_crisis_mode.emit(creature)
 		#SignalBus.refresh_reachable_tiles.emit()
-		SignalBus.update_ui_for_char.emit()
+		SignalBus.update_all_character_ui.emit()
 		SignalBus.clear_path_preview.emit()
 		Global.game_session.player_lock = false
 

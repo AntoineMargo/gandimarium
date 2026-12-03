@@ -11,7 +11,6 @@ focus_mode = 0
 script = ExtResource("1_dxkeb")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1409397295]
-visible = false
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0

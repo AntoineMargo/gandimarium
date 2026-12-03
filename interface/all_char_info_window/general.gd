@@ -19,7 +19,7 @@ func get_archetype_name(archetype) -> String:
 				return "Legion"
 	return "None"
 
-func _on_update_character_info():
+func _on_update_character_info_page():
 	if Global.selected_char:
 		update(Global.selected_char)
 
@@ -96,7 +96,7 @@ func update(character):
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	SignalBus.update_character_info.connect(_on_update_character_info)
+	SignalBus.update_character_info_page.connect(_on_update_character_info_page)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

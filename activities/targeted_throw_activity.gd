@@ -150,9 +150,12 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 			elif shape == Enums.Shape.LINE:
 				# firing the "empty" projectile (calls are delayed separately and already)
 				launch_projectile(batch_ctx)
-		else:
+		elif not projectile_config:
 			if general_hit_effect_config:
 				play_general_hit_effect(batch_ctx)
+			else:
+				if resort_to_default_anim:
+					play_default_hit_effect(affected_tiles)
 
 		drop_item_on_target(target)
 

@@ -34,7 +34,7 @@ func re_setup() -> void:
 
 
 func initialize(ctx: Context) -> void:
-	print("INITIALIZE: ", get_instance_id(), " UID: ", uid)
+	#print("INITIALIZE: ", get_instance_id(), " UID: ", uid)
 	self.user = ctx.user
 	if user is Creature:
 		self.user_uid = user.data.uid
@@ -104,10 +104,10 @@ func apply_to_entity(entity: Entity):
 			affected_entities.append(entity)
 			var entity_uid: int = entity.get_uid()
 			affected_entities_uids_to_conditions[entity_uid] = instance
-			print("APPLY")
-			print("AreaCondition instance: ", get_instance_id())
-			print("AreaCondition UID: ", uid)
-			print("Dictionary: ", affected_entities_uids_to_conditions)
+			#print("APPLY")
+			#print("AreaCondition instance: ", get_instance_id())
+			#print("AreaCondition UID: ", uid)
+			#print("Dictionary: ", affected_entities_uids_to_conditions)
 
 
 func remove_from_entity(entity):
@@ -193,10 +193,10 @@ func add_tile(pos: Vector3i) -> void:
 
 
 func dispose():
-	print("DISPOSE")
-	print("AreaCondition instance: ", get_instance_id())
-	print("AreaCondition UID: ", uid)
-	print("Dictionary: ", affected_entities_uids_to_conditions)
+	#print("DISPOSE")
+	#print("AreaCondition instance: ", get_instance_id())
+	#print("AreaCondition UID: ", uid)
+	#print("Dictionary: ", affected_entities_uids_to_conditions)
 	destroy_children()
 	clear_vfx()
 	#cancel_linked_conditions()

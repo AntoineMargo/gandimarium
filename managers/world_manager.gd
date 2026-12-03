@@ -1213,9 +1213,9 @@ func select_creature_on_tile(coordinates: Vector3i) -> bool:
 					Global.selected_char = element
 					Global.focus_char = element
 					selection_highlight.update_selection_highlight()
+					#SignalBus.update_character_info_page.emit()
+					SignalBus.update_all_character_ui.emit()
 					SignalBus.update_inventory.emit()
-					SignalBus.update_character_info.emit()
-					SignalBus.update_ui_for_char.emit()
 					SignalBus.update_character_window.emit(element)
 					print("Selected character: ", element.data.name)
 					return true
@@ -1407,7 +1407,7 @@ func teleport(character: Creature, target: Vector3i):
 		Global.map_manager.transfer_creature(character, origin_map_data.root, target_map_data.root)
 
 	character.visible = (character.data.tile_z == current_layer)
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 	selection_highlight.update_selection_highlight()
 	#SignalBus.sight_check.emit(target, map)
 
@@ -1447,7 +1447,7 @@ func interact_move(character: Creature, target: Vector3i):
 		character.mover.begin_path(path)
 	character.visible = (character.data.tile_z == current_layer)
 	if character == Global.selected_char:
-		SignalBus.update_ui_for_char.emit()
+		SignalBus.update_all_character_ui.emit()
 	selection_highlight.update_selection_highlight()
 
 

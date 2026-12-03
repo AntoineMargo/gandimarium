@@ -2,6 +2,7 @@ extends Resource
 class_name Condition
 
 signal ended
+signal info
 
 # === Definition ===
 
@@ -37,6 +38,7 @@ var vfx_instances: Array[Node] = []
 
 var user = null
 var target = null
+var information: String = ""
 
 @export var linked_items: Array[ItemContainer] = []
 @export_storage var linked_props: Array[Prop] = []
@@ -44,13 +46,14 @@ var target = null
 @export_storage var linked_maps: Array[MapData] = []
 @export_storage var linked_modifiers: Array[Modifier] = []
 @export_storage var linked_activities: Array[ActivityContainer] = []
+@export_storage var linked_barriers: Array[Barrier] = []
 
 @export_storage var user_uid: int = 0
 @export_storage var target_uid: int = 0
 @export_storage var tile_spawned_on: Vector3i = Vector3i(0, 0, 0)
 @export_storage var spell_rank: int = 0
 @export_storage var sources: Dictionary[String, int] = {}
-@export_storage var info = {}
+#@export_storage var info = {}
 
 @export_storage var frozen: bool = false
 @export_storage var start_time: int
@@ -66,6 +69,7 @@ func re_setup() -> void:
 	
 	setup_signals()
 	apply_vfx()
+	#send_info()
 
 
 func setup_signals() -> void:
@@ -73,6 +77,13 @@ func setup_signals() -> void:
 		if duration > 0:
 			end_time = start_time + duration
 		SignalBus.time_changed.connect(handle_time)
+
+
+func send_info() -> void:
+	if information:
+		info.emit(information)
+	#var info: String = "Information!"
+
 
 
 func apply_vfx() -> void:
@@ -139,6 +150,7 @@ func initialize(ctx: Context) -> void:
 		#SignalBus.time_changed.connect(handle_time)
 	
 	setup_signals()
+	#send_info()
 	
 	if plan_disrupting:
 		target.interrupted = true
@@ -184,7 +196,7 @@ func handle_time(_days, _hours, _minutes, _seconds) -> void:
 	if apply_effects_at_intervals and not Global.crisis_manager.crisis_mode:
 		apply_effects()
 		if target == Global.selected_char:
-			SignalBus.update_ui_for_char.emit()
+			SignalBus.update_all_character_ui.emit()
 	
 	if frozen:
 		return
@@ -246,7 +258,7 @@ func dispose():
 	ended.emit()
 
 	if Global.selected_char == target:
-		SignalBus.update_ui_for_char.emit()
+		SignalBus.update_all_character_ui.emit()
 
 
 func destroy_children():
@@ -260,6 +272,8 @@ func destroy_children():
 		linked_modifiers[i].destroy()
 	for i in range(linked_activities.size() - 1, -1, -1):
 		linked_activities[i].destroy(target)
+	for i in range(linked_barriers.size() - 1, -1, -1):
+		linked_barriers[i].destroy()
 	for i in range(linked_maps.size() - 1, -1, -1):
 		linked_maps[i].destroy_self()
 		#Global.map_manager.remove_map(linked_maps[i].id)

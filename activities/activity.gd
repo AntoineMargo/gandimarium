@@ -41,6 +41,8 @@ class_name Activity
 @export var cast_effect_config: AttachedVisualConfig = null
 @export var general_hit_effect_config: AttachedVisualConfig = null
 @export var specific_hit_effect_config: AttachedVisualConfig = null
+## Resorts to default tile flashing anim if there is no general_hit_effect_config set up.
+@export var resort_to_default_anim: bool = false
 
 @export var requires_crisis: bool = false
 @export var requires_roll: bool = true

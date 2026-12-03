@@ -17,7 +17,7 @@ func _on_toggled(pressed: bool) -> void:
 		character.add_ready_spell(spell)
 	else:
 		character.remove_ready_spell(spell)
-	SignalBus.update_ui_for_char.emit()
+	SignalBus.update_all_character_ui.emit()
 
 func _ready():
 	mouse_filter = Control.MOUSE_FILTER_STOP

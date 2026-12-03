@@ -158,4 +158,4 @@ func _ready():
 	shadow_line.position = Vector2(0.5, 0.5)
 	tick_shadow.position = Vector2(0.5, 0.5)
 	SignalBus.clear_path_preview.connect(clear_all)
-	#SignalBus.update_ui_for_char.connect(get_char_data)
+	#SignalBus.update_all_character_ui.connect(get_char_data)
