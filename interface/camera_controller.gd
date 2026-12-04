@@ -12,7 +12,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	Zoom(delta)
 	SimplePan(delta)
-	ClickAndDrag()
+	#ClickAndDrag()
 	
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
@@ -40,8 +40,8 @@ func _input(event: InputEvent) -> void:
 
 
 func Zoom(delta):
-	# var mouse_pos_before  = get_global_mouse_position()
 	zoom = zoom.slerp(zoomTarget, zoomSpeed * delta)
+	# var mouse_pos_before  = get_global_mouse_position()
 	# var mouse_pos_after  = get_global_mouse_position()
 	# position += mouse_pos_before - mouse_pos_after
 
@@ -62,5 +62,5 @@ func SimplePan(delta):
 	panTarget = panTarget.normalized()
 	position += panTarget * panSpeed * speed_multiplier * delta * 100 * (1/zoom.x)
 
-func ClickAndDrag():
-	pass
+#func ClickAndDrag():
+	#pass

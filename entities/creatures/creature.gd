@@ -241,7 +241,6 @@ func get_condition_by_id(condition_id: String) -> Condition:
 ## Returns the new condition instance on adding the condition, null on removing it
 func toggle_condition(ctx: Context) -> Condition:
 	var existing = get_condition_by_id(ctx.condition.id)
-
 	if existing:
 		start_mutation()
 		existing.remove_source(ctx.id)

@@ -209,10 +209,11 @@ func get_prop_at_pos(pos: Vector3i) -> Prop:
 				return element
 	return null
 
-func get_creature_at_pos(pos: Vector3i) -> Creature:
-	var layer_pos = Vector2i(pos.x, pos.y)
-	if layers[pos.z]["contents"].has(layer_pos):
-		for element in layers[pos.z]["contents"][layer_pos]:
+func get_creature_at_pos(coords: Vector3i) -> Creature:
+	var layer_coords = Vector2i(coords.x, coords.y)
+	if layers[coords.z]["contents"].has(layer_coords):
+		var tile: Array = layers[coords.z]["contents"][layer_coords]
+		for element in tile:
 			if element is Creature:
 				return element
 	return null
@@ -992,6 +993,10 @@ func add_to_tile_contents(element, coords: Vector3i):
 	if not layers[coords.z]["contents"].has(layer_coords):
 		layers[coords.z]["contents"][layer_coords] = []
 	layers[coords.z]["contents"][layer_coords].append(element)
+	@warning_ignore("unused_variable")
+	var tile: Array = layers[coords.z]["contents"][layer_coords]
+	print("test")
+
 
 
 func remove_from_tile_contents(element, coords: Vector3i):

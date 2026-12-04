@@ -247,9 +247,6 @@ func save_map(map: Map) -> MapState:
 
 
 func save_game_state() -> bool:
-	print("BEFORE SAVE")
-	print(Global.selected_char.data.resistances.physical)
-	print(Global.selected_char.data.equipment)
 	save_time()
 	
 	for map_data: MapData in Global.map_manager.get_all_map_data():
@@ -567,6 +564,7 @@ func load_map_state(map_data: MapData) -> void:
 		map_state.data_dirty = false
 	
 	if map_state.initialized:
+		load_map_layers(map_data, map_state)
 		for creature_uid in map_state.creature_uids:
 			var creature: Creature = get_creature_by_uid(creature_uid)
 			if creature:
@@ -576,7 +574,7 @@ func load_map_state(map_data: MapData) -> void:
 			if prop:
 				Global.world_manager.spawn_prop_from_handle(prop)
 
-		load_map_layers(map_data, map_state)
+
 
 		for area_condition in map_state.area_conditions.values():
 			area_condition.re_setup()

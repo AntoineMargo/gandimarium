@@ -4,13 +4,12 @@ class_name AreaCondition
 @export var applied_condition: Condition
 @export var trigger: Enums.AreaConditionTrigger
 @export var area_follows_target: bool = false
+@export var tile_attached_visual_config: AttachedVisualConfig = null
 
 @export_storage var uid: int
 @export_storage var affected_tiles: Array[Vector3i] = []
 @export_storage var linked_conditions: Array = []
 @export_storage var affected_entities_uids_to_conditions: Dictionary[int, Condition] = {}
-#@export_storage var affected_entities: Dictionary = {} # Entity/Creature -> Condition
-#@export_storage var affected_entities_uids: Dictionary[int, bool] = {} # UID, bool
 
 @export_storage var is_finalized: bool = false
 
@@ -30,7 +29,28 @@ func re_setup() -> void:
 	get_references_from_uids()
 	setup_signals()
 	apply_vfx()
+	apply_tile_vfx(affected_tiles)
 	SignalBus.event.connect(handle_area_exit)
+
+
+func apply_tile_vfx(tiles: Array[Vector3i]) -> void:
+	if tile_attached_visual_config:
+		
+		var specific_hit_effect = visual_effect_scene.instantiate()
+		var ctx: ActivityContext = ActivityContext.new()
+		
+		for tile in tiles:
+			var tile_attached_visual_instance = specific_hit_effect.duplicate()
+			#var tile_map_layer: TileMapLayer = Global.map_manager.get_map_layer_from_layer_id(tile.z, map_id: String)
+			var tile_map_layer: TileMapLayer = Global.world_manager.current_tile_map_layer
+			tile_map_layer.add_child(tile_attached_visual_instance)
+			
+			tile_attached_visual_instance.global_position = Vector2(tile.x, tile.y)
+			tile_attached_visual_instance.configure(tile_attached_visual_config)
+			var pixel_pos: Vector2 = Global.world_manager.tile_to_pixels(tile)
+			tile_attached_visual_instance.start(pixel_pos, ctx, tile)
+			vfx_instances.append(tile_attached_visual_instance)
+
 
 
 func initialize(ctx: Context) -> void:
@@ -74,14 +94,6 @@ func finalize():
 func register_linked_condition(condition: Condition):
 	if not linked_conditions.has(condition):
 		linked_conditions.append(condition)
-
-
-#func cancel_linked_conditions():
-	#for condition in linked_conditions:
-		#if is_instance_valid(condition):
-			##condition.dispose()
-			#condition.remove_source(self.id)
-	#linked_conditions.clear()
 
 
 func apply_to_entity(entity: Entity):
@@ -183,15 +195,6 @@ func add_tile(pos: Vector3i) -> void:
 	wm.handle_tile_conditions(pos, entity_on_tile)
 
 
-#func remove_tile(pos: Vector3i) -> void:
-	#var wm = Global.world_manager
-	#var layer_pos = Vector2i(pos.x, pos.y)
-	#for element in wm.layers[pos.z]["contents"][layer_pos]:
-		#if element == self:
-			#wm.layers[pos.z]["contents"][layer_pos].erase(element)
-			#break
-
-
 func dispose():
 	#print("DISPOSE")
 	#print("AreaCondition instance: ", get_instance_id())
@@ -199,7 +202,6 @@ func dispose():
 	#print("Dictionary: ", affected_entities_uids_to_conditions)
 	destroy_children()
 	clear_vfx()
-	#cancel_linked_conditions()
 	clear_tiles()
 	for entity in affected_entities:
 		remove_from_entity(entity)

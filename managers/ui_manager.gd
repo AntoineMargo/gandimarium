@@ -566,6 +566,8 @@ func update_concentration_slots():
 
 func update_char_ui_point_values():
 	var creature = Global.selected_char
+	if !creature:
+		return
 
 	var current_hp: int = creature.get_stat("current_hp")
 	var max_hp: int = creature.get_stat("max_hp")

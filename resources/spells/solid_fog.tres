@@ -98,18 +98,6 @@ effects = Array[ExtResource("6_wrc7h")]([SubResource("Resource_vuhvc"), SubResou
 plan_disrupting = true
 metadata/_custom_type_script = "uid://dvi4ohsador2o"
 
-[sub_resource type="Resource" id="Resource_fm8u5"]
-script = ExtResource("9_vuhvc")
-applied_condition = SubResource("Resource_b3iya")
-name = "Solid Fog"
-id = "area_cond_solid_fog"
-metadata/_custom_type_script = "uid://ckh556ahfopjg"
-
-[sub_resource type="Resource" id="Resource_j8ccw"]
-script = ExtResource("11_0qi3v")
-condition = SubResource("Resource_fm8u5")
-metadata/_custom_type_script = "uid://dwlhkak5s0ikl"
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_c17f0"]
 animations = [{
 "frames": [{
@@ -127,7 +115,21 @@ duration = 0.0
 sprite_frames = SubResource("SpriteFrames_c17f0")
 sprite_scale = 0.15000000000000002
 colour = Color(0.6665689, 0.66656864, 0.66656864, 1)
+random_rotation = true
 metadata/_custom_type_script = "uid://cf0skbkepwdb5"
+
+[sub_resource type="Resource" id="Resource_fm8u5"]
+script = ExtResource("9_vuhvc")
+applied_condition = SubResource("Resource_b3iya")
+tile_attached_visual_config = SubResource("Resource_whaqm")
+name = "Solid Fog"
+id = "area_cond_solid_fog"
+metadata/_custom_type_script = "uid://ckh556ahfopjg"
+
+[sub_resource type="Resource" id="Resource_j8ccw"]
+script = ExtResource("11_0qi3v")
+condition = SubResource("Resource_fm8u5")
+metadata/_custom_type_script = "uid://dwlhkak5s0ikl"
 
 [sub_resource type="Resource" id="Resource_n5vkd"]
 script = ExtResource("12_mm3b5")
@@ -148,7 +150,6 @@ self_final_effects = Array[ExtResource("6_wrc7h")]([SubResource("Resource_2x3kp"
 target_effects = Array[ExtResource("6_wrc7h")]([SubResource("Resource_n5vkd")])
 targeting_type = 0
 affected_type = 1
-specific_hit_effect_config = SubResource("Resource_whaqm")
 is_spell = true
 per_round_drain = true
 builds_condition = true

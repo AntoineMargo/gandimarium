@@ -69,6 +69,13 @@ func get_current_map_layer_ids() -> Array[int]:
 	return maps[current_map_index].layer_ids
 
 
+func get_map_layer_from_layer_id(layer_id: int, map_id: String) -> TileMapLayer:
+	var map: Map = get_map_by_id(map_id)
+	for layer in map.layers:
+		if layer.id == layer_id:
+			return layer
+	return null
+
 
 func get_map_index(coords: Vector3i) -> int:
 	@warning_ignore("integer_division")

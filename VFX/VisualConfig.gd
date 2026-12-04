@@ -43,6 +43,9 @@ class_name VisualConfig
 
 @export_group("Rotation")
 
+## Set to True if you want the sprite to start randomly rotated.
+@export var random_rotation: bool = false
+
 ## Initial local sprite rotation, in degrees, relative to the attack direction.
 @export var initial_rotation: float = 0.0
 

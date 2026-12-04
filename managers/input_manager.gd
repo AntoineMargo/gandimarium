@@ -104,7 +104,7 @@ func BasicControls():
 				elif element is Creature:
 					print("	%s (creature)" % element.data.name)
 				elif element is Prop:
-					print("	%s (prop)" % element.id)
+					print("	%s (prop)" % element.data.id)
 				elif element is AreaCondition:
 					print("	%s (Condition)" % element.id)
 

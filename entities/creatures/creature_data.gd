@@ -88,4 +88,4 @@ class_name CreatureData
 
 @export var initiative: int = -1
 
-var derived_stats = null
+@export var derived_stats = null

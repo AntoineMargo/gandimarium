@@ -15,6 +15,7 @@ var scale_growth_per_second: float = 0.0
 var fade_in_time: float = 0.0
 var fade_out_time: float = 0.0
 
+var random_rotation: bool = false
 var initial_rotation: float = 0.0
 var rotation_speed: float = 0.0
 var rotation_curve: Curve
@@ -58,6 +59,7 @@ func configure(config: AttachedVisualConfig) -> void:
 	fade_in_time = config.fade_in_time
 	fade_out_time = config.fade_out_time
 
+	random_rotation = config.random_rotation
 	initial_rotation = config.initial_rotation
 	rotation_speed = config.rotation_speed
 	rotation_curve = config.rotation_curve
@@ -170,7 +172,10 @@ func start(pos: Vector2, ctx: ActivityContext = null, tile: Vector3i = Vector3i(
 		play_default_animation(layer_coords)
 		return
 
-	visual_sprite.rotation = deg_to_rad(initial_rotation)
+	if random_rotation:
+		visual_sprite.rotation = randi() % 360
+	else:
+		visual_sprite.rotation = deg_to_rad(initial_rotation)
 
 	elapsed_time = 0.0
 	is_playing = true

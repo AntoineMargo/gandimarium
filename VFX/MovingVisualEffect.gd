@@ -31,6 +31,7 @@ var total_path_length: float = 0.0
 var distance_travelled: float = 0.0
 var path_segment_index: int = 1
 
+var random_rotation: bool = false
 var initial_rotation: float = 0.0
 var rotation_speed: float = 0.0
 var rotation_curve: Curve
@@ -87,6 +88,7 @@ func configure(config: MovingVisualConfig) -> void:
 	fade_in_time = config.fade_in_time
 	fade_out_time = config.fade_out_time
 
+	random_rotation = config.random_rotation
 	initial_rotation = config.initial_rotation
 	rotation_speed = config.rotation_speed
 	rotation_curve = config.rotation_curve
@@ -434,28 +436,97 @@ func spawn_general_hit_effect(pos, ctx: ActivityContext):
 func spawn_specific_hit_effects(ctx: ActivityContext):
 	var wm = Global.world_manager
 	
+	var affected_tiles: Array[Vector3i] = ctx.affected_tiles
+	if affected_tiles.is_empty():
+		return
+	
 	if specific_hit_effect_config:
-		var affected_tiles: Array[Vector3i] = ctx.affected_tiles
-		if affected_tiles.is_empty():
-			return
 		
 		var specific_hit_effect = specific_hit_effect_scene.instantiate()
 		
-		var area_condition: AreaCondition = null
-		if !ctx.shared_context.created_area_conditions.is_empty():
-			area_condition = ctx.shared_context.created_area_conditions[0]
-		
 		for tile in affected_tiles:
-			var specific_hit_effect_instance = specific_hit_effect.duplicate()
-			Global.game_session.add_child(specific_hit_effect_instance)
-			specific_hit_effect_instance.activity_context = ctx
-			specific_hit_effect_instance.global_position = Vector2(tile.x, tile.y)
-			specific_hit_effect_instance.configure(specific_hit_effect_config)
-			var pixel_pos: Vector2 = wm.tile_to_pixels(tile)
-			specific_hit_effect_instance.start(pixel_pos, ctx, tile)
-			
-			if area_condition:
-				area_condition.vfx_instances.append(specific_hit_effect_instance)
+			if specific_hit_effect_config:
+				var specific_hit_effect_instance = specific_hit_effect.duplicate()
+				Global.game_session.add_child(specific_hit_effect_instance)
+				#specific_hit_effect_instance.activity_context = ctx
+				specific_hit_effect_instance.global_position = Vector2(tile.x, tile.y)
+				specific_hit_effect_instance.configure(specific_hit_effect_config)
+				var pixel_pos: Vector2 = wm.tile_to_pixels(tile)
+				specific_hit_effect_instance.start(pixel_pos, ctx, tile)
+				#area_condition.vfx_instances.append(specific_hit_effect_instance)
+
+	var area_condition: AreaCondition = null
+	if !ctx.shared_context.created_area_conditions.is_empty():
+		area_condition = ctx.shared_context.created_area_conditions[0]
+	if area_condition:
+		area_condition.apply_tile_vfx(affected_tiles)
+
+
+#func spawn_specific_hit_effects(ctx: ActivityContext):
+	#var wm = Global.world_manager
+	#
+	#var area_condition: AreaCondition = null
+	#var tile_attached_visual_config: AttachedVisualConfig = null
+#
+	#if !ctx.shared_context.created_area_conditions.is_empty():
+		#area_condition = ctx.shared_context.created_area_conditions[0]
+		#if area_condition.tile_attached_visual_config:
+			#tile_attached_visual_config = area_condition.tile_attached_visual_config
+	#
+	#if specific_hit_effect_config or tile_attached_visual_config:
+		#var affected_tiles: Array[Vector3i] = ctx.affected_tiles
+		#if affected_tiles.is_empty():
+			#return
+		#
+		#var specific_hit_effect = specific_hit_effect_scene.instantiate()
+		#
+		#for tile in affected_tiles:
+			#if specific_hit_effect_config:
+				#var specific_hit_effect_instance = specific_hit_effect.duplicate()
+				#Global.game_session.add_child(specific_hit_effect_instance)
+				##specific_hit_effect_instance.activity_context = ctx
+				#specific_hit_effect_instance.global_position = Vector2(tile.x, tile.y)
+				#specific_hit_effect_instance.configure(specific_hit_effect_config)
+				#var pixel_pos: Vector2 = wm.tile_to_pixels(tile)
+				#specific_hit_effect_instance.start(pixel_pos, ctx, tile)
+				##area_condition.vfx_instances.append(specific_hit_effect_instance)
+			#
+			#if tile_attached_visual_config:
+				#var tile_attached_visual_instance = specific_hit_effect.duplicate()
+				#Global.game_session.add_child(tile_attached_visual_instance)
+				##specific_hit_effect_instance.activity_context = ctx
+				#tile_attached_visual_instance.global_position = Vector2(tile.x, tile.y)
+				#tile_attached_visual_instance.configure(tile_attached_visual_config)
+				#var pixel_pos: Vector2 = wm.tile_to_pixels(tile)
+				#tile_attached_visual_instance.start(pixel_pos, ctx, tile)
+				#area_condition.vfx_instances.append(tile_attached_visual_instance)
+
+
+#func spawn_specific_hit_effects(ctx: ActivityContext):
+	#var wm = Global.world_manager
+	#
+	#if specific_hit_effect_config:
+		#var affected_tiles: Array[Vector3i] = ctx.affected_tiles
+		#if affected_tiles.is_empty():
+			#return
+		#
+		#var specific_hit_effect = specific_hit_effect_scene.instantiate()
+		#
+		#for tile in affected_tiles:
+			#var specific_hit_effect_instance = specific_hit_effect.duplicate()
+			#Global.game_session.add_child(specific_hit_effect_instance)
+			#specific_hit_effect_instance.activity_context = ctx
+			#specific_hit_effect_instance.global_position = Vector2(tile.x, tile.y)
+			#specific_hit_effect_instance.configure(specific_hit_effect_config)
+			#var pixel_pos: Vector2 = wm.tile_to_pixels(tile)
+			#specific_hit_effect_instance.start(pixel_pos, ctx, tile)
+			#
+			#var area_condition: AreaCondition = null
+			#if !ctx.shared_context.created_area_conditions.is_empty():
+				#area_condition = ctx.shared_context.created_area_conditions[0]
+			#
+			#if area_condition:
+				#area_condition.vfx_instances.append(specific_hit_effect_instance)
 
 
 func _on_hit(target_pos, ctx: ActivityContext):

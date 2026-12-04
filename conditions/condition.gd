@@ -81,8 +81,6 @@ func setup_signals() -> void:
 func send_info() -> void:
 	if information:
 		info.emit(information)
-	#var info: String = "Information!"
-
 
 
 func apply_vfx() -> void:
