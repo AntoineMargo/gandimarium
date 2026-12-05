@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="SpellContainer" format=3 uid="uid://bcjf02n2qgykc"]
 
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_j4rry"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_q1chu"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_q1chu"]
 [ext_resource type="Script" uid="uid://bgx24o78uf4n3" path="res://activities/variable_area_activity.gd" id="4_6d8dk"]
 [ext_resource type="Script" uid="uid://bdnlnlska34ps" path="res://filters/filter.gd" id="5_p8jt8"]
@@ -56,7 +55,6 @@ targeting_type = 0
 affected_type = 1
 shape = 2
 requires_roll = false
-is_spell = true
 builds_condition = true
 metadata/_custom_type_script = "uid://bgx24o78uf4n3"
 

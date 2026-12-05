@@ -5,14 +5,13 @@ class_name SpellDamageEffect
 @export var die_size: int = 8
 @export var damage_bonus: int = 0
 @export var resistance: Enums.Resistance = Enums.Resistance.NONE
-@export var damage_pattern: DamagePattern = null
+## Damage multiplier per degree of success (0: crit fail, 1: fail, 2: success, 3: crit success).
+@export var damage_pattern: Array[int] = [0, 1, 2, 3]
 
 func apply(_source, _target, _degree: int = 2) -> void:
 	pass
 
 func apply_context(ctx: Context) -> bool:
-	if damage_pattern == null:
-		damage_pattern = Library.get_dmg_pattern("default")
 	var user = ctx.user
 
 	var final_die_size = ctx.activity.modify_value(die_size, Enums.ValueType.DIE_SIZE, ctx, Enums.ActivityStage.EFFECT)

@@ -29,14 +29,14 @@ static func determine_degree_success(contest_result: int) -> int:
 	else:
 		return 0  # Critical failure
 
-static func determine_damage(dice_number: int, damage_die: int, damage_bonus: int, degree_success: int,damage_pattern: DamagePattern = null) -> int:
-	if not damage_pattern:
-		damage_pattern = Library.get_dmg_pattern("default")
-	
+static func determine_damage(dice_number: int, damage_die: int, damage_bonus: int, degree_success: int, damage_pattern: Array[int] = []) -> int:
+	if damage_pattern.is_empty():
+		damage_pattern = [0, 1, 2, 3]
+
 	var total_damage: int = 0
-	if damage_pattern.pattern[degree_success] == 0:
+	if damage_pattern[degree_success] == 0:
 		return (0)
-	dice_number *= damage_pattern.pattern[degree_success]
+	dice_number *= damage_pattern[degree_success]
 	for die in range(dice_number):
 		total_damage += randi_range(1, damage_die)
 	total_damage += damage_bonus

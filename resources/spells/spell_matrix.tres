@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="SpellContainer" format=3 uid="uid://dskkqhgf5r6ih"]
 
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_ppibv"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_ribr6"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_ap8b7"]
 [ext_resource type="PackedScene" uid="uid://t4yj7t77afwf" path="res://interface/prompt_window/spell_prompt_window/spell_prompt_window.tscn" id="4_g744v"]
 [ext_resource type="Script" uid="uid://beq2nm7ovc2lf" path="res://activities/immediate_activity.gd" id="5_ilwqq"]
@@ -69,7 +68,6 @@ requires_concentration = true
 reach = 0
 self_final_effects = Array[ExtResource("7_6opap")]([SubResource("Resource_om74m")])
 requires_roll = false
-is_spell = true
 builds_condition = true
 metadata/_custom_type_script = "uid://beq2nm7ovc2lf"
 

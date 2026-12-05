@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://bsu4c08c52n7w" path="res://activities/targeted_throw_activity.gd" id="6_kbc46"]
 [ext_resource type="Script" uid="uid://bdnlnlska34ps" path="res://filters/filter.gd" id="6_n0fmo"]
 [ext_resource type="Script" uid="uid://ckdmms8hloauu" path="res://effects/effect.gd" id="13_quroa"]
-[ext_resource type="Script" uid="uid://jtk6vp2fcxdf" path="res://effects/wpn_damage.gd" id="14_1fxxm"]
+[ext_resource type="Script" uid="uid://jtk6vp2fcxdf" path="res://effects/weapon_damage_effect.gd" id="14_1fxxm"]
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="15_bxv6j"]
 
 [sub_resource type="Resource" id="Resource_dovup"]

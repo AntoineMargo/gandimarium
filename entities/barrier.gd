@@ -13,15 +13,14 @@ var original_target = null
 
 
 func verify_compatibility(ctx: ActivityContext) -> bool:
-	if ctx.activity.barrier_interaction == Enums.BarrierInteraction.STOP:
-		if direction == Enums.BarrierDirection.BOTH:
+	if direction == Enums.BarrierDirection.BOTH:
+		return true
+	if ctx.target == parent_creature:
+		if direction == Enums.BarrierDirection.INBOUND:
 			return true
-		if ctx.target == parent_creature:
-			if direction == Enums.BarrierDirection.INBOUND:
-				return true
-		elif ctx.user == parent_creature:
-			if direction == Enums.BarrierDirection.OUTBOUND:
-				return true
+	elif ctx.user == parent_creature:
+		if direction == Enums.BarrierDirection.OUTBOUND:
+			return true
 	return false
 
 

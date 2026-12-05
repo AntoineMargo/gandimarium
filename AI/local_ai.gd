@@ -77,11 +77,14 @@ func patrol():
 func activate_permanent_buffs_on_self() -> void:
 	var report: TacticalReport = creature.ai_controller.tactical_report
 	ReportHelper.produce_report(report, creature)
-	for activity in report.available_activities:
-		var act_tags: Array[ActTag] = activity.ai_hint.act_tags
+	for activity_variant in report.available_activities:
+		var ai_hint: AIHint = activity_variant.ai_hint
+		if !ai_hint:
+			continue
+		var act_tags: Array[ActTag] = activity_variant.ai_hint.act_tags
 		for act_tag in act_tags:
 			if act_tag.tag == Enums.ActivityTag.PERMANENT:
-				activity.execute(creature, [creature.get_coords()])
+				activity_variant.execute(creature, [creature.get_coords()])
 
 
 func setup() -> void:

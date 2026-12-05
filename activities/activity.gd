@@ -35,7 +35,7 @@ class_name Activity
 @export var shape: Enums.Shape = Enums.Shape.BURST
 #@export var area_follows_target: bool = false
 
-@export var barrier_interaction: Enums.BarrierInteraction = Enums.BarrierInteraction.IGNORE
+#@export var barrier_interaction: Enums.BarrierInteraction = Enums.BarrierInteraction.IGNORE
 @export var can_only_hit_once: bool = true
 
 @export var cast_effect_config: AttachedVisualConfig = null
@@ -49,19 +49,17 @@ class_name Activity
 ## This activity will not be visible in the player's interface.
 @export var is_invisible: bool = false
 @export var triggers_reaction: bool = true
-@export var is_spell: bool = false
+#@export var is_spell: bool = false
 @export var per_round_drain: bool = false
 ## This activity builds a condition on its target(s).
 @export var builds_condition: bool = false
 ## This activity is meant to toggle on and off a condition.
 @export var condition_toggle: bool = false
 
-@export var attack_types: Array[DamagePattern] = []
-
 var user = null
 var origin: Vector3i
 var concentration: Concentration = null
-var weapon: Item = null
+var weapon: ItemContainer = null
 var condition_id: String = ""
 
 var target_points: Array[Vector3i] = []
@@ -184,11 +182,12 @@ func modify_value(value, value_type: Enums.ValueType, ctx: Context, stage: Enums
 	return value
 
 
-func compute_spell_reach():
-	if is_spell:
-		var acuity = user.get_stat_enum(Enums.StatType.ATTRIBUTE, Enums.Attribute.ACUITY)
+func compute_reach() -> bool:
+	if has_tag(Enums.ActivityTag.RANGED) or has_tag(Enums.ActivityTag.SPELL):
+		var acuity = user.data.attributes.get_attribute(Enums.Attribute.ACUITY)
 		reach *= acuity
-		#reach = reach + acuity
+		return true
+	return false
 
 
 func add_modifier(modifier: Modifier):
@@ -255,7 +254,7 @@ func post_resolution_bundle_modify(ctx: ActivityContext):
 	ctx.result = modify_value(ctx.result, Enums.ValueType.RESULT_ROLL, ctx, Enums.ActivityStage.POST_RESOLUTION)
 	ctx.degree = modify_value(ctx.degree, Enums.ValueType.DEGREE, ctx, Enums.ActivityStage.POST_RESOLUTION)
 	
-	if is_spell:
+	if has_tag(Enums.ActivityTag.SPELL):
 		ctx.spell_rank = modify_value(ctx.spell_rank, Enums.ValueType.SPELL_RANK, ctx, Enums.ActivityStage.POST_RESOLUTION)
 
 
@@ -299,14 +298,8 @@ func _consume_pp(ctx):
 
 
 func _get_spell_cost(ctx: ActivityContext) -> void:
-	if is_spell and PP_cost == -1:
+	if has_tag(Enums.ActivityTag.SPELL) and PP_cost == -1:
 		PP_cost = ctx.user.get_spell_cost(ctx.spell_rank)
-
-#func _consume_pp(ctx):
-	#if is_spell:
-		#ctx.user.consume_pp(ctx.user.get_stat("current_spell_cost"))
-	#else:
-		#ctx.user.consume_pp(PP_cost)
 
 
 func execute() -> void:
@@ -327,10 +320,9 @@ func has_tag(tag: Enums.ActivityTag) -> bool:
 
 
 func process_barriers(ctx: ActivityContext) -> void:
-	if barrier_interaction == Enums.BarrierInteraction.STOP:
-		var ctx_target = ctx.target
-		if ctx_target and ctx_target.has_method("process_barriers"):
-			ctx_target.process_barriers(ctx)
+	var ctx_target = ctx.target
+	if ctx_target and ctx_target.has_method("process_barriers"):
+		ctx_target.process_barriers(ctx)
 
 
 func validate_condition_absence(entity) -> bool:

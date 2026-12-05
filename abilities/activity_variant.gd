@@ -5,6 +5,7 @@ class_name ActivityVariant
 @export var modifiers: Array[Modifier] = []
 @export var ai_hint: AIHint
 
+
 func pre_execute(user) -> Activity:
 	var instance: Activity = null
 	if activity is DerivedActivity:
@@ -17,7 +18,7 @@ func pre_execute(user) -> Activity:
 
 	if activity.weapon:
 		instance.weapon = activity.weapon
-	
+
 	for modifier in user.data.activity_modifiers:
 		instance.add_modifier(modifier)
 		#instance_modifiers.append(modifier)
@@ -27,7 +28,8 @@ func pre_execute(user) -> Activity:
 		#instance_modifiers.append(modifier)
 	
 	var pre_ctx = instance._build_context()
-	instance.compute_spell_reach() # Could be after pre_execution_bundle_modify()
+	if instance is TargetedActivity:
+		instance.compute_reach() # Could be after pre_execution_bundle_modify()
 	instance.pre_execution_bundle_modify(pre_ctx)
 	
 	if instance_modifiers:
@@ -39,15 +41,16 @@ func pre_execute(user) -> Activity:
 
 	return instance
 
+
 func produce(user) -> Activity:
 	var instance: Activity = activity.duplicate(true)
 	
 	#var instance_modifiers = instance.modifiers
 	instance.user = user
-	
+
 	if activity.weapon:
 		instance.weapon = activity.weapon
-	
+
 	for modifier in user.data.activity_modifiers:
 		instance.add_modifier(modifier)
 		#instance_modifiers.append(modifier)
@@ -57,7 +60,8 @@ func produce(user) -> Activity:
 			instance.add_modifier(modifier)
 			#instance_modifiers.append(modifier)
 
-	instance.compute_spell_reach()
+	if instance is TargetedActivity:
+		instance.compute_reach()
 
 	return instance
 
@@ -68,6 +72,7 @@ func execute(user: Creature, targets: Array[Vector3i] = []) -> void:
 		instance.target_points.append_array(targets)
 
 	instance.execute()
+
 
 func _init(a: Activity = null, m: Array[Modifier] = []):
 	self.activity = a

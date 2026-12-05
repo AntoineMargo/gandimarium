@@ -304,24 +304,27 @@ static func check_step_requirements(planned_acts: Array[PlannedAct], wanted_acts
 	return all_clear
 
 
-static func choose_optimal_attack_type(planned_act: PlannedAct):
+static func choose_optimal_attack_type(planned_act: PlannedAct, creature: Creature):
 	var activity = planned_act.pre_executed
-	if !activity:
+	if !activity or !activity.weapon:
 		return
 
-	var attack_types: Array[DamagePattern] = activity.attack_types
-	if !attack_types:
+	var weapon_container: ItemContainer = creature.data.equipment.get_item(activity.weapon)
+	if weapon_container == null:
 		return
 
 	var main_target = planned_act.targets[0]
 	var entity = Global.world_manager.get_entity_at_pos(main_target)
 	if entity is Creature:
 		if entity.perceive_armour() is Armour:
-			for attack_type in attack_types: 
-				if attack_type.id == 1: # if activity's weapon has "pierce"
-					activity.weapon.selected_attacks[Enums.AttackCategory.STRIKE] = Enums.AttackType.PIERCE
-				if attack_type.id == 2: # if activity's weapon has "crush"
-					activity.weapon.selected_attacks[Enums.AttackCategory.STRIKE] = Enums.AttackType.CRUSH
+			var variants: Dictionary = weapon_container.item.get_attack_variants(Enums.AttackCategory.STRIKE)
+			for attack_type in Enums.AttackType.values():
+				if variants.get(attack_type) == null:
+					continue
+				if attack_type == Enums.AttackType.PIERCE: # if activity's weapon has "pierce"
+					weapon_container.selected_attacks[Enums.AttackCategory.STRIKE] = Enums.AttackType.PIERCE
+				elif attack_type == Enums.AttackType.CRUSH: # if activity's weapon has "crush"
+					weapon_container.selected_attacks[Enums.AttackCategory.STRIKE] = Enums.AttackType.CRUSH
 
 
 static func generate_sequence(method: HTNMethod, report: TacticalReport) -> Array[PlannedAct]:
@@ -356,7 +359,7 @@ static func generate_sequence(method: HTNMethod, report: TacticalReport) -> Arra
 			if wanted_act.modifies_position:
 				update_positions(wanted_acts, planned_acts, i)
 				
-			choose_optimal_attack_type(planned_act)
+			choose_optimal_attack_type(planned_act, report.creature)
 			update_resource_costs(wanted_act, planned_act, report)
 			total_ap_cost += planned_act.AP_cost
 			if !wanted_act.requirement_to and !wanted_act.optional:

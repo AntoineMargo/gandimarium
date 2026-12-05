@@ -1,122 +1,125 @@
 [gd_resource type="Resource" script_class="Item" format=3 uid="uid://bcqbs3c34d6lr"]
 
+[ext_resource type="Script" uid="uid://dvi4ohsador2o" path="res://conditions/condition.gd" id="1_qq5ff"]
 [ext_resource type="Script" uid="uid://c22428ggciyyj" path="res://items/item.gd" id="2_3l2cu"]
 [ext_resource type="Texture2D" uid="uid://dltwjef814yb" path="res://art/interface/items/pollaxe.png" id="2_dbtu7"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="3_bwtky"]
-[ext_resource type="Script" uid="uid://vt0qt70itnbr" path="res://AI/Preconditions/HTN_precondition.gd" id="3_i3ngn"]
-[ext_resource type="Resource" uid="uid://lowvjn23gb1u" path="res://resources/damage_patterns/slash.tres" id="4_ajovb"]
-[ext_resource type="Script" uid="uid://lrec85jjq4ih" path="res://AI/AIHints/AI_hint.gd" id="4_vb0bw"]
-[ext_resource type="Resource" uid="uid://b6lwaevovr35s" path="res://resources/damage_patterns/pierce.tres" id="5_ffqtg"]
-[ext_resource type="Resource" uid="uid://c1bg3fx1qo0yi" path="res://resources/damage_patterns/crush.tres" id="6_pfjud"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="7_ffqtg"]
 [ext_resource type="Script" uid="uid://bxau8hir6ormb" path="res://activities/targeted_activity.gd" id="8_vb0bw"]
 [ext_resource type="Script" uid="uid://bdnlnlska34ps" path="res://filters/filter.gd" id="9_dbtu7"]
+[ext_resource type="Script" uid="uid://bwfaipulxr7tq" path="res://effects/damage_effect.gd" id="9_ewgv3"]
 [ext_resource type="Script" uid="uid://ckdmms8hloauu" path="res://effects/effect.gd" id="10_k8xhw"]
-[ext_resource type="Script" uid="uid://jtk6vp2fcxdf" path="res://effects/wpn_damage.gd" id="11_yoxxa"]
+[ext_resource type="Resource" uid="uid://ce3d4rwwx42j8" path="res://resources/AIHints/weapon_attack.tres" id="10_mvvur"]
+[ext_resource type="Script" uid="uid://bsu4c08c52n7w" path="res://activities/targeted_throw_activity.gd" id="11_x7ywd"]
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="12_5uvg8"]
-[ext_resource type="Script" uid="uid://c7cvd1ql5dxas" path="res://AI/act_tag.gd" id="15_vb0bw"]
-[ext_resource type="Script" uid="uid://bsu4c08c52n7w" path="res://activities/targeted_throw_activity.gd" id="17_ffqtg"]
 
-[sub_resource type="Resource" id="Resource_ljo7m"]
-script = ExtResource("11_yoxxa")
+[sub_resource type="Resource" id="Resource_57bk8"]
+script = ExtResource("9_ewgv3")
 resistance = 1
-metadata/_custom_type_script = "uid://jtk6vp2fcxdf"
+required_degree = 1
+metadata/_custom_type_script = "uid://bwfaipulxr7tq"
 
-[sub_resource type="Resource" id="Resource_4ui3d"]
+[sub_resource type="Resource" id="Resource_b7d1j"]
 script = ExtResource("8_vb0bw")
-name = "Pole-Axe Strike"
-id = "act_pole_axe_strike"
+name = "Pole-Axe Slash"
 icon = ExtResource("2_dbtu7")
-tags = Array[int]([19, 0])
+tags = Array[int]([0, 2])
 attacking_aptitude = 4
 defending_aptitude = 5
 reach = 2
-target_effects = Array[ExtResource("10_k8xhw")]([SubResource("Resource_ljo7m")])
-barrier_interaction = 1
-triggers_reaction = false
-attack_types = Array[ExtResource("3_bwtky")]([ExtResource("4_ajovb"), ExtResource("5_ffqtg"), ExtResource("6_pfjud")])
+target_effects = Array[ExtResource("10_k8xhw")]([SubResource("Resource_57bk8")])
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
-[sub_resource type="Resource" id="Resource_dbtu7"]
-script = ExtResource("15_vb0bw")
-tag = 2
-value = 40
-metadata/_custom_type_script = "uid://c7cvd1ql5dxas"
-
-[sub_resource type="Resource" id="Resource_k8xhw"]
-script = ExtResource("15_vb0bw")
-metadata/_custom_type_script = "uid://c7cvd1ql5dxas"
-
-[sub_resource type="Resource" id="Resource_d33rq"]
-script = ExtResource("4_vb0bw")
-act_tags = Array[ExtResource("15_vb0bw")]([SubResource("Resource_dbtu7"), SubResource("Resource_k8xhw")])
-creature_target_tags = Array[int]([3])
-uses_melee_weapon = true
-friendy_fire = false
-metadata/_custom_type_script = "uid://lrec85jjq4ih"
-
-[sub_resource type="Resource" id="Resource_jdaye"]
+[sub_resource type="Resource" id="Resource_4rhcr"]
 script = ExtResource("12_5uvg8")
-activity = SubResource("Resource_4ui3d")
-ai_hint = SubResource("Resource_d33rq")
+activity = SubResource("Resource_b7d1j")
+ai_hint = ExtResource("10_mvvur")
 metadata/_custom_type_script = "uid://buw2ftcnsdqla"
 
-[sub_resource type="Resource" id="Resource_vb0bw"]
-script = ExtResource("11_yoxxa")
-resistance = 1
-metadata/_custom_type_script = "uid://jtk6vp2fcxdf"
+[sub_resource type="Resource" id="Resource_lfbdj"]
+script = ExtResource("9_ewgv3")
+damage_pattern = Array[int]([0, 0, 2, 4])
+metadata/_custom_type_script = "uid://bwfaipulxr7tq"
 
-[sub_resource type="Resource" id="Resource_bnsk5"]
-script = ExtResource("17_ffqtg")
-name = "Pole-Axe Throw"
-id = "act_pole_axe_throw"
+[sub_resource type="Resource" id="Resource_w7a7b"]
+script = ExtResource("8_vb0bw")
+name = "Pole-Axe Stab"
 icon = ExtResource("2_dbtu7")
-tags = Array[int]([19, 2, 1])
+tags = Array[int]([0, 2])
+attacking_aptitude = 4
+defending_aptitude = 5
+reach = 2
+target_effects = Array[ExtResource("10_k8xhw")]([SubResource("Resource_lfbdj")])
+metadata/_custom_type_script = "uid://bxau8hir6ormb"
+
+[sub_resource type="Resource" id="Resource_fiibb"]
+script = ExtResource("12_5uvg8")
+activity = SubResource("Resource_w7a7b")
+ai_hint = ExtResource("10_mvvur")
+metadata/_custom_type_script = "uid://buw2ftcnsdqla"
+
+[sub_resource type="Resource" id="Resource_bwx2o"]
+script = ExtResource("9_ewgv3")
+resistance = 1
+damage_pattern = Array[int]([0, 0, 3, 3])
+metadata/_custom_type_script = "uid://bwfaipulxr7tq"
+
+[sub_resource type="Resource" id="Resource_8dy23"]
+script = ExtResource("8_vb0bw")
+name = "Pole-Axe Bash"
+icon = ExtResource("2_dbtu7")
+tags = Array[int]([0, 2])
+attacking_aptitude = 5
+defending_aptitude = 5
+reach = 2
+target_effects = Array[ExtResource("10_k8xhw")]([SubResource("Resource_bwx2o")])
+metadata/_custom_type_script = "uid://bxau8hir6ormb"
+
+[sub_resource type="Resource" id="Resource_scp0o"]
+script = ExtResource("12_5uvg8")
+activity = SubResource("Resource_8dy23")
+ai_hint = ExtResource("10_mvvur")
+metadata/_custom_type_script = "uid://buw2ftcnsdqla"
+
+[sub_resource type="Resource" id="Resource_kpc3f"]
+script = ExtResource("9_ewgv3")
+resistance = 1
+damage_pattern = Array[int]([0, 0, 3, 3])
+metadata/_custom_type_script = "uid://bwfaipulxr7tq"
+
+[sub_resource type="Resource" id="Resource_ix2uj"]
+script = ExtResource("11_x7ywd")
+name = "Pole-Axe Throw"
+icon = ExtResource("2_dbtu7")
+tags = Array[int]([1, 2])
 attacking_aptitude = 4
 defending_aptitude = 6
-target_effects = Array[ExtResource("10_k8xhw")]([SubResource("Resource_vb0bw")])
-attack_types = Array[ExtResource("3_bwtky")]([ExtResource("4_ajovb"), ExtResource("6_pfjud")])
+target_effects = Array[ExtResource("10_k8xhw")]([SubResource("Resource_kpc3f")])
 metadata/_custom_type_script = "uid://bsu4c08c52n7w"
 
-[sub_resource type="Resource" id="Resource_yoxxa"]
-script = ExtResource("15_vb0bw")
-tag = 1
-metadata/_custom_type_script = "uid://c7cvd1ql5dxas"
-
-[sub_resource type="Resource" id="Resource_5uvg8"]
-script = ExtResource("15_vb0bw")
-tag = 2
-value = 30
-metadata/_custom_type_script = "uid://c7cvd1ql5dxas"
-
-[sub_resource type="Resource" id="Resource_bickb"]
-script = ExtResource("4_vb0bw")
-act_tags = Array[ExtResource("15_vb0bw")]([SubResource("Resource_yoxxa"), SubResource("Resource_5uvg8")])
-creature_target_tags = Array[int]([3])
-uses_melee_weapon = true
-metadata/_custom_type_script = "uid://lrec85jjq4ih"
-
-[sub_resource type="Resource" id="Resource_dshra"]
+[sub_resource type="Resource" id="Resource_gg53v"]
 script = ExtResource("12_5uvg8")
-activity = SubResource("Resource_bnsk5")
-ai_hint = SubResource("Resource_bickb")
+activity = SubResource("Resource_ix2uj")
 metadata/_custom_type_script = "uid://buw2ftcnsdqla"
 
 [resource]
 script = ExtResource("2_3l2cu")
 name = "Pole-Axe"
 id = "wpn_pole_axe"
-description = null
 icon = ExtResource("2_dbtu7")
 weight = null
 value = null
-activities = null
-conditions = null
-slot_type = null
 can_be_removed = null
 conjured = null
 brawn_req_1h = 8
 brawn_req_2h = 4
-strike = SubResource("Resource_jdaye")
-throw = SubResource("Resource_dshra")
+strike = Dictionary[int, ExtResource("12_5uvg8")]({
+0: SubResource("Resource_4rhcr"),
+1: SubResource("Resource_fiibb"),
+2: SubResource("Resource_scp0o")
+})
+throw = Dictionary[int, ExtResource("12_5uvg8")]({
+0: null,
+1: null,
+2: SubResource("Resource_gg53v")
+})
 metadata/_custom_type_script = "uid://c22428ggciyyj"

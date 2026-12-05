@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="SpellContainer" format=3 uid="uid://bcd1walu2whvs"]
 
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_aveoc"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_8tw48"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_aveoc"]
 [ext_resource type="Script" uid="uid://bdnlnlska34ps" path="res://filters/filter.gd" id="4_ohw4g"]
 [ext_resource type="Script" uid="uid://c20e6vg8wsl4e" path="res://activity_modifiers/spell_rank_num_modifier.gd" id="5_bpa8w"]
@@ -54,7 +53,6 @@ requires_concentration = true
 reach = 20
 modifiers = Array[ExtResource("3_aveoc")]([SubResource("Resource_4ay3v")])
 target_effects = Array[ExtResource("7_rbaud")]([SubResource("Resource_o6cqi")])
-is_spell = true
 per_round_drain = true
 builds_condition = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"

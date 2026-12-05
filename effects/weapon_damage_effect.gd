@@ -5,27 +5,10 @@ class_name WeaponDamageEffect
 @export var die_size: int = 10
 @export var damage_bonus: int = 0
 @export var resistance: Enums.Resistance = Enums.Resistance.NONE
+## Damage multiplier per degree of success (0: crit fail, 1: fail, 2: success, 3: crit success).
+@export var damage_pattern: Array[int] = [0, 1, 2, 3]
 
 func apply_context(ctx: Context) -> bool:
-	var category = ctx.user.data.equipment.active_category
-
-	var chosen_attack_type = -1
-	if category == Enums.AttackCategory.STRIKE:
-		chosen_attack_type = ctx.activity.weapon.selected_attacks[Enums.AttackCategory.STRIKE]
-	elif category == Enums.AttackCategory.SHOOT:
-		chosen_attack_type = ctx.activity.weapon.selected_attacks[Enums.AttackCategory.SHOOT]
-	elif category == Enums.AttackCategory.THROW:
-		chosen_attack_type = ctx.activity.weapon.selected_attacks[Enums.AttackCategory.THROW]
-	
-	var damage_pattern: DamagePattern = null
-	
-	for pattern in ctx.activity.attack_types:
-		if pattern.id == chosen_attack_type:
-			damage_pattern = pattern
-			break
-	if damage_pattern == null:
-		damage_pattern = Library.get_dmg_pattern("default")
-	
 	damage_bonus += ctx.user.get_stat_enum(Enums.StatType.ATTRIBUTE, Enums.Attribute.BRAWN)
 	
 	var final_die_size = ctx.activity.modify_value(die_size, Enums.ValueType.DIE_SIZE, ctx, Enums.ActivityStage.EFFECT)

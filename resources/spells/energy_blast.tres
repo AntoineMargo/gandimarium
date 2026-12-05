@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="SpellContainer" format=3 uid="uid://0auwss8gmkxb"]
 
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_ubhhv"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_mifry"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_ubhhv"]
 [ext_resource type="Script" uid="uid://bxau8hir6ormb" path="res://activities/targeted_activity.gd" id="4_isfvo"]
 [ext_resource type="Script" uid="uid://bdnlnlska34ps" path="res://filters/filter.gd" id="5_wrax6"]
@@ -27,7 +26,6 @@ spread = 5
 target_effects = Array[ExtResource("6_p8cla")]([SubResource("Resource_k724e")])
 targeting_type = 0
 barrier_interaction = 1
-is_spell = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_smut8"]
@@ -53,7 +51,6 @@ spread = 5
 target_effects = Array[ExtResource("6_p8cla")]([SubResource("Resource_dva2d")])
 targeting_type = 0
 barrier_interaction = 1
-is_spell = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_tem51"]
@@ -79,7 +76,6 @@ spread = 5
 target_effects = Array[ExtResource("6_p8cla")]([SubResource("Resource_2mmfy")])
 targeting_type = 0
 barrier_interaction = 1
-is_spell = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_uu5mt"]

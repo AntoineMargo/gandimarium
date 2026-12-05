@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="SpellContainer" format=3 uid="uid://c47a3yydtpnfp"]
 
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_0hifr"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_jiqyk"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_0hifr"]
 [ext_resource type="Script" uid="uid://bpcwimj6g726h" path="res://VFX/ParticleConfig.gd" id="3_r34ii"]
 [ext_resource type="Script" uid="uid://cf0skbkepwdb5" path="res://VFX/AttachedVisualConfig.gd" id="5_mbrah"]
@@ -93,14 +92,8 @@ fade_in_time = 0.1
 fade_out_time = 0.1
 metadata/_custom_type_script = "uid://bhnkg8gkt5lg3"
 
-[sub_resource type="Resource" id="Resource_e6eo3"]
-script = ExtResource("2_jiqyk")
-pattern = [0, 1, 1, 1]
-metadata/_custom_type_script = "uid://rltw2jbxjfsu"
-
 [sub_resource type="Resource" id="Resource_w0uwh"]
 script = ExtResource("11_4je1x")
-damage_pattern = SubResource("Resource_e6eo3")
 metadata/_custom_type_script = "uid://otrxaros8gk8"
 
 [sub_resource type="Resource" id="Resource_errbm"]
@@ -109,14 +102,12 @@ projectile_batch_mode = false
 projectile_config = SubResource("Resource_r34ii")
 name = "Magic Darts"
 id = "magic_darts"
-tags = Array[int]([18])
+tags = Array[int]([18, 2, 20])
 defending_aptitude = 6
-reach = 20
+reach = 5
 target_effects = Array[ExtResource("10_y8cri")]([SubResource("Resource_w0uwh")])
-barrier_interaction = 1
 can_only_hit_once = false
 general_hit_effect_config = SubResource("Resource_mhg82")
-is_spell = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_2cuu3"]

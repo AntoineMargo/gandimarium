@@ -17,21 +17,21 @@ func execute() -> void:
 	wm = Global.world_manager
 	_import_context()
 	origin = user.get_coords()
-	final_reach = reach * user.data.attributes.brawn
+	final_reach = reach * user.data.attributes.get_attribute(Enums.Attribute.BRAWN)
 	var pre_ctx = _build_context()
 	_get_spell_cost(pre_ctx)
 	pre_execution_bundle_modify(pre_ctx)
 	if target_points:
 		resolve_with_targets(target_points)
 	else:
-		Global.last_hovered_tile = Vector3i(-1,-1,-1)
+		Global.game_session.last_hovered_tile = Vector3i(-1,-1,-1)
 		resolve_ui()
 
 func drop_item_on_target(target):
 	var item_in_inventory: bool = false
-	for item in user.data.inventory.list:
-		if item.id == weapon.id:
-			user.data.inventory.remove_item(item)
+	for item_container in user.get_inventory():
+		if item_container.item.id == weapon.item.id:
+			user.data.inventory.remove_item(item_container)
 			item_in_inventory = true
 			break
 	if not item_in_inventory:

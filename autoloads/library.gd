@@ -66,13 +66,13 @@ var _abilities = {
 	"fireray": "res://resources/abilities/fireray.tres"
 }
 
-var _dmg_patterns = {
-	"default": "res://resources/damage_patterns/default.tres",
-	"slash": "res://resources/damage_patterns/slash.tres",
-	"pierce": "res://resources/damage_patterns/pierce.tres",
-	"crush" : "res://resources/damage_patterns/crush.tres",
-	"throw": "res://resources/damage_patterns/throw.tres"
-}
+#var _dmg_patterns = {
+	#"default": "res://resources/damage_patterns/default.tres",
+	#"slash": "res://resources/damage_patterns/slash.tres",
+	#"pierce": "res://resources/damage_patterns/pierce.tres",
+	#"crush" : "res://resources/damage_patterns/crush.tres",
+	#"throw": "res://resources/damage_patterns/throw.tres"
+#}
 
 var _creatures = {
 	"base_bandit": "res://resources/creatures/data_base_bandit.tres",
@@ -142,8 +142,8 @@ func get_talent(id: String) -> Resource:
 func get_archetype(id: String) -> Resource:
 	return _get_from(_archetypes, id)
 
-func get_dmg_pattern(id: String) -> Resource:
-	return _get_from(_dmg_patterns, id)
+#func get_dmg_pattern(id: String) -> Resource:
+	#return _get_from(_dmg_patterns, id)
 
 func get_char_sprite(id: String) -> Resource:
 	return _get_from(_char_sprites, id)

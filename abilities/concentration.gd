@@ -64,11 +64,6 @@ func setup_signals():
 func finalize_setup(PP_amount: int):
 	PP_reserved = PP_amount
 	setup_signals()
-	#for condition in linked_conditions:
-		#if not condition.ended.is_connected(cancel):
-			#condition.ended.connect(cancel)
-	
-
 
 
 func update_info(received_info: String):

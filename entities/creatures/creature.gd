@@ -418,7 +418,7 @@ func reload_equipment() -> void:
 
 
 func initialize_item_container(item_container: ItemContainer) -> void:
-	item_container.item.initialize_attack_modes()
+	item_container.initialize_attack_modes()
 
 
 func equip_item(item_or_container) -> bool:
@@ -794,16 +794,10 @@ func get_selected_weapon_activity() -> Activity:
 	var selected_weapon: ItemContainer = weapons[hand]
 	var attack_activity: Activity = null
 	if selected_weapon and selected_weapon.item:
-		var item: Item = selected_weapon.item
-		if category == Enums.AttackCategory.STRIKE and item.strike:
-			attack_activity = get_modified_activity(item.strike)
-			attack_activity.weapon = item
-		elif category == Enums.AttackCategory.SHOOT and item.shoot:
-			attack_activity = get_modified_activity(item.shoot)
-			attack_activity.weapon = item
-		elif category == Enums.AttackCategory.THROW and item.throw:
-			attack_activity = get_modified_activity(item.throw)
-			attack_activity.weapon = item
+		var variant: ActivityVariant = selected_weapon.get_selected_attack_variant(category)
+		if variant:
+			attack_activity = get_modified_activity(variant)
+			attack_activity.weapon = selected_weapon
 	return attack_activity
 
 

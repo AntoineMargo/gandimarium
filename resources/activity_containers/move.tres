@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://lrec85jjq4ih" path="res://AI/AIHints/AI_hint.gd" id="2_2jjhl"]
 [ext_resource type="Script" uid="uid://c7cvd1ql5dxas" path="res://AI/act_tag.gd" id="2_fejbl"]
 [ext_resource type="Script" uid="uid://covfnqv811mqd" path="res://abilities/activity_container.gd" id="2_m0ra8"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_n3s36"]
 [ext_resource type="Script" uid="uid://vt0qt70itnbr" path="res://AI/Preconditions/HTN_precondition.gd" id="2_smca5"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_2jjhl"]
 [ext_resource type="Script" uid="uid://bxau8hir6ormb" path="res://activities/targeted_activity.gd" id="4_smca5"]
@@ -21,6 +20,7 @@ metadata/_custom_type_script = "uid://c8nleruhobrbc"
 script = ExtResource("4_smca5")
 name = "move"
 id = "act_move"
+icon = ExtResource("11_21wwn")
 AP_cost = 0
 reach_requires_LOS = false
 spread_requires_LOS = false

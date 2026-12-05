@@ -29,7 +29,6 @@
 [ext_resource type="Resource" uid="uid://d3y5wm4fptiym" path="res://resources/spells/full_image.tres" id="25_a3m6j"]
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="26_v5jdu"]
 [ext_resource type="Resource" uid="uid://dvw0d0eiu15hd" path="res://resources/spells/energy_eruption.tres" id="26_xjtne"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="27_j0ybq"]
 [ext_resource type="Resource" uid="uid://dskkqhgf5r6ih" path="res://resources/spells/spell_matrix.tres" id="27_y0xrv"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="28_4ay3v"]
 [ext_resource type="Resource" uid="uid://dhooi0u0g6f7t" path="res://resources/spells/energy_beam.tres" id="28_fnnw1"]
@@ -111,7 +110,6 @@ requires_concentration = true
 reach = 3
 target_effects = Array[ExtResource("1_3uv03")]([SubResource("Resource_0141p")])
 requires_roll = false
-is_spell = true
 builds_condition = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
@@ -167,17 +165,11 @@ metadata/_custom_type_script = "uid://sg6vjj4j36i4"
 script = ExtResource("48_0ppgo")
 metadata/_custom_type_script = "uid://cfpj1qbuyeinb"
 
-[sub_resource type="Resource" id="Resource_puink"]
-script = ExtResource("27_j0ybq")
-pattern = [1, 1, 1, 1]
-metadata/_custom_type_script = "uid://rltw2jbxjfsu"
-
 [sub_resource type="Resource" id="Resource_7srhi"]
 script = ExtResource("49_lijod")
 dice_number = 1
 damage_die = 6
 resistance = 4
-damage_pattern = SubResource("Resource_puink")
 metadata/_custom_type_script = "uid://bwfaipulxr7tq"
 
 [sub_resource type="Resource" id="Resource_v3r87"]
@@ -221,7 +213,6 @@ self_final_effects = Array[ExtResource("1_3uv03")]([SubResource("Resource_jucon"
 target_effects = Array[ExtResource("1_3uv03")]([SubResource("Resource_un60w")])
 targeting_type = 0
 affected_type = 1
-is_spell = true
 builds_condition = true
 metadata/_custom_type_script = "uid://beq2nm7ovc2lf"
 
@@ -275,15 +266,10 @@ default_anim = true
 colour = Color(1, 0.42745098, 0.047058824, 1)
 metadata/_custom_type_script = "uid://cf0skbkepwdb5"
 
-[sub_resource type="Resource" id="Resource_mhmpc"]
-script = ExtResource("27_j0ybq")
-metadata/_custom_type_script = "uid://rltw2jbxjfsu"
-
 [sub_resource type="Resource" id="Resource_wv1fw"]
 script = ExtResource("58_2mcys")
 die_size = 4
 resistance = 2
-damage_pattern = SubResource("Resource_mhmpc")
 metadata/_custom_type_script = "uid://otrxaros8gk8"
 
 [sub_resource type="Resource" id="Resource_c17f0"]
@@ -301,7 +287,6 @@ spread = 4
 target_effects = Array[ExtResource("1_3uv03")]([SubResource("Resource_wv1fw")])
 targeting_type = 0
 specific_hit_effect_config = SubResource("Resource_mx2tp")
-is_spell = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_kfk7w"]
@@ -360,7 +345,6 @@ target_effects = Array[ExtResource("1_3uv03")]([SubResource("Resource_rpcen"), S
 targeting_type = 0
 affected_type = 1
 requires_roll = false
-is_spell = true
 builds_condition = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 

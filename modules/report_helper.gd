@@ -47,28 +47,24 @@ static func get_all_activity_entries(report: TacticalReport):
 
 static func add_weapon_entries(report: TacticalReport):
 	var weapons = report.creature.get_weapons()
-	var copy: ActivityVariant
-	if weapons[0]:
-		if weapons[0].item.throw and weapons[0].item.throw.activity.reach > 1:
-			copy = weapons[0].item.throw.duplicate(true)
-		if weapons[0].item.shoot:
-			copy = weapons[0].item.shoot.duplicate(true)
-		else:
-			copy = weapons[0].item.strike.duplicate(true)
+	for i in range(weapons.size()):
+		var container: ItemContainer = weapons[i]
+		if container == null or container.item == null:
+			continue
+		var item_container: ItemContainer = container
+		var copy: ActivityVariant = null
+		var shoot_variant: ActivityVariant = container.get_selected_attack_variant(Enums.AttackCategory.SHOOT)
+		var throw_variant: ActivityVariant = container.get_selected_attack_variant(Enums.AttackCategory.THROW)
+		var strike_variant: ActivityVariant = container.get_selected_attack_variant(Enums.AttackCategory.STRIKE)
+		if shoot_variant:
+			copy = shoot_variant.duplicate(true)
+		elif throw_variant and throw_variant.activity.reach > 1:
+			copy = throw_variant.duplicate(true)
+		elif strike_variant:
+			copy = strike_variant.duplicate(true)
 		if copy:
 			report.available_activities.append(copy)
-		copy.activity.weapon = weapons[0].item
-
-	if weapons[1]:
-		if weapons[1].item.throw and weapons[1].item.throw.activity.reach > 1:
-			copy = weapons[1].item.throw.duplicate(true)
-		if weapons[0].item.shoot:
-			copy = weapons[1].item.shoot.duplicate(true)
-		else:
-			copy = weapons[1].item.strike.duplicate(true)
-		if copy:
-			report.available_activities.append(copy)
-		copy.activity.weapon = weapons[1].item
+			copy.activity.weapon = item_container
 
 
 static func add_activity_entries(report: TacticalReport):

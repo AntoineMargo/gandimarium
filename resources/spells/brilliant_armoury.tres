@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="SpellContainer" format=3 uid="uid://bt6smdb70e63v"]
 
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_rmex2"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_nd6ys"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_685vv"]
 [ext_resource type="Texture2D" uid="uid://drbgw7sfolbpj" path="res://art/interface/items/cape-armor.png" id="3_5423u"]
 [ext_resource type="Script" uid="uid://beq2nm7ovc2lf" path="res://activities/immediate_activity.gd" id="4_31eeq"]
@@ -103,7 +102,6 @@ reach = 20
 self_filters = Array[ExtResource("5_sltj7")]([SubResource("Resource_05ov3"), SubResource("Resource_31eeq"), SubResource("Resource_sltj7")])
 target_effects = Array[ExtResource("6_jj7h7")]([SubResource("Resource_wcg80")])
 requires_roll = false
-is_spell = true
 metadata/_custom_type_script = "uid://beq2nm7ovc2lf"
 
 [sub_resource type="Resource" id="Resource_hblds"]
@@ -186,7 +184,6 @@ reach = 20
 self_filters = Array[ExtResource("5_sltj7")]([SubResource("Resource_nd6ys"), SubResource("Resource_jj7h7"), SubResource("Resource_wsi06")])
 target_effects = Array[ExtResource("6_jj7h7")]([SubResource("Resource_0p4o7")])
 requires_roll = false
-is_spell = true
 metadata/_custom_type_script = "uid://beq2nm7ovc2lf"
 
 [sub_resource type="Resource" id="Resource_c17f0"]

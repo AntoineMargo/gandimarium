@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="SpellContainer" format=3 uid="uid://doajwn5ekt1qw"]
 
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_t6m65"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_13wjb"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_5cwtd"]
 [ext_resource type="Texture2D" uid="uid://dh7or8vth1jqm" path="res://art/interface/activities/cloud.png" id="3_6j5xd"]
 [ext_resource type="Script" uid="uid://bpcwimj6g726h" path="res://VFX/ParticleConfig.gd" id="4_8n585"]
@@ -141,6 +140,7 @@ projectile_config = SubResource("Resource_oe12q")
 name = "Solid Fog"
 id = "spell_solid_fog"
 icon = ExtResource("3_6j5xd")
+tags = Array[int]([18])
 AP_cost = 2
 requires_concentration = true
 reach = 20
@@ -150,7 +150,6 @@ self_final_effects = Array[ExtResource("6_wrc7h")]([SubResource("Resource_2x3kp"
 target_effects = Array[ExtResource("6_wrc7h")]([SubResource("Resource_n5vkd")])
 targeting_type = 0
 affected_type = 1
-is_spell = true
 per_round_drain = true
 builds_condition = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"

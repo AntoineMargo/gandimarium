@@ -162,22 +162,18 @@ func on_attack1_button_toggled(button_pressed: bool, attack_type: int) -> void:
 	var category = character.data.equipment.active_category
 	var weapons = character.get_weapons()
 	var left_weapon_container: ItemContainer = weapons[0]
-	var left_weapon: Item = null
-
-	if left_weapon:
-		left_weapon = left_weapon_container.item
-	else:
+	if left_weapon_container == null or left_weapon_container.item == null:
 		return
-	
+
 	if category == 0:
 		@warning_ignore("int_as_enum_without_cast")
-		left_weapon.selected_attacks[Enums.AttackCategory.STRIKE] = attack_type
+		left_weapon_container.selected_attacks[Enums.AttackCategory.STRIKE] = attack_type
 	elif category == 1:
 		@warning_ignore("int_as_enum_without_cast")
-		left_weapon.selected_attacks[Enums.AttackCategory.SHOOT] = attack_type
+		left_weapon_container.selected_attacks[Enums.AttackCategory.SHOOT] = attack_type
 	elif category == 2:
 		@warning_ignore("int_as_enum_without_cast")
-		left_weapon.selected_attacks[Enums.AttackCategory.THROW] = attack_type
+		left_weapon_container.selected_attacks[Enums.AttackCategory.THROW] = attack_type
 	#print("Active attack type changed.")
 
 func on_attack2_button_toggled(button_pressed: bool, attack_type: int) -> void:
@@ -189,22 +185,18 @@ func on_attack2_button_toggled(button_pressed: bool, attack_type: int) -> void:
 	var category = character.data.equipment.active_category
 	var weapons = character.get_weapons()
 	var right_weapon_container: ItemContainer = weapons[1]
-	var right_weapon: Item = null
-
-	if right_weapon:
-		right_weapon = right_weapon_container.item
-	else:
+	if right_weapon_container == null or right_weapon_container.item == null:
 		return
-	
+
 	if category == 0:
 		@warning_ignore("int_as_enum_without_cast")
-		right_weapon.selected_attacks[Enums.AttackCategory.STRIKE] = attack_type
+		right_weapon_container.selected_attacks[Enums.AttackCategory.STRIKE] = attack_type
 	elif category == 1:
 		@warning_ignore("int_as_enum_without_cast")
-		right_weapon.selected_attacks[Enums.AttackCategory.SHOOT] = attack_type
+		right_weapon_container.selected_attacks[Enums.AttackCategory.SHOOT] = attack_type
 	elif category == 2:
 		@warning_ignore("int_as_enum_without_cast")
-		right_weapon.selected_attacks[Enums.AttackCategory.THROW] = attack_type
+		right_weapon_container.selected_attacks[Enums.AttackCategory.THROW] = attack_type
 	#print("Active attack type changed.")
 
 func on_category_button_toggled(button_pressed: bool, category) -> void:
@@ -267,76 +259,31 @@ func update_active_attack_buttons():
 		ui_node.get_node_or_null("PanelContainer/VBoxContainer/HBoxContainer/Weapon2Container/W2_AttackType3")
 	]
 
-	_update_weapon_buttons(left_weapon, w1_buttons, category)
-	_update_weapon_buttons(right_weapon, w2_buttons, category)
+	_update_weapon_buttons(left_weapon_container, w1_buttons, category)
+	_update_weapon_buttons(right_weapon_container, w2_buttons, category)
 
-	# ----- Left weapon buttons -----
+	_set_attack_type_buttons_enabled(left_weapon, w1_buttons, category)
+	_set_attack_type_buttons_enabled(right_weapon, w2_buttons, category)
 
-	for button in w1_buttons:
+
+func _set_attack_type_buttons_enabled(weapon: Item, buttons: Array, category: Enums.AttackCategory):
+	for button in buttons:
 		button.disabled = true
-	
-	if left_weapon:
-		var attack_types = null
-		if category == 0:
-			if left_weapon.strike:
-				attack_types = left_weapon.strike.activity.attack_types
-			else:
-				attack_types = []
-		elif category == 1:
-			if left_weapon.shoot:
-				attack_types = left_weapon.shoot.activity.attack_types
-			else:
-				attack_types = []
-		elif category == 2:
-			if left_weapon.throw:
-				attack_types = left_weapon.throw.activity.attack_types
-			else:
-				attack_types = []
 
-		for type in attack_types:
-			if type.id == 0:
-				w1_buttons[0].disabled  = false
-			elif type.id == 1:
-				w1_buttons[1].disabled  = false
-			elif type.id == 2:
-				w1_buttons[2].disabled  = false
-
-	# ----- Right weapon buttons -----
-	
-	for button in w2_buttons:
-		button.disabled = true
-	
-	if right_weapon:
-		var attack_types = null
-		if category == 0:
-			if right_weapon.strike:
-				attack_types = right_weapon.strike.activity.attack_types
-			else:
-				attack_types = []
-		elif category == 1:
-			if right_weapon.shoot:
-				attack_types = right_weapon.shoot.activity.attack_types
-			else:
-				attack_types = []
-		elif category == 2:
-			if right_weapon.throw:
-				attack_types = right_weapon.throw.activity.attack_types
-			else:
-				attack_types = []
-
-		for type in attack_types:
-			if type.id == 0:
-				w2_buttons[0].disabled  = false
-			elif type.id == 1:
-				w2_buttons[1].disabled  = false
-			elif type.id == 2:
-				w2_buttons[2].disabled  = false
-
-func _update_weapon_buttons(weapon: Item, buttons: Array, category: Enums.AttackCategory):
 	if weapon == null:
 		return
 
-	var attack = weapon.selected_attacks.get(category)
+	var variants: Dictionary = weapon.get_attack_variants(category)
+	var attack_types = Enums.AttackType.values()
+	for i in range(mini(buttons.size(), attack_types.size())):
+		if variants.has(attack_types[i]):
+			buttons[i].disabled = variants[attack_types[i]] == null
+
+func _update_weapon_buttons(weapon_container: ItemContainer, buttons: Array, category: Enums.AttackCategory):
+	if weapon_container == null or weapon_container.item == null:
+		return
+
+	var attack = weapon_container.selected_attacks.get(category)
 	if attack == null:
 		return
 

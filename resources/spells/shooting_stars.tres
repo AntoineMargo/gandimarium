@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="SpellContainer" format=3 uid="uid://bafu2jwhid654"]
 
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_4you6"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_hdqpx"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_hdqpx"]
 [ext_resource type="Script" uid="uid://beq2nm7ovc2lf" path="res://activities/immediate_activity.gd" id="4_8p3ls"]
 [ext_resource type="Script" uid="uid://bdnlnlska34ps" path="res://filters/filter.gd" id="5_7scka"]
@@ -51,7 +50,6 @@ id = "act_shooting_stars"
 AP_cost = 2
 requires_concentration = true
 target_effects = Array[ExtResource("6_vjfsp")]([SubResource("Resource_adgnr")])
-is_spell = true
 builds_condition = true
 metadata/_custom_type_script = "uid://beq2nm7ovc2lf"
 

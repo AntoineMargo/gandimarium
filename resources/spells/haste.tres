@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="SpellContainer" format=3 uid="uid://c72ysf48v4wgh"]
 
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_my0n7"]
-[ext_resource type="Script" uid="uid://rltw2jbxjfsu" path="res://various/damage_pattern.gd" id="2_ai1xq"]
 [ext_resource type="Script" uid="uid://vt0qt70itnbr" path="res://AI/Preconditions/HTN_precondition.gd" id="2_s6jws"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_5gjh8"]
 [ext_resource type="Texture2D" uid="uid://b2hpgi5bo5s4y" path="res://art/interface/activities/sprint.png" id="3_40wqq"]
@@ -69,7 +68,6 @@ requires_concentration = true
 reach = 20
 target_effects = Array[ExtResource("6_s6jws")]([SubResource("Resource_ony64")])
 requires_roll = false
-is_spell = true
 per_round_drain = true
 builds_condition = true
 metadata/_custom_type_script = "uid://bxau8hir6ormb"

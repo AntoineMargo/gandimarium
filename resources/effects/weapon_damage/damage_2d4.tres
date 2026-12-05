@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="WeaponDamageEffect" load_steps=2 format=3 uid="uid://c4rkjny8oacwm"]
+[gd_resource type="Resource" script_class="WeaponDamageEffect" format=3 uid="uid://c4rkjny8oacwm"]
 
-[ext_resource type="Script" uid="uid://jtk6vp2fcxdf" path="res://effects/wpn_damage.gd" id="1_1tw3h"]
+[ext_resource type="Script" uid="uid://jtk6vp2fcxdf" path="res://effects/weapon_damage_effect.gd" id="1_1tw3h"]
 
 [resource]
 script = ExtResource("1_1tw3h")

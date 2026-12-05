@@ -1,7 +1,7 @@
 extends Resource
 class_name Effect
 
-@export var required_degree: int = 0
+@export var required_degree: int = 2
 
 func sufficient_degree(ctx: Context) -> bool:
 	if ctx.degree >= required_degree:
