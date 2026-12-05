@@ -93,6 +93,9 @@ func end_async_operation() -> void:
 func handle_world_hover(tile: Vector3i) -> void:
 	if Input.is_action_pressed("Ctrl") and Global.selected_char and not activity_handler:
 		var selected_weapon_activity: Activity = Global.selected_char.get_selected_weapon_activity()
+		if !selected_weapon_activity:
+			return
+
 		selected_weapon_activity.execute()
 	
 	if tile == last_hovered_tile:
