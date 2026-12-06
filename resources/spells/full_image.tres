@@ -45,6 +45,7 @@ metadata/_custom_type_script = "uid://cfewvgpf7mgvs"
 script = ExtResource("4_wrfn4")
 name = "full Image"
 id = "act_full_image"
+tags = Array[int]([18, 5])
 AP_cost = 2
 requires_concentration = true
 reach = 5

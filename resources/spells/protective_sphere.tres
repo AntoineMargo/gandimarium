@@ -89,6 +89,7 @@ name = "Protective Sphere"
 id = "act_protective_sphere"
 description = "You wrap a protective sphere around the target."
 icon = ExtResource("3_bdvb8")
+tags = Array[int]([18, 6, 21])
 AP_cost = 2
 requires_concentration = true
 reach = 20

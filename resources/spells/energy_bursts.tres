@@ -19,13 +19,13 @@ script = ExtResource("4_8yu3l")
 number_of_targets = 3
 name = "Energy Bursts (Fire)"
 id = "act_energy_bursts_fire"
+tags = Array[int]([18, 2, 20])
 AP_cost = 3
 defending_aptitude = 2
 reach = 20
 spread = 3
 target_effects = Array[ExtResource("6_wo4ym")]([SubResource("Resource_5dmfs")])
 targeting_type = 0
-barrier_interaction = 1
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_adgnr"]
@@ -44,13 +44,13 @@ script = ExtResource("4_8yu3l")
 number_of_targets = 3
 name = "Energy Bursts (Electricity)"
 id = "act_energy_bursts_electricity"
+tags = Array[int]([18, 2, 20])
 AP_cost = 3
 defending_aptitude = 2
 reach = 20
 spread = 3
 target_effects = Array[ExtResource("6_wo4ym")]([SubResource("Resource_v5jdu")])
 targeting_type = 0
-barrier_interaction = 1
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_4ay3v"]
@@ -69,13 +69,13 @@ script = ExtResource("4_8yu3l")
 number_of_targets = 3
 name = "Energy Bursts (Cold)"
 id = "act_energy_bursts_cold"
+tags = Array[int]([18, 2, 20])
 AP_cost = 3
 defending_aptitude = 2
 reach = 20
 spread = 3
 target_effects = Array[ExtResource("6_wo4ym")]([SubResource("Resource_o6cqi")])
 targeting_type = 0
-barrier_interaction = 1
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_k7lab"]

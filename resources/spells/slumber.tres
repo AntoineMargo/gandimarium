@@ -47,6 +47,7 @@ metadata/_custom_type_script = "uid://cfewvgpf7mgvs"
 script = ExtResource("4_31eoa")
 name = "Slumber"
 id = "act_slumber"
+tags = Array[int]([18, 7, 20])
 AP_cost = 2
 requires_concentration = true
 reach = 20

@@ -41,6 +41,7 @@ metadata/_custom_type_script = "uid://cfewvgpf7mgvs"
 script = ExtResource("3_0i8jn")
 name = "True Strike"
 id = "act_true_strike"
+tags = Array[int]([18, 6, 21])
 AP_cost = 2
 requires_concentration = true
 target_effects = Array[ExtResource("5_mhqyj")]([SubResource("Resource_4ay3v")])

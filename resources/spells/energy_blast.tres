@@ -19,13 +19,13 @@ script = ExtResource("4_isfvo")
 name = "Energy Blast (Fire)"
 id = "act_energy_blast_fire"
 description = "You produce a blast of energy in the designated area."
+tags = Array[int]([18, 2, 20])
 AP_cost = 2
 defending_aptitude = 2
 reach = 30
 spread = 5
 target_effects = Array[ExtResource("6_p8cla")]([SubResource("Resource_k724e")])
 targeting_type = 0
-barrier_interaction = 1
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_smut8"]
@@ -44,13 +44,13 @@ script = ExtResource("4_isfvo")
 name = "Energy Blast (Electricity)"
 id = "act_energy_blast_electricity"
 description = "You produce a blast of energy in the designated area."
+tags = Array[int]([18, 2, 20])
 AP_cost = 2
 defending_aptitude = 2
 reach = 30
 spread = 5
 target_effects = Array[ExtResource("6_p8cla")]([SubResource("Resource_dva2d")])
 targeting_type = 0
-barrier_interaction = 1
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_tem51"]
@@ -69,13 +69,13 @@ script = ExtResource("4_isfvo")
 name = "Energy Blast (Cold)"
 id = "act_energy_blast_cold"
 description = "You produce a blast of energy in the designated area."
+tags = Array[int]([18, 2, 20])
 AP_cost = 2
 defending_aptitude = 2
 reach = 30
 spread = 5
 target_effects = Array[ExtResource("6_p8cla")]([SubResource("Resource_2mmfy")])
 targeting_type = 0
-barrier_interaction = 1
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_uu5mt"]

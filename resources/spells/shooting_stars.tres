@@ -47,6 +47,7 @@ metadata/_custom_type_script = "uid://cfewvgpf7mgvs"
 script = ExtResource("4_8p3ls")
 name = "Shooting Stars"
 id = "act_shooting_stars"
+tags = Array[int]([18, 21])
 AP_cost = 2
 requires_concentration = true
 target_effects = Array[ExtResource("6_vjfsp")]([SubResource("Resource_adgnr")])

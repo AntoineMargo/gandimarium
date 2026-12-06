@@ -249,13 +249,10 @@ func BasicControls():
 		#Global.selected_char.restore_to_full()
 
 	if Input.is_action_just_pressed("B"):
-		if not Global.selected_char:
-			return
 		var character = Global.selected_char
-		SignalBus.message.emit("Activity modifiers active:")
-		for mod in character.data.activity_modifiers:
-			SignalBus.message.emit("Mod %s" % mod.name)
-		#SignalBus.message.emit("Available MP: %d" % Global.selected_char.get_stat("current_mp"))
+		if not character:
+			return
+		Global.bark_manager.display_bark(character)
 
 
 	if Input.is_action_just_pressed("Backspace"):

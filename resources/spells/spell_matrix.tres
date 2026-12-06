@@ -63,6 +63,7 @@ prompt_scene = ExtResource("4_g744v")
 name = "Spell Matrix"
 id = "act_spell_matrix"
 icon = ExtResource("15_f5raw")
+tags = Array[int]([18, 21])
 AP_cost = 3
 requires_concentration = true
 reach = 0

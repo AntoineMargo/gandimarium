@@ -17,6 +17,7 @@ script = ExtResource("6_edpos")
 name = "Short Teleport"
 id = "act_short_teleport"
 description = "You teleport to another space in the same local area, regardless of line of sight."
+tags = Array[int]([18, 13])
 AP_cost = 3
 reach_requires_LOS = false
 spread_requires_LOS = false

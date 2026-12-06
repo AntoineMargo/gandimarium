@@ -21,6 +21,7 @@ var noise_manager = NoiseManager.new()
 var door_manager = DoorManager.new()
 var reaction_manager = ReactionManager.new()
 var map_manager = MapManager.new()
+var bark_manager = BarkManager.new()
 
 
 @onready var pause_menu = preload("res://interface/pause_menu.tscn")
@@ -206,6 +207,7 @@ func setup_global() -> void:
 	Global.door_manager = door_manager
 	Global.reaction_manager = reaction_manager
 	Global.map_manager = map_manager
+	Global.bark_manager = bark_manager
 	
 	Global.selected_char = null
 	Global.focus_char = null

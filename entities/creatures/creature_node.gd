@@ -66,6 +66,7 @@ func rebuild_shader() -> void:
 		return
 
 	# Base values reset
+	shader_mat.set_shader_parameter("fade_amount", 0.0)
 	shader_mat.set_shader_parameter("grayscale_amount", 0.0)
 	shader_mat.set_shader_parameter("wounded_amount", 0.0)
 	shader_mat.set_shader_parameter("hit_intensity", 0.0)

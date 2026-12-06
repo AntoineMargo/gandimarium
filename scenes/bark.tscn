@@ -2,24 +2,48 @@
 
 [ext_resource type="Script" uid="uid://balt13gs22chp" path="res://scenes/bark.gd" id="1_opluj"]
 
-[node name="Bark" type="Control" unique_id=219073451]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[sub_resource type="SystemFont" id="SystemFont_0eu1x"]
+font_names = PackedStringArray("Sans-Serif")
+generate_mipmaps = true
+subpixel_positioning = 0
+multichannel_signed_distance_field = true
+oversampling = 2.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_n7h7y"]
+line_spacing = 0.0
+font = SubResource("SystemFont_0eu1x")
+font_size = 8
+
+[node name="Bark" type="PanelContainer" unique_id=1794605896]
+custom_maximum_size = Vector2(200, -1)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -114.16669
+offset_right = 100.0
+offset_bottom = 53.333313
 grow_horizontal = 2
 grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 script = ExtResource("1_opluj")
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1794605896]
-layout_mode = 0
-offset_right = 120.0
-offset_bottom = 26.0
-
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=449523943]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=449523943]
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer" unique_id=1083410035]
+[node name="Label" type="Label" parent="MarginContainer" unique_id=1083410035]
 layout_mode = 2
-text = " Eat my shorts! "
+size_flags_horizontal = 8
+size_flags_vertical = 0
+text = "Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam eaque ipsa, quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt, explicabo. 
+Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam eaque ipsa, quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt, explicabo. 
+Sed ut perspiciatis, unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam eaque ipsa, quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt, explicabo. "
+label_settings = SubResource("LabelSettings_n7h7y")
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3

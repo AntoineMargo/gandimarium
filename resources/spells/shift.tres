@@ -24,6 +24,7 @@ script = ExtResource("4_wetyx")
 name = "Shift"
 id = "act_shift"
 description = "You very quickly shift to a nearby space in sight."
+tags = Array[int]([18, 13])
 modifiers = Array[ExtResource("3_wetyx")]([SubResource("Resource_404nw")])
 target_effects = Array[ExtResource("6_hrocc")]([SubResource("Resource_l3860")])
 targeting_type = 0

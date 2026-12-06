@@ -43,6 +43,7 @@ metadata/_custom_type_script = "uid://dk2ibknskb7og"
 script = ExtResource("4_6d8dk")
 name = "Spell Wall"
 id = "act_spell_wall"
+tags = Array[int]([18])
 AP_cost = 2
 requires_concentration = true
 reach_requires_LOS = false

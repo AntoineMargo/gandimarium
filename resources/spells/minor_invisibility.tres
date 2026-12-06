@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SpellContainer" format=3 uid="uid://dcjfheh0xrw65"]
 
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="1_ja085"]
+[ext_resource type="Texture2D" uid="uid://h4vunolsy3uw" path="res://art/interface/activities/invisible.png" id="2_omexy"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="3_c62sf"]
 [ext_resource type="Script" uid="uid://bxau8hir6ormb" path="res://activities/targeted_activity.gd" id="4_vngne"]
 [ext_resource type="Script" uid="uid://c20e6vg8wsl4e" path="res://activity_modifiers/spell_rank_num_modifier.gd" id="5_5y5lw"]
@@ -21,6 +22,7 @@
 [ext_resource type="Script" uid="uid://b0qu1tp0r0tqr" path="res://managers/map_manager/map_data.gd" id="14_ot4bc"]
 [ext_resource type="Script" uid="uid://bfmc58snh20aw" path="res://entities/props/prop.gd" id="15_a1j48"]
 [ext_resource type="Script" uid="uid://cf0skbkepwdb5" path="res://VFX/AttachedVisualConfig.gd" id="19_ot4bc"]
+[ext_resource type="Script" uid="uid://l76qcdu2mdkb" path="res://VFX/pulse_profile.gd" id="19_wt2dn"]
 
 [sub_resource type="Resource" id="Resource_c62sf"]
 script = ExtResource("5_5y5lw")
@@ -38,12 +40,26 @@ script = ExtResource("8_yhe1j")
 modifiers = Array[ExtResource("7_qmkiv")]([SubResource("Resource_k724e")])
 metadata/_custom_type_script = "uid://417qkf3j2ise"
 
+[sub_resource type="Resource" id="Resource_mx2tp"]
+script = ExtResource("19_wt2dn")
+metadata/_custom_type_script = "uid://l76qcdu2mdkb"
+
+[sub_resource type="Resource" id="Resource_gjxx6"]
+script = ExtResource("12_vngne")
+parameter_name = "fade_amount"
+value = 0.8
+blend_mode = 1
+pulse = SubResource("Resource_mx2tp")
+metadata/_custom_type_script = "uid://cphr788gebsk2"
+
 [sub_resource type="Resource" id="Resource_smut8"]
 script = ExtResource("10_dqnu5")
 name = "Minor Invisibility"
 id = "cond_minor_invisibility"
 description = "You are inivisible."
+icon = ExtResource("2_omexy")
 effects = Array[ExtResource("6_4m1a2")]([SubResource("Resource_gobpa")])
+shader_effects = Array[ExtResource("12_vngne")]([SubResource("Resource_gjxx6")])
 metadata/_custom_type_script = "uid://dvi4ohsador2o"
 
 [sub_resource type="Resource" id="Resource_dva2d"]
@@ -56,6 +72,8 @@ script = ExtResource("4_vngne")
 name = "Minor Invisibility"
 id = "act_minor_invisibility"
 description = "The targeted creature becomes invisible."
+icon = ExtResource("2_omexy")
+tags = Array[int]([18, 14, 21])
 AP_cost = 2
 requires_concentration = true
 reach = 10
@@ -74,5 +92,6 @@ metadata/_custom_type_script = "uid://buw2ftcnsdqla"
 script = ExtResource("12_dfo0a")
 minimum_rank = 4
 name = "Minor Invisibility"
+icon = ExtResource("2_omexy")
 activities = Array[ExtResource("1_ja085")]([SubResource("Resource_tem51")])
 metadata/_custom_type_script = "uid://sg6vjj4j36i4"

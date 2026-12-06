@@ -18,6 +18,7 @@ metadata/_custom_type_script = "uid://otrxaros8gk8"
 script = ExtResource("4_2dduv")
 name = "Fire Snake"
 id = "act_fire_snake"
+tags = Array[int]([18, 2, 20])
 AP_cost = 3
 spread_requires_LOS = false
 defending_aptitude = 2

@@ -23,6 +23,7 @@ metadata/_custom_type_script = "uid://3t3dwtov2mvp"
 script = ExtResource("4_6fj7p")
 name = "Energy Eruption (Fire)"
 id = "act_energy_eruption_fire"
+tags = Array[int]([18, 2, 20])
 AP_cost = 2
 defending_aptitude = 2
 reach = 0

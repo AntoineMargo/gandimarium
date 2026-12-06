@@ -25,6 +25,7 @@ script = ExtResource("6_3u8xu")
 name = "Far Shift"
 id = "act_far_shift"
 description = "You shift from one space to another of your choice in sight."
+tags = Array[int]([18, 13])
 AP_cost = 2
 reach = 5
 modifiers = Array[ExtResource("3_y32xd")]([SubResource("Resource_404nw")])

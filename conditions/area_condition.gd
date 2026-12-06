@@ -36,7 +36,7 @@ func re_setup() -> void:
 func apply_tile_vfx(tiles: Array[Vector3i]) -> void:
 	if tile_attached_visual_config:
 		
-		var specific_hit_effect = visual_effect_scene.instantiate()
+		var specific_hit_effect = Library.get_scene("attached_visual_effect")
 		var ctx: ActivityContext = ActivityContext.new()
 		
 		for tile in tiles:

@@ -32,7 +32,7 @@ signal info
 
 # === Runtime ===
 
-var visual_effect_scene: PackedScene = preload("res://VFX/AttachedVisualEffect.tscn")
+#var visual_effect_scene: PackedScene = preload("res://VFX/AttachedVisualEffect.tscn")
 var vfx_instances: Array[Node] = []
 
 var user = null
@@ -91,7 +91,7 @@ func apply_vfx() -> void:
 	
 	for config in static_visual_configs:
 		if target and target.vfx_container:
-			var vfx = visual_effect_scene.instantiate()
+			var vfx = Library.get_scene("attached_visual_effect")
 			vfx_instances.append(vfx)
 			target.vfx_container.add_child(vfx)
 			vfx.configure(config)

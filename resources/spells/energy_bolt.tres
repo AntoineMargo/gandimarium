@@ -20,11 +20,11 @@ metadata/_custom_type_script = "uid://otrxaros8gk8"
 script = ExtResource("8_b4ftq")
 name = "Energy Bolt (Fire)"
 id = "act_energy_bolt_fire"
+tags = Array[int]([18, 2, 20])
 AP_cost = 2
 defending_aptitude = 6
 reach = 20
 target_effects = Array[ExtResource("10_ygxgf")]([SubResource("Resource_sjvhk")])
-barrier_interaction = 1
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_l4b1g"]
@@ -62,11 +62,11 @@ metadata/_custom_type_script = "uid://otrxaros8gk8"
 script = ExtResource("8_b4ftq")
 name = "Energy Bolt (Frost)"
 id = "act_energy_bolt_frost"
+tags = Array[int]([18, 2, 20])
 AP_cost = 2
 defending_aptitude = 6
 reach = 20
 target_effects = Array[ExtResource("10_ygxgf")]([SubResource("Resource_uxxip")])
-barrier_interaction = 1
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_g4xxj"]
@@ -83,11 +83,11 @@ metadata/_custom_type_script = "uid://otrxaros8gk8"
 script = ExtResource("8_b4ftq")
 name = "Energy Bolt (Electricity)"
 id = "act_energy_bolt_electricity"
+tags = Array[int]([18, 2, 20])
 AP_cost = 2
 defending_aptitude = 6
 reach = 20
 target_effects = Array[ExtResource("10_ygxgf")]([SubResource("Resource_5kgx8")])
-barrier_interaction = 1
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
 [sub_resource type="Resource" id="Resource_gwod5"]
