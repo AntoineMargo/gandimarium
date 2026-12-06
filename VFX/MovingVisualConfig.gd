@@ -17,6 +17,9 @@ class_name MovingVisualConfig
 
 @export_group("Trajectory")
 
+## Offset in pixels applied to the trajectory's destination (where the effect lands).
+@export var destination_offset: Vector2 = Vector2(0, 0)
+
 ## -500–500 pixels recommended: signed lateral offset of the trajectory.
 ## 0 = straight line. Sign determines which side of the trajectory it curves toward.
 @export var trajectory_arc: float = 0.0

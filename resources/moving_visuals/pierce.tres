@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="MovingVisualConfig" format=3 uid="uid://cacj77ou4l3gm"]
+
+[ext_resource type="Script" uid="uid://bpcwimj6g726h" path="res://VFX/ParticleConfig.gd" id="1_ip628"]
+[ext_resource type="Script" uid="uid://bhnkg8gkt5lg3" path="res://VFX/MovingVisualConfig.gd" id="2_mnmru"]
+[ext_resource type="Texture2D" uid="uid://cxkwgf2ssf48t" path="res://art/particles/21.png" id="3_ip628"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_655mn"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_ip628")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="Curve" id="Curve_4638v"]
+_data = [Vector2(0, 0.4009661), 0.0, 0.0, 0, 0, Vector2(0.4103586, 1), 0.0, 0.0, 0, 0, Vector2(0.7609562, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.115942), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[resource]
+script = ExtResource("2_mnmru")
+speed = 400.0
+velocity_curve = SubResource("Curve_4638v")
+trajectory_randomness = 0.0
+wobble_frequency = 0.0
+sprite_frames = SubResource("SpriteFrames_655mn")
+sprite_scale = 0.01
+colour = Color(1, 1, 1, 0.5882353)
+scale_growth_per_second = 1.0
+fade_in_time = 0.1
+metadata/_custom_type_script = "uid://bhnkg8gkt5lg3"

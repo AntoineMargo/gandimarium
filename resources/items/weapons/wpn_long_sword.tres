@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://hct0622s1i7r" path="res://resources/conditions/crossguard.tres" id="2_smi3f"]
 [ext_resource type="Script" uid="uid://c22428ggciyyj" path="res://items/item.gd" id="3_m5qe5"]
 [ext_resource type="Texture2D" uid="uid://b6wkjql0vvcli" path="res://art/interface/items/bastard_sword.png" id="3_wquvk"]
+[ext_resource type="Resource" uid="uid://ctylabbiugu7p" path="res://resources/moving_visuals/slash.tres" id="7_dbngg"]
 [ext_resource type="Script" uid="uid://ba7oelan1wwjv" path="res://activity_modifiers/modifier.gd" id="7_r4rbx"]
 [ext_resource type="Script" uid="uid://bxau8hir6ormb" path="res://activities/targeted_activity.gd" id="8_ggj1r"]
 [ext_resource type="Script" uid="uid://bdnlnlska34ps" path="res://filters/filter.gd" id="9_vg4gh"]
@@ -13,6 +14,7 @@
 [ext_resource type="Script" uid="uid://bsu4c08c52n7w" path="res://activities/targeted_throw_activity.gd" id="12_m5qe5"]
 [ext_resource type="Script" uid="uid://buw2ftcnsdqla" path="res://abilities/activity_variant.gd" id="12_mr6u7"]
 [ext_resource type="Script" uid="uid://c7cvd1ql5dxas" path="res://AI/act_tag.gd" id="13_i6mk5"]
+[ext_resource type="Resource" uid="uid://cacj77ou4l3gm" path="res://resources/moving_visuals/pierce.tres" id="13_tl5ml"]
 [ext_resource type="Script" uid="uid://vt0qt70itnbr" path="res://AI/Preconditions/HTN_precondition.gd" id="14_dbngg"]
 [ext_resource type="Script" uid="uid://lrec85jjq4ih" path="res://AI/AIHints/AI_hint.gd" id="15_tl5ml"]
 
@@ -24,6 +26,7 @@ metadata/_custom_type_script = "uid://bwfaipulxr7tq"
 
 [sub_resource type="Resource" id="Resource_qaci0"]
 script = ExtResource("8_ggj1r")
+projectile_config = ExtResource("7_dbngg")
 name = "Sword Slash"
 icon = ExtResource("3_wquvk")
 tags = Array[int]([0, 2])
@@ -48,6 +51,7 @@ metadata/_custom_type_script = "uid://bwfaipulxr7tq"
 
 [sub_resource type="Resource" id="Resource_4638v"]
 script = ExtResource("8_ggj1r")
+projectile_config = ExtResource("13_tl5ml")
 name = "Sword Stab"
 icon = ExtResource("3_wquvk")
 tags = Array[int]([0, 2])
@@ -58,7 +62,7 @@ reach = 2
 target_effects = Array[ExtResource("10_hhswm")]([SubResource("Resource_x4iuh"), null])
 metadata/_custom_type_script = "uid://bxau8hir6ormb"
 
-[sub_resource type="Resource" id="Resource_vvwgw"]
+[sub_resource type="Resource" id="Resource_vg4gh"]
 script = ExtResource("12_mr6u7")
 activity = SubResource("Resource_4638v")
 ai_hint = ExtResource("11_1rh5o")
@@ -117,7 +121,7 @@ brawn_req_1h = 8
 brawn_req_2h = 4
 strike = Dictionary[int, ExtResource("12_mr6u7")]({
 0: SubResource("Resource_2ntjx"),
-1: SubResource("Resource_vvwgw"),
+1: SubResource("Resource_vg4gh"),
 2: null
 })
 throw = Dictionary[int, ExtResource("12_mr6u7")]({

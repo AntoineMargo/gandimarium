@@ -7,6 +7,11 @@ var _maps = {
 	"pocket_dimension": "res://locations/pocket_dimension/pocket_dimension.scn"
 }
 
+var _scenes = {
+	"attached_visual_effect": "res://VFX/AttachedVisualEffect.tscn",
+	"moving_visual_effect": "res://VFX/MovingVisualEffect.tscn"
+}
+
 var _items = {
 	"ar_heavy": "res://resources/items/armours/ar_heavy.tres",
 	"ar_light": "res://resources/items/armours/ar_light.tres",
@@ -66,14 +71,6 @@ var _abilities = {
 	"fireray": "res://resources/abilities/fireray.tres"
 }
 
-#var _dmg_patterns = {
-	#"default": "res://resources/damage_patterns/default.tres",
-	#"slash": "res://resources/damage_patterns/slash.tres",
-	#"pierce": "res://resources/damage_patterns/pierce.tres",
-	#"crush" : "res://resources/damage_patterns/crush.tres",
-	#"throw": "res://resources/damage_patterns/throw.tres"
-#}
-
 var _creatures = {
 	"base_bandit": "res://resources/creatures/data_base_bandit.tres",
 	"mage_bandit": "res://resources/creatures/data_mage_bandit.tres",
@@ -86,12 +83,6 @@ var _props = {
 	"bed": "res://resources/props/bed.tres",
 	"portal": "res://resources/props/portal.tres"
 }
-
-#var _props = {
-	#"wooden_crate": "res://props/containers/crate.tscn",
-	#"spell_wall": "res://props/magic/spell_wall.tscn"
-	#
-#}
 
 var _conditions = {
 	"bed_sleep" = "res://resources/conditions/bed_sleep.tres"
@@ -107,54 +98,7 @@ var _proj_sprites = {
 	"magic_bolt" = "res://art/objects/mbolt.png"
 }
 
-#func get_map(id: String) -> Map:
-	#var new_map_scene = load(_maps[id])
-	#var new_map = new_map_scene.instantiate()
-	#return new_map
-
-func get_map(id: String) -> Map:
-	if _maps.has(id):
-		var ref = _maps[id]
-		if ref is String:
-			_maps[id] = load(ref)
-		var new_map = _maps[id].instantiate()
-		return new_map
-	return null
-
-func get_creature(id: String) -> Resource:
-	return _get_from(_creatures, id)
-
-func get_prop(id: String) -> Resource:
-	return _get_from(_props, id)
-
-func get_item(id: String) -> Resource:
-	return _get_from(_items, id)
-
-func get_activity(id: String) -> Resource:
-	return _get_from(_activities, id)
-
-func get_ability(id: String) -> Resource:
-	return _get_from(_abilities, id)
-
-func get_talent(id: String) -> Resource:
-	return _get_from(_talents, id)
-
-func get_archetype(id: String) -> Resource:
-	return _get_from(_archetypes, id)
-
-#func get_dmg_pattern(id: String) -> Resource:
-	#return _get_from(_dmg_patterns, id)
-
-func get_char_sprite(id: String) -> Resource:
-	return _get_from(_char_sprites, id)
-	
-func get_proj_sprite(id: String) -> Resource:
-	return _get_from(_proj_sprites, id)
-
-func get_condition(id: String) -> Resource:
-	return _get_from(_conditions, id)
-
-func _get_from(dict: Dictionary, id: String) -> Resource:
+func _get_res_from(dict: Dictionary, id: String) -> Resource:
 	if dict.has(id):
 		var ref = dict[id]
 		if ref is String:
@@ -162,6 +106,51 @@ func _get_from(dict: Dictionary, id: String) -> Resource:
 		return dict[id]
 	else:
 		return null
+
+func _get_scene_from(dict: Dictionary, id: String) -> Node:
+	if dict.has(id):
+		var ref = dict[id]
+		if ref is String:
+			dict[id] = load(ref)
+		var new_node = dict[id].instantiate()
+		return new_node
+	return null
+
+func get_scene(id: String) -> Node:
+	return _get_scene_from(_scenes, id)
+
+func get_map(id: String) -> Map:
+	return _get_scene_from(_maps, id)
+
+func get_creature(id: String) -> Resource:
+	return _get_res_from(_creatures, id)
+
+func get_prop(id: String) -> Resource:
+	return _get_res_from(_props, id)
+
+func get_item(id: String) -> Resource:
+	return _get_res_from(_items, id)
+
+func get_activity(id: String) -> Resource:
+	return _get_res_from(_activities, id)
+
+func get_ability(id: String) -> Resource:
+	return _get_res_from(_abilities, id)
+
+func get_talent(id: String) -> Resource:
+	return _get_res_from(_talents, id)
+
+func get_archetype(id: String) -> Resource:
+	return _get_res_from(_archetypes, id)
+
+func get_char_sprite(id: String) -> Resource:
+	return _get_res_from(_char_sprites, id)
+	
+func get_proj_sprite(id: String) -> Resource:
+	return _get_res_from(_proj_sprites, id)
+
+func get_condition(id: String) -> Resource:
+	return _get_res_from(_conditions, id)
 
 var general_talents: Array[Talent]
 

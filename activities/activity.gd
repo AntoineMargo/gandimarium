@@ -65,12 +65,6 @@ var condition_id: String = ""
 var target_points: Array[Vector3i] = []
 var target_entities: Array = []
 
-var visual_effect_scene: PackedScene = preload("res://VFX/AttachedVisualEffect.tscn")
-
-#var cast_effect_scene: PackedScene = preload("res://VFX/VisualEffect.tscn")
-#var general_hit_effect_scene: PackedScene = preload("res://VFX/AttachedVisualEffect.tscn")
-#var specific_hit_effect_scene: PackedScene = preload("res://VFX/AttachedVisualEffect.tscn")
-
 var imported_context: ActivityContext = null
 
 
@@ -85,7 +79,7 @@ func play_default_hit_effect(affected_tiles: Array[Vector3i]) -> void:
 func play_general_hit_effect(ctx: ActivityContext) -> void:
 	var pos: Vector2 = Global.world_manager.tile_to_pixels(ctx.target)
 	
-	var visual_effect = visual_effect_scene.instantiate()
+	var visual_effect = Library.get_scene("attached_visual_effect")
 	if visual_effect.has_method("configure"):
 		Global.game_session.add_child(visual_effect)
 		visual_effect.configure(general_hit_effect_config)
@@ -97,7 +91,7 @@ func play_specific_hit_effect(ctx: ActivityContext) -> void:
 	if affected_tiles.is_empty():
 		return
 
-	var base_effect = visual_effect_scene.instantiate()
+	var base_effect = Library.get_scene("attached_visual_effect")
 	# PROBLEM: Configuring animations seemingly requires being in the tree already...
 	base_effect.configure(specific_hit_effect_config)
 	base_effect.context = ctx
@@ -320,9 +314,15 @@ func has_tag(tag: Enums.ActivityTag) -> bool:
 
 
 func process_barriers(ctx: ActivityContext) -> void:
-	var ctx_target = ctx.target
-	if ctx_target and ctx_target.has_method("process_barriers"):
-		ctx_target.process_barriers(ctx)
+	var target = ctx.target
+	if !target:
+		return
+
+	if target is Vector3i:
+		target = Global.world_manager.get_creature_at_pos(target)
+
+	if target and target.has_method("process_barriers"):
+		target.process_barriers(ctx)
 
 
 func validate_condition_absence(entity) -> bool:

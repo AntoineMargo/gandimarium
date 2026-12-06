@@ -5,7 +5,6 @@ class_name TargetedActivity
 @export var number_of_targets: int = 1
 @export var projectile_config: MovingVisualConfig = null
 
-var projectile_scene: PackedScene = preload("res://VFX/MovingVisualEffect.tscn")
 var number_of_targets_left = 0
 var cm = null
 var wm = null
@@ -14,7 +13,7 @@ signal completed
 
 
 func launch_projectile(batch_ctx: ActivityContext) -> void:
-	var projectile = projectile_scene.instantiate()
+	var projectile = Library.get_scene("moving_visual_effect")
 	Global.game_session.add_child(projectile)
 	if projectile_config:
 		projectile.configure(projectile_config)
