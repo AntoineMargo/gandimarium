@@ -245,6 +245,7 @@ func _ready() -> void:
 	add_child(door_manager)
 	add_child(reaction_manager)
 	add_child(map_manager)
+	add_child(bark_manager)
 	
 	call_deferred("send_session_half_ready_signal")
 

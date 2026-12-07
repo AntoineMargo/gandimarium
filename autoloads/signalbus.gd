@@ -56,6 +56,9 @@ signal sight_check(pos, map)
 signal stop_all_movement()
 #signal resolve_damage(name, damage)
 
+#Bark
+signal default_bark(creature: Creature)
+
 #UI
 signal open_inventory()
 signal update_inventory()

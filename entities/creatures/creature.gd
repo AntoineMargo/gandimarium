@@ -1149,6 +1149,8 @@ func evaluate_entering_crisis(creature) -> void:
 			data.crisis_ai_active = true
 			if node and node.ai_controller and node.ai_controller.crisisai:
 				node.ai_controller.crisisai.crisis_entered()
+				SignalBus.default_bark.emit(self)
+				
 			SignalBus.ai_became_active.emit(self)
 			find_cooperative_creatures_in_crisis()
 			if not Global.crisis_manager.crisis_mode:
