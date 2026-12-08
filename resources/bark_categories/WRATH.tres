@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BarkCategory" format=3 uid="uid://tbs1kwsasq7g"]
+
+[ext_resource type="Script" uid="uid://8l3q1cj5obj1" path="res://managers/bark_manager/BarkCategory.gd" id="1_xuilj"]
+
+[resource]
+script = ExtResource("1_xuilj")
+texts = Array[String](["Time to die!", "I'll crush you!", "You're finished!", "This ends now!", "I'll tear you apart!", "Make your prayers!", "I'm gonna tear your head off and shit down your neck!", "You're one sick puppy, time to put you down.", "I'm about to tear you a new one..."])
+metadata/_custom_type_script = "uid://8l3q1cj5obj1"

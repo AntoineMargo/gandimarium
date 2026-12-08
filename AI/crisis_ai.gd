@@ -33,6 +33,8 @@ func plan_turn() -> Array[PlannedAct]:
 
 	ReportHelper.produce_report(report, creature)
 	if not report.crisis.closest_enemy:
+		creature.data.crisis_ai_active = false
+		SignalBus.ai_became_inactive.emit(creature)
 		SignalBus.turn_ends.emit()
 		return []
 

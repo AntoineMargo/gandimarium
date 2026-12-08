@@ -46,6 +46,9 @@ var vfx_container: Node2D:
 	get:
 		return node.vfx_container if node else null
 
+var bark_container: Node2D:
+	get:
+		return node.bark_container if node else null
 
 func _init(creature_data: CreatureData = null) -> void:
 	data = creature_data
@@ -1122,6 +1125,19 @@ func make_friend(creature: Creature) -> bool:
 	return false
 
 
+func get_threat_level() -> int:
+	if !data.alive:
+		return 0
+	
+	var state: Enums.State = data.state
+	match state:
+		Enums.State.SLEEP:
+			return 1
+		Enums.State.SLUMBER or Enums.State.UNCONSCIOUS:
+			return 0
+	return 2
+
+
 func find_cooperative_creatures_in_crisis() -> void:
 	var creatures: Array[Creature] = Global.crisis_manager.get_initiative_order()
 	
@@ -1140,7 +1156,10 @@ func find_cooperative_creatures_in_crisis() -> void:
 			creature.make_friend(self)
 
 
-func evaluate_entering_crisis(creature) -> void:
+func evaluate_entering_crisis(creature: Creature) -> void:
+	if creature.get_threat_level() == 0:
+		return
+
 	var rel_entry = get_tactical(creature.data.uid)
 	if rel_entry:
 		if rel_entry.hostile > 0:
@@ -1149,7 +1168,7 @@ func evaluate_entering_crisis(creature) -> void:
 			data.crisis_ai_active = true
 			if node and node.ai_controller and node.ai_controller.crisisai:
 				node.ai_controller.crisisai.crisis_entered()
-				SignalBus.default_bark.emit(self)
+				SignalBus.play_bark.emit(self, Enums.BarkType.WRATH)
 				
 			SignalBus.ai_became_active.emit(self)
 			find_cooperative_creatures_in_crisis()
@@ -1557,7 +1576,7 @@ func turn_start() -> void:
 		if data.crisis_ai_active:
 			SignalBus.message.emit("%s is acting." % self.data.name)
 			if node and node.ai_controller and node.ai_controller.crisisai:
-				node.ai_controller.crisisai.realize_turn() 
+				node.ai_controller.crisisai.realize_turn()
 			else:
 				SignalBus.turn_ends.emit()
 		else:

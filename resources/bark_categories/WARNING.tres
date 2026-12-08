@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BarkCategory" format=3 uid="uid://oyfsqwq624rw"]
+
+[ext_resource type="Script" uid="uid://8l3q1cj5obj1" path="res://managers/bark_manager/BarkCategory.gd" id="1_xgidn"]
+
+[resource]
+script = ExtResource("1_xgidn")
+texts = Array[String](["Back off or regret it!", "Last chance to run!", "You're in over your head!", "Don't make me hurt you!", "This is your final warning!", "Stay back!"])
+metadata/_custom_type_script = "uid://8l3q1cj5obj1"

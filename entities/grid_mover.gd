@@ -93,6 +93,9 @@ func arrive_at_tile(point, old_point, next_point):
 	path_index += 1
 
 func _on_stop_all_movement():
+	if !creature:
+		return
+
 	var old_coords = creature.get_coords()
 	var closest_tile = wm.pixels_to_tile(global_position, old_coords.z)
 

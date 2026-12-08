@@ -444,6 +444,14 @@ enum CreatureTag {
 	UNCONSCIOUS
 }
 
+enum BarkType {
+	WRATH,
+	INSULT,
+	WARNING,
+	BOAST,
+	TAUNT
+}
+
 enum PrimitiveType {
 	DAMAGE,
 	HEAL,

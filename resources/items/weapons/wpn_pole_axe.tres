@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="Item" format=3 uid="uid://bcqbs3c34d6lr"]
 
-[ext_resource type="Script" uid="uid://dvi4ohsador2o" path="res://conditions/condition.gd" id="1_qq5ff"]
+[ext_resource type="Script" uid="uid://dvi4ohsador2o" path="res://conditions/condition.gd" id="1_3l2cu"]
 [ext_resource type="Script" uid="uid://c22428ggciyyj" path="res://items/item.gd" id="2_3l2cu"]
 [ext_resource type="Texture2D" uid="uid://dltwjef814yb" path="res://art/interface/items/pollaxe.png" id="2_dbtu7"]
 [ext_resource type="Resource" uid="uid://ctylabbiugu7p" path="res://resources/moving_visuals/slash.tres" id="6_kjlq2"]

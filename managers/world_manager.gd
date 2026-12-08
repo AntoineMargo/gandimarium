@@ -815,11 +815,18 @@ func path_to_target_adjacency(o, t, distance):
 
 	# We reverse the path so we have one that starts from the origin to the target, and remove the distance.
 	path.reverse()
+	var size: int = path.size()
 	for i in range(distance):
 		if i > 0:
-			if not WorldMath.has_line_of_sight_tile(path[-i - 1], path[-1], true):
+			var to_be_accessed: int = -i - 1
+			if -to_be_accessed > size:
 				break
+			if not WorldMath.has_line_of_sight_tile(path[to_be_accessed], path[-1], true):
+				break
+			#if not WorldMath.has_line_of_sight_tile(path[-i - 1], path[-1], true):
+				#break
 		path.pop_back()
+		size -= 1
 
 	return path
 
@@ -1226,10 +1233,13 @@ func select_creature_on_tile(coordinates: Vector3i) -> bool:
 					return true
 	return false
 
+
 func preview_path(to_tile: Vector3i) -> void:
 	var to_tile_vec2 = Vector2i(to_tile.x, to_tile.y)
-	var character = Global.focus_char
-	var o_coords = get_char_coords(character)
+	var creature = Global.focus_char
+	if !creature:
+		return
+	var o_coords = get_char_coords(creature)
 	var path = null
 	var path_map = layers[to_tile.z]["path_map"]
 	if not path_map.region.has_point(to_tile_vec2) or path_map.is_point_solid(to_tile_vec2) or layers[to_tile.z]["occupied"].get(to_tile_vec2):
@@ -1247,6 +1257,7 @@ func preview_path(to_tile: Vector3i) -> void:
 	var costs = turn_path_array_into_cost_array(path)
 	path_preview.update_path(path, layers[current_layer]["tile_map"], costs)
 
+
 func _get_element_priority(element) -> int:
 	if element is Creature:
 		return ElementPriority.CREATURE
@@ -1257,6 +1268,7 @@ func _get_element_priority(element) -> int:
 	if element is AreaCondition:
 		return ElementPriority.AREA_CONDITION
 	return 0
+
 
 func get_priority_element_on_tile(coords: Vector3i):
 	var layer_coords = Vector2i(coords.x, coords.y)

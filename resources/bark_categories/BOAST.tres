@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BarkCategory" format=3 uid="uid://da45hm4k6poxj"]
+
+[ext_resource type="Script" uid="uid://8l3q1cj5obj1" path="res://managers/bark_manager/BarkCategory.gd" id="1_jrend"]
+
+[resource]
+script = ExtResource("1_jrend")
+texts = Array[String](["Watch and learn!", "I'm the best there is!", "You can't touch me!"])
+metadata/_custom_type_script = "uid://8l3q1cj5obj1"

@@ -84,7 +84,14 @@ func BasicControls():
 		var coords: Vector3i = wm.get_tile_coords_under_cursor()
 		#var routine: String = "res://resources/routines/bandit_routine.tres"
 		#wm.spawn_creature_at_coords(Library.get_creature("paragon_bandit"), coords, map.id)
-		wm.spawn_creature_at_coords("res://resources/creatures/data_paragon_bandit.tres", coords, map.id)
+		var n: int = randi() % 2
+		match n:
+			0:
+				SignalBus.message.emit("Paragon bandit spawned.")
+				wm.spawn_creature_at_coords("res://resources/creatures/data_paragon_bandit.tres", coords, map.id)
+			1:
+				SignalBus.message.emit("Mage bandit spawned.")
+				wm.spawn_creature_at_coords("res://resources/creatures/data_mage_bandit.tres", coords, map.id)
 
 	if Input.is_action_just_pressed("U"):
 		var hovered_tile = Global.world_manager.get_hovered_tile()

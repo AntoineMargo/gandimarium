@@ -96,16 +96,15 @@ func delayed_check_setup():
 func ai_became_active(creature):
 	if active_creatures.has(creature):
 		return
-	SignalBus.message.emit("A creature's AI just turned active!")
+	SignalBus.message.emit("A creature just entered the fight!")
 	active_creatures[creature] = true
 	active_number += 1
 	#SignalBus.message.emit("1 more active creature: %d" % active_number)
 	
 func ai_became_inactive(creature):
-	SignalBus.message.emit("A creature's AI just turned inactive.")
+	SignalBus.message.emit("A creature just left the fight.")
 	active_creatures.erase(creature)
 	active_number -= 1
-	#SignalBus.message.emit("1 less active creature: %d" % active_number)
 
 func _ready() -> void:
 		SignalBus.session_ready.connect(delayed_check_setup)

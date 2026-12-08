@@ -57,7 +57,7 @@ signal stop_all_movement()
 #signal resolve_damage(name, damage)
 
 #Bark
-signal default_bark(creature: Creature)
+signal play_bark(creature: Creature, bark_type: Enums.BarkType)
 
 #UI
 signal open_inventory()

@@ -29,12 +29,14 @@ func make_inactive():
 	active = false
 
 func get_char_data():
-	var character = Global.selected_char
+	var creature = Global.selected_char
+	if !creature:
+		return
 
-	mp_per_ap = character.get_stat("max_mp")
-	max_available_ap = character.get_stat("current_ap")
-	#current_available_mp = character.get_stat("current_mp")
-	current_available_mp = character.get_mp_potential()
+	mp_per_ap = creature.get_stat("max_mp")
+	max_available_ap = creature.get_stat("current_ap")
+	#current_available_mp = creature.get_stat("current_mp")
+	current_available_mp = creature.get_mp_potential()
 
 func update_path(path: Array, tilemap: TileMapLayer, costs: Array) -> void:
 	clear_all()

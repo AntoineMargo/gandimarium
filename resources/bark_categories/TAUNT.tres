@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BarkCategory" format=3 uid="uid://cgflg0vokr0d3"]
+
+[ext_resource type="Script" uid="uid://8l3q1cj5obj1" path="res://managers/bark_manager/BarkCategory.gd" id="1_rn4hw"]
+
+[resource]
+script = ExtResource("1_rn4hw")
+texts = Array[String](["Come on, hit me!", "Is that all you've got?", "You missed!", "Try harder!", "Dance for me!", "You're making me laugh!", "Ouch! Oh wait, that didn't land!", "Keep trying, it's adorable!", "Have you always been incompetent, or is this a recent development?", "You're as sharp as a sack full of wet mice.", "You fight like old people fuck!"])
+metadata/_custom_type_script = "uid://8l3q1cj5obj1"

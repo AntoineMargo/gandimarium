@@ -17,6 +17,7 @@ var _data: CreatureData = null
 
 @onready var sprite_node: Sprite2D = $Mover/Sprite2D
 @onready var vfx_container: Node2D = $Mover/VFXContainer
+@onready var bark_container: Node2D = $Mover/BarkContainer
 @onready var ai_controller = $AIController
 @onready var mover = $Mover
 

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BarkCategory" format=3 uid="uid://ccstjctsuxim4"]
+
+[ext_resource type="Script" uid="uid://8l3q1cj5obj1" path="res://managers/bark_manager/BarkCategory.gd" id="1_tk8xo"]
+
+[resource]
+script = ExtResource("1_tk8xo")
+texts = Array[String](["You fight like a farmer!", "Pathetic!", "You're an embarrassment!", "My grandma fights better!", "Were you born this useless?", "Weakling!", "A child could do you in!"])
+metadata/_custom_type_script = "uid://8l3q1cj5obj1"

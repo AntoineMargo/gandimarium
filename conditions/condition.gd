@@ -95,7 +95,7 @@ func apply_vfx() -> void:
 			vfx_instances.append(vfx)
 			target.vfx_container.add_child(vfx)
 			vfx.configure(config)
-			var pos: Vector2 = target.vfx_container.global_position
+			var pos: Vector2 = target.global_position
 			vfx.start(pos + config.offset)
 
 
