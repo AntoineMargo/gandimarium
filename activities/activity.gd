@@ -119,6 +119,11 @@ func _finalize_concentration(_context: ActivityContext):
 		else:
 			concentration.cancel()
 
+
+func calculate_distance(ctx: ActivityContext):
+	ctx.distance = WorldMath.dist_sq_weighted_3d(ctx.user_pos, ctx.target_pos)
+
+
 func _build_shared_context():
 	var shared_ctx = SharedContext.new()
 	return shared_ctx
@@ -139,9 +144,15 @@ func _build_context(shared_ctx: SharedContext = null, target = null, already_hit
 	ctx.activity = self
 	ctx.id = id
 	ctx.user = user
-	ctx.origin = user.get_coords()
+	ctx.user_pos = user.get_coords()
 	
+	ctx.origin = ctx.user_pos # To be removed, replaced by "user_pos".
+
 	ctx.target = target
+	if target is Vector3i:
+		ctx.target_pos = target
+	elif target is Entity:
+		ctx.target_pos = target.get_coords()
 	
 	ctx.already_hit = already_hit
 	
@@ -314,6 +325,12 @@ func has_tag(tag: Enums.ActivityTag) -> bool:
 
 
 func process_barriers(ctx: ActivityContext) -> void:
+	calculate_distance(ctx)
+	
+	if user and user.has_method("process_barriers"):
+		if user.process_barriers(ctx):
+			return
+	
 	var target = ctx.target
 	if !target:
 		return

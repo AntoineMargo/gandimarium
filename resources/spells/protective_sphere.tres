@@ -28,7 +28,6 @@
 [sub_resource type="Resource" id="Resource_5dmfs"]
 script = ExtResource("7_82ygs")
 id = "bar_protective_barrier"
-direction = 2
 durability = 3
 durability_type = 2
 metadata/_custom_type_script = "uid://ct2uh3hw8ywmu"

@@ -6,13 +6,20 @@ class_name Barrier
 @export var direction: Enums.BarrierDirection =  Enums.BarrierDirection.INBOUND
 @export var durability: int = 1
 @export var durability_type: Enums.BarrierDurabilityType = Enums.BarrierDurabilityType.HP_BLOCKING
+@export var tags: Array[Enums.ActivityTag] = []
 
 var parent_creature: Creature = null
 var parent_condition: Condition
 var original_target = null
 
 
-func verify_compatibility(ctx: ActivityContext) -> bool:
+func verify_intersection(ctx: ActivityContext) -> bool:
+	if ctx.distance > 0:
+		return true
+	return false
+
+
+func verify_direction(ctx: ActivityContext) -> bool:
 	if direction == Enums.BarrierDirection.BOTH:
 		return true
 	if ctx.target == parent_creature:
@@ -24,9 +31,29 @@ func verify_compatibility(ctx: ActivityContext) -> bool:
 	return false
 
 
+func verify_tags(ctx: ActivityContext) -> bool:
+	var activity_tags: Array[Enums.ActivityTag] = ctx.activity.tags
+	
+	for tag in tags:
+		if tag not in activity_tags:
+			return false
+	
+	return true
+
+
+func verify_applicability(ctx: ActivityContext) -> bool:
+	if !verify_intersection(ctx):
+		return false
+	if !verify_direction(ctx):
+		return false
+	if !verify_tags(ctx):
+		return false
+	return true
+
+
 func handle_activity(ctx: ActivityContext) -> bool:
 	original_target = null
-	if verify_compatibility(ctx):
+	if verify_applicability(ctx):
 		original_target = ctx.target
 		ctx.target = self
 		return true

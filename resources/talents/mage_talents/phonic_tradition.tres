@@ -57,6 +57,7 @@ script = ExtResource("7_pi417")
 name = "Shout (Phonic Tradition)"
 id = "act_shout_phonic_tradition"
 icon = ExtResource("5_x3obn")
+tags = Array[int]([0])
 AP_cost = 0
 reach_requires_LOS = false
 spread_requires_LOS = false

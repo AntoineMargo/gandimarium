@@ -163,11 +163,12 @@ func add_barrier(barrier: Barrier, ctx: Context) -> void:
 	barrier.gather_info()
 
 
-func process_barriers(ctx: ActivityContext) -> void:
+func process_barriers(ctx: ActivityContext) -> bool:
 	var barriers: Array[Barrier] = data.barriers
 	for barrier in barriers:
 		if barrier.handle_activity(ctx):
-			return
+			return true
+	return false
 
 
 func add_talent_to_pool(talent: Talent) -> void:

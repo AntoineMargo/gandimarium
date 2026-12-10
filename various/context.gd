@@ -2,10 +2,16 @@ extends RefCounted
 class_name Context
 
 var id: String = ""
-var user = null
 var origin = null
 
+
+var user = null
+var user_pos: Vector3i = Vector3i(-1, -1, -1)
+
 var target = null
+var target_pos: Vector3i = Vector3i(-1, -1, -1)
+
+var distance: int = -1
 
 var degree: int = 0
 
