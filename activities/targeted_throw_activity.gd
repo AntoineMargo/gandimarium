@@ -16,7 +16,7 @@ func execute() -> void:
 	cm = Global.crisis_manager
 	wm = Global.world_manager
 	_import_context()
-	origin = user.get_coords()
+	user_pos = user.get_coords()
 	final_reach = reach * user.data.attributes.get_attribute(Enums.Attribute.BRAWN)
 	var pre_ctx = _build_context()
 	_get_spell_cost(pre_ctx)
@@ -36,7 +36,6 @@ func drop_item_on_target(target):
 			break
 	if not item_in_inventory:
 		user.data.equipment.remove_item(weapon)
-	#var coords = target.get_coords()
 	wm.add_to_tile_contents(weapon, target)
 	wm.add_item_visual(target)
 
@@ -85,11 +84,12 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 				final_targets.append_array(affected_tiles)
 
 		for final_target in final_targets:
+			var target_pos: Vector3i = final_target.get_coords() if final_target is Entity else final_target
 			var ctx = null
 			if can_only_hit_once:
-				ctx = _build_context(shared_ctx, final_target, already_hit)
+				ctx = _build_context(shared_ctx, target_pos, already_hit)
 			else:
-				ctx = _build_context(shared_ctx, final_target)
+				ctx = _build_context(shared_ctx, target_pos)
 			var passes_all_filters = true
 			for filter in target_filters:
 				if filter is Filter:

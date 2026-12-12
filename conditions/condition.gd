@@ -164,9 +164,12 @@ func apply_effects(ctx: Context = null) -> void:
 	if not ctx:
 		ctx = Context.new()
 		ctx.user = user
-		ctx.target = target
 		if user:
-			ctx.origin = user.get_coords()
+			ctx.user_pos = user.get_coords()
+
+		ctx.target = target
+		if target:
+			ctx.target_pos = target.get_coords()
 
 		ctx.condition = self
 	for filter in filters:

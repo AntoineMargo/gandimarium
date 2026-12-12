@@ -3,7 +3,7 @@ class_name AreaConditionTileEffect
 
 func apply_context(ctx: Context) -> bool:
 	var wm = Global.world_manager
-	var pos = ctx.target
+	var pos = ctx.target_pos
 	var layer_pos = Vector2i(pos.x, pos.y)
 	if ctx is ActivityContext and ctx.shared_context and ctx.shared_context.created_area_conditions:
 		for area_condition in ctx.shared_context.created_area_conditions:

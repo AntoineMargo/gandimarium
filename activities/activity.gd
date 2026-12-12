@@ -50,14 +50,23 @@ class_name Activity
 @export var is_invisible: bool = false
 @export var triggers_reaction: bool = true
 #@export var is_spell: bool = false
+
 @export var per_round_drain: bool = false
 ## This activity builds a condition on its target(s).
 @export var builds_condition: bool = false
 ## This activity is meant to toggle on and off a condition.
 @export var condition_toggle: bool = false
 
+@export_group("Default Ranked System")
+## Used by item and aspect abilities.
+@export var uses_default_ranked_system: bool = false
+## For items and aspects whose rank is not locked.
+@export var rank_can_be_augmented: bool = false
+## Default (free) rank for item and aspect abilities.
+@export_range(1, 12) var default_rank: int = 1
+
 var user = null
-var origin: Vector3i
+var user_pos: Vector3i
 var concentration: Concentration = null
 var weapon: ItemContainer = null
 var condition_id: String = ""
@@ -132,12 +141,12 @@ func _build_shared_context():
 func _import_context():
 	if imported_context:
 		user = imported_context.user
-		origin = imported_context.origin
+		user_pos = imported_context.user_pos
 		if imported_context.concentration:
 			concentration = imported_context.concentration
 
 
-func _build_context(shared_ctx: SharedContext = null, target = null, already_hit = null) -> ActivityContext:
+func _build_context(shared_ctx: SharedContext = null, target_pos: Vector3i = Vector3i(-1, -1, -1), already_hit = null) -> ActivityContext:
 	var ctx = ActivityContext.new()
 	if shared_ctx:
 		ctx.shared_context = shared_ctx
@@ -145,26 +154,22 @@ func _build_context(shared_ctx: SharedContext = null, target = null, already_hit
 	ctx.id = id
 	ctx.user = user
 	ctx.user_pos = user.get_coords()
-	
-	ctx.origin = ctx.user_pos # To be removed, replaced by "user_pos".
 
-	ctx.target = target
-	if target is Vector3i:
-		ctx.target_pos = target
-	elif target is Entity:
-		ctx.target_pos = target.get_coords()
-	
+	if target_pos != Vector3i(-1, -1, -1):
+		ctx.target_pos = target_pos
+		ctx.target = Global.world_manager.get_entity_at_pos(target_pos)
+
 	ctx.already_hit = already_hit
-	
+
 	ctx.spell_rank = user.get_final_stat("current_spell_rank")
 	ctx.concentration = concentration
-	
+
 	if ctx.target is Creature or ctx.target is Prop:
-		ctx.tile_spawned_on = target.get_coords()
-	
+		ctx.tile_spawned_on = ctx.target.get_coords()
+
 	ctx.user_stat = user.get_aptitude(attacking_aptitude)
 	if ctx.target is Creature:
-		ctx.target_stat = target.get_aptitude(defending_aptitude)
+		ctx.target_stat = ctx.target.get_aptitude(defending_aptitude)
 	else:
 		ctx.target_stat = 0
 
@@ -241,7 +246,7 @@ func pre_execution_bundle_modify(ctx: Context):
 	triggers_reaction = modify_value(triggers_reaction, Enums.ValueType.TRIGGERS_REACTION, ctx, Enums.ActivityStage.PRE_EXECUTION)
 	
 	shape = modify_value(shape, Enums.ValueType.SHAPE, ctx, Enums.ActivityStage.PRE_EXECUTION)
-	origin = modify_value(origin, Enums.ValueType.ORIGIN, ctx, Enums.ActivityStage.PRE_EXECUTION)
+	user_pos = modify_value(user_pos, Enums.ValueType.ORIGIN, ctx, Enums.ActivityStage.PRE_EXECUTION)
 	weapon = modify_value(weapon, Enums.ValueType.WEAPON, ctx, Enums.ActivityStage.PRE_EXECUTION)
 
 
@@ -332,13 +337,10 @@ func process_barriers(ctx: ActivityContext) -> void:
 			return
 	
 	var target = ctx.target
-	if !target:
+	if not target:
 		return
 
-	if target is Vector3i:
-		target = Global.world_manager.get_creature_at_pos(target)
-
-	if target and target.has_method("process_barriers"):
+	if target.has_method("process_barriers"):
 		target.process_barriers(ctx)
 
 
@@ -349,13 +351,13 @@ func validate_condition_absence(entity) -> bool:
 	return true
 
 
-func is_valid_target_point(point: Vector3i, alt_origin: Vector3i = Vector3i(-1, -1, -1)) -> bool:
+func is_valid_target_point(point: Vector3i, alt_user_pos: Vector3i = Vector3i(-1, -1, -1)) -> bool:
 	var source: Vector3i
-	if alt_origin != Vector3i(-1, -1, -1):
-		source = alt_origin
+	if alt_user_pos != Vector3i(-1, -1, -1):
+		source = alt_user_pos
 	else:
-		origin = user.get_coords()
-		source = origin
+		user_pos = user.get_coords()
+		source = user_pos
 
 	if not WorldMath.is_in_range(source, point, reach):
 		return false
@@ -377,9 +379,9 @@ func compute_affected_area(target_location: Vector3i) -> Array[Vector3i]:
 		Enums.Shape.BURST:
 			return WorldMath.get_burst_tiles(target_location, spread, spread_requires_LOS)
 		Enums.Shape.CONE:
-			return WorldMath.get_cone_tiles(origin, target_location, reach, spread, spread_requires_LOS)
+			return WorldMath.get_cone_tiles(user_pos, target_location, reach, spread, spread_requires_LOS)
 		Enums.Shape.LINE:
-			var tiles = WorldMath.get_line_tiles(origin, target_location, reach)
+			var tiles = WorldMath.get_line_tiles(user_pos, target_location, reach)
 			tiles.pop_front()
 			return tiles
 	return WorldMath.get_burst_tiles(target_location, spread, spread_requires_LOS)

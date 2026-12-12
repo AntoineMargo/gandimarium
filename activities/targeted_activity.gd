@@ -33,9 +33,9 @@ func _visual_pounce(targets: Array, ctx: Context):
 	if targets.size() == 1:
 		for tag in tags:
 			if tag == Enums.ActivityTag.MELEE:
-				var origin_tile: Vector2 = Vector2(ctx.origin.x, ctx.origin.y)
+				var user_tile: Vector2 = Vector2(ctx.user_pos.x, ctx.user_pos.y)
 				var target_tile: Vector2 = Vector2(targets[0].x, targets[0].y)
-				var target_dir: Vector2 = (target_tile - origin_tile).normalized()
+				var target_dir: Vector2 = (target_tile - user_tile).normalized()
 				user.pounce_attack(target_dir)
 				return
 
@@ -76,7 +76,7 @@ func _cleanup() -> void:
 	wm.target_highlights.clear()
 	cm = null
 	wm = null
-	origin = Vector3i(0, 0, 0)
+	user_pos = Vector3i(0, 0, 0)
 	target_points.clear()
 	SignalBus.update_all_character_ui.emit()
 
@@ -85,7 +85,7 @@ func execute() -> void:
 	cm = Global.crisis_manager
 	wm = Global.world_manager
 	_import_context()
-	origin = user.get_coords()
+	user_pos = user.get_coords()
 	var pre_ctx = _build_context()
 	_get_spell_cost(pre_ctx)
 	pre_execution_bundle_modify(pre_ctx)
@@ -133,13 +133,9 @@ func select_target():
 
 
 func compute_hit_delay(final_target, batch_ctx: ActivityContext, config: MovingVisualConfig) -> float:
-	var target_pos: Vector3i
-	if final_target.has_method("get_coords"):
-		target_pos = final_target.get_coords()
-	else:
-		target_pos = final_target
+	var target_pos: Vector3i = final_target.get_coords()
 
-	var dist = WorldMath.dist_weighted_3d(batch_ctx.origin, target_pos)
+	var dist = WorldMath.dist_weighted_3d(batch_ctx.user_pos, target_pos)
 	var speed_tiles = config.speed / Global.TILE_SIZE
 
 	return dist / speed_tiles
@@ -220,11 +216,12 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 				final_targets.append_array(affected_tiles)
 
 		for final_target in final_targets:
+			var target_pos: Vector3i = final_target.get_coords() if final_target is Entity else final_target
 			var ctx = null
 			if can_only_hit_once:
-				ctx = _build_context(shared_ctx, final_target, already_hit)
+				ctx = _build_context(shared_ctx, target_pos, already_hit)
 			else:
-				ctx = _build_context(shared_ctx, final_target)
+				ctx = _build_context(shared_ctx, target_pos)
 			var passes_all_filters = true
 			for filter in target_filters:
 				if filter is Filter:

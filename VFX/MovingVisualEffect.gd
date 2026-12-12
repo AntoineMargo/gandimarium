@@ -67,11 +67,11 @@ func launch_with_payload(ctx: ActivityContext):
 	if ctx.already_hit != null:
 		activity_already_hit = ctx.already_hit
 	if target is Object and target.has_method("get_coords"):
-		launch(ctx.user.get_coords(), ctx.target.get_coords(), ctx)
+		launch(ctx.user_pos, ctx.target_pos, ctx)
 	elif target is Barrier:
-		launch(ctx.user.get_coords(), ctx.target.parent_creature.get_coords(), ctx)
+		launch(ctx.user_pos, ctx.target_pos, ctx)
 	else:
-		launch(ctx.user.get_coords(), ctx.target, ctx)
+		launch(ctx.user_pos, ctx.target_pos, ctx)
 
 
 func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> void:

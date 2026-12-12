@@ -8,18 +8,6 @@ var prompt_instance = null
 var prompt_result = null
 
 
-#func is_valid_target_point(point: Vector3i) -> bool:
-	#origin = user.get_coords()
-#
-	#if not WorldMath.is_in_range(origin, point, spread):
-		#return false
-#
-	#if spread_requires_LOS and not WorldMath.has_line_of_sight_tile(origin, point, false):
-		#return false
-#
-	#return true
-
-
 func _cleanup() -> void:
 	if prompt_instance:
 		prompt_instance.queue_free()
@@ -27,7 +15,7 @@ func _cleanup() -> void:
 		prompt_result.clear()
 	SignalBus.change_cursor.emit("default")
 	Global.game_session.activity_handler = null
-	origin = Vector3i(0, 0, 0)
+	user_pos = Vector3i(0, 0, 0)
 	target_points.clear()
 	SignalBus.update_all_character_ui.emit()
 
@@ -69,7 +57,7 @@ func resolve_ui() -> void:
 
 func execute() -> void:
 	_import_context()
-	origin = user.get_coords()
+	user_pos = user.get_coords()
 	var pre_ctx = _build_context()
 	_get_spell_cost(pre_ctx)
 	pre_execution_bundle_modify(pre_ctx)
@@ -89,9 +77,9 @@ func resolve() -> void:
 	_get_spell_cost(self_ctx)
 
 	if spread == 0:
-		target_points.append(self_ctx.origin)
+		target_points.append(self_ctx.user_pos)
 	else:
-		target_points = compute_affected_area(self_ctx.origin)
+		target_points = compute_affected_area(self_ctx.user_pos)
 
 	var final_targets = []
 	var affected_tiles = target_points
@@ -101,8 +89,6 @@ func resolve() -> void:
 			final_targets.append_array(WorldMath.get_entities_from_tiles(target_points))
 		Enums.Affected.TERRAIN:
 			final_targets.append_array(target_points)
-
-	self_ctx.target = user
 
 	if not _has_enough_ap_and_pp(self_ctx):
 		return
@@ -133,7 +119,8 @@ func resolve() -> void:
 	if final_targets.is_empty():
 		return
 	for target in final_targets:
-		var ctx = _build_context(shared_ctx, target)
+		var target_pos: Vector3i = target.get_coords() if target is Entity else target
+		var ctx = _build_context(shared_ctx, target_pos)
 		var passes_all_filters = true
 		for filter in target_filters:
 			if filter is Filter:

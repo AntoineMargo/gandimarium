@@ -10,7 +10,7 @@ var spread_left: int = 0
 func handle_hover(tile: Vector3i) -> void:
 	var tiles: Array[Vector3i] = [tile]
 	wm.clear_visualization(wm.preview_visualized_rects, wm.preview_visualized_lines)
-	if not WorldMath.is_in_range(origin, tile, reach) or not WorldMath.has_line_of_sight_tile(origin, tile):
+	if not WorldMath.is_in_range(user_pos, tile, reach) or not WorldMath.has_line_of_sight_tile(user_pos, tile):
 		wm.visualize_area(tiles, wm.preview_visualized_rects, wm.preview_visualized_lines, Color(255, 0, 0, 255))
 		return
 	wm.visualize_area(tiles, wm.preview_visualized_rects, wm.preview_visualized_lines)
@@ -112,7 +112,7 @@ func execute() -> void:
 	cm = Global.crisis_manager
 	wm = Global.world_manager
 	_import_context()
-	origin = user.get_coords()
+	user_pos = user.get_coords()
 	var pre_ctx = _build_context()
 	_get_spell_cost(pre_ctx)
 	pre_execution_bundle_modify(pre_ctx)
@@ -174,7 +174,8 @@ func resolve_with_targets(targets: Array) -> void:
 		final_targets = make_targets_unique(final_targets)
 
 	for final_target in final_targets:
-		var ctx = _build_context(shared_ctx, final_target)
+		var target_pos: Vector3i = final_target.get_coords() if final_target is Entity else final_target
+		var ctx = _build_context(shared_ctx, target_pos)
 		var passes_all_filters = true
 		for filter in target_filters:
 			if filter is Filter:
