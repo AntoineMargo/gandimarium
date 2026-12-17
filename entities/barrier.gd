@@ -6,7 +6,8 @@ class_name Barrier
 @export var direction: Enums.BarrierDirection =  Enums.BarrierDirection.INBOUND
 @export var durability: int = 1
 @export var durability_type: Enums.BarrierDurabilityType = Enums.BarrierDurabilityType.HP_BLOCKING
-@export var tags: Array[Enums.ActivityTag] = []
+@export var wanted_tags: Array[Enums.ActivityTag] = []
+@export var unwanted_tags: Array[Enums.ActivityTag] = []
 
 var parent_creature: Creature = null
 var parent_condition: Condition
@@ -31,13 +32,31 @@ func verify_direction(ctx: ActivityContext) -> bool:
 	return false
 
 
-func verify_tags(ctx: ActivityContext) -> bool:
-	var activity_tags: Array[Enums.ActivityTag] = ctx.activity.tags
-	
-	for tag in tags:
+func has_unwanted_tag(activity_tags: Array[Enums.ActivityTag]) -> bool:
+	for unwanted_tag in unwanted_tags:
+		for tag in activity_tags:
+			if unwanted_tag == tag:
+				return true
+
+	return false
+
+
+func has_all_wanted_tags(activity_tags: Array[Enums.ActivityTag]) -> bool:
+	for tag in wanted_tags:
 		if tag not in activity_tags:
 			return false
-	
+
+	return true
+
+
+func verify_tags(ctx: ActivityContext) -> bool:
+	var activity_tags: Array[Enums.ActivityTag] = ctx.activity.tags
+
+	if has_unwanted_tag(activity_tags):
+		return false
+	if not has_all_wanted_tags(activity_tags):
+		return false
+
 	return true
 
 

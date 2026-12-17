@@ -64,8 +64,8 @@ func BasicControls():
 
 	if Input.is_action_just_pressed("R"):
 		var coords = wm.get_tile_coords()
-		if wm.layers[wm.current_layer]["contents"].has(coords.vec2):
-			var contents_copy = wm.layers[wm.current_layer]["contents"][coords.vec2].duplicate()
+		if wm.layers[wm.get_current_map_uid()][wm.current_layer]["contents"].has(coords.vec2):
+			var contents_copy = wm.layers[wm.get_current_map_uid()][wm.current_layer]["contents"][coords.vec2].duplicate()
 			for element in contents_copy:
 				if element is Item:
 					wm.remove_from_tile_contents(element, coords.vec3)
@@ -75,23 +75,23 @@ func BasicControls():
 		if not map:
 			return
 		var coords = wm.get_tile_coords_under_cursor()
-		wm.spawn_creature_at_coords("res://saved/characters/Debug.tres", coords, map.id)
+		wm.spawn_creature_at_coords("res://saved/characters/Debug.tres", coords)
 
 	if Input.is_action_just_pressed("Y"):
 		var map = wm.current_map
 		if not map:
 			return
-		var coords: Vector3i = wm.get_tile_coords_under_cursor()
+		var coords: Vector4i = wm.get_tile_coords_under_cursor()
 		#var routine: String = "res://resources/routines/bandit_routine.tres"
 		#wm.spawn_creature_at_coords(Library.get_creature("paragon_bandit"), coords, map.id)
 		var n: int = randi() % 2
 		match n:
 			0:
 				SignalBus.message.emit("Paragon bandit spawned.")
-				wm.spawn_creature_at_coords("res://resources/creatures/data_paragon_bandit.tres", coords, map.id)
+				wm.spawn_creature_at_coords("res://resources/creatures/data_paragon_bandit.tres", coords)
 			1:
 				SignalBus.message.emit("Mage bandit spawned.")
-				wm.spawn_creature_at_coords("res://resources/creatures/data_mage_bandit.tres", coords, map.id)
+				wm.spawn_creature_at_coords("res://resources/creatures/data_mage_bandit.tres", coords)
 
 	if Input.is_action_just_pressed("U"):
 		var hovered_tile = Global.world_manager.get_hovered_tile()
@@ -103,9 +103,9 @@ func BasicControls():
 		SignalBus.message.emit("Creature: %s" % [creature.data.name if creature else "None"])
 
 		print("-= (%d:%d) =-" % [hovered_tile.x, hovered_tile.y])
-		if wm.layers[hovered_tile.z]["contents"].has(layer_tile):
+		if wm.layers[hovered_tile.w][hovered_tile.z]["contents"].has(layer_tile):
 			print("Contents: ")
-			for element in wm.layers[hovered_tile.z]["contents"][layer_tile]:
+			for element in wm.layers[hovered_tile.w][hovered_tile.z]["contents"][layer_tile]:
 				if element is ItemContainer:
 					print("	%s (item)" % element.item.name)
 				elif element is Creature:
@@ -115,7 +115,7 @@ func BasicControls():
 				elif element is AreaCondition:
 					print("	%s (Condition)" % element.id)
 
-		var pm: AStarGrid2D = wm.layers[wm.current_layer]["path_map"]
+		var pm: AStarGrid2D = wm.layers[wm.get_current_map_uid()][wm.current_layer]["path_map"]
 
 		if not pm.is_in_boundsv(layer_tile):
 			print("This tile is OUT OF BOUNDS (treated as solid)")
@@ -162,8 +162,8 @@ func BasicControls():
 			return
 		var coords = Global.selected_char.get_coords()
 		var layer_coords = Vector2i(coords.x, coords.y)
-		if wm.layers[coords.z]["contents"].has(layer_coords):
-			var contents_copy = wm.layers[coords.z]["contents"][layer_coords].duplicate()
+		if wm.layers[coords.w][coords.z]["contents"].has(layer_coords):
+			var contents_copy = wm.layers[coords.w][coords.z]["contents"][layer_coords].duplicate()
 			for element in contents_copy:
 				if element is Item:
 					wm.remove_from_tile_contents(element, coords)
@@ -203,9 +203,9 @@ func BasicControls():
 				layer.set_cell(layer_coords, 5, Vector2i(2, 11))
 				var tile_data = layer.get_cell_tile_data(layer_coords)
 				if tile_data and tile_data.get_custom_data("walkable") == false:
-					wm.layers[coords.z]["path_map"].set_point_solid(layer_coords, true)
+					wm.layers[coords.w][coords.z]["path_map"].set_point_solid(layer_coords, true)
 				else:
-					wm.layers[coords.z]["path_map"].set_point_solid(layer_coords, false)
+					wm.layers[coords.w][coords.z]["path_map"].set_point_solid(layer_coords, false)
 				SignalBus.message.emit("Tile changed.")
 				return
 

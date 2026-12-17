@@ -168,7 +168,7 @@ static func update_report_on_activity(planned_act: PlannedAct, report: TacticalR
 			#continue
 #
 		#var data = enemy.data
-		#report.crisis.enemy_positions[enemy] = Vector3i(data.tile_x, data.tile_y, data.tile_z)
+		#report.crisis.enemy_positions[enemy] = Vector4i(data.tile_x, data.tile_y, data.tile_z)
 
 
 #static func find_best_ranged_attack(report: TacticalReport) -> ActivityVariant:

@@ -1,11 +1,11 @@
 extends TargetedActivity
 class_name VariableAreaActivity
 
-var start_tile: Vector3i
+var start_tile: Vector4i
 var is_dragging: bool = false
 
-func handle_hover(tile: Vector3i) -> void:
-	var tiles: Array[Vector3i] = [tile]
+func handle_hover(tile: Vector4i) -> void:
+	var tiles: Array[Vector4i] = [tile]
 	wm.clear_visualization(wm.preview_visualized_rects, wm.preview_visualized_lines)
 	if not is_valid_target_point(tile):
 				wm.visualize_area(tiles, wm.preview_visualized_rects, wm.preview_visualized_lines, Color(255, 0, 0, 255))
@@ -15,8 +15,8 @@ func handle_hover(tile: Vector3i) -> void:
 
 
 
-func compute_affected_area(target_location: Vector3i) -> Array[Vector3i]:
-	var tiles: Array[Vector3i] = []
+func compute_affected_area(target_location: Vector4i) -> Array[Vector4i]:
+	var tiles: Array[Vector4i] = []
 	
 	match shape:
 		Enums.Shape.LINE:
@@ -110,7 +110,7 @@ func execute() -> void:
 	if target_points:
 		resolve_with_targets(target_points)
 	else:
-		Global.game_session.last_hovered_tile = Vector3i(-1,-1,-1)
+		Global.game_session.last_hovered_tile = Vector4i(-1,-1,-1,-1)
 		resolve_ui()
 
 func resolve_ui() -> void:
@@ -173,7 +173,7 @@ func resolve_with_targets(targets: Array) -> void:
 		final_targets = make_targets_unique(final_targets)
 
 	for final_target in final_targets:
-		var target_pos: Vector3i = final_target.get_coords() if final_target is Entity else final_target
+		var target_pos: Vector4i = final_target.get_coords() if final_target is Entity else final_target
 		var ctx = _build_context(shared_ctx, target_pos)
 		var passes_all_filters = true
 		for filter in target_filters:

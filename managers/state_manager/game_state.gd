@@ -10,7 +10,8 @@ class_name GameState
 #@export var conditions_by_uid: Dictionary[int, Condition] = {} # uid -> Condition
 @export var item_containers_by_uid: Dictionary[int, Array] = {} # uid -> Array[ItemContainer]
 
-@export var map_states: Dictionary[String, MapState] = {} # id -> MapState
+@export var map_states: Dictionary[int, MapState] = {} # id -> MapState
+#@export var map_states: Dictionary[String, MapState] = {} # id -> MapState
 
 
 #func get_condition(uid: int) -> Condition:

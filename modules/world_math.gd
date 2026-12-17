@@ -1,6 +1,6 @@
 class_name WorldMath
 
-#static func compute_affected_area(shape: Enums.Shape, target_location: Vector3i) -> Array[Vector3i]:
+#static func compute_affected_area(shape: Enums.Shape, target_location: Vector4i) -> Array[Vector4i]:
 	#match shape:
 		#Enums.Shape.BURST:
 			#return get_burst_tiles(target_location, spread, spread_requires_LOS)
@@ -12,14 +12,14 @@ class_name WorldMath
 			#return tiles
 	#return get_burst_tiles(target_location, spread, spread_requires_LOS)
 
-static func get_line_tiles(origin: Vector3i, target: Vector3i, reach: float, LOS: bool = true) -> Array[Vector3i]:
+static func get_line_tiles(origin: Vector4i, target: Vector4i, reach: float, LOS: bool = true) -> Array[Vector4i]:
 	var wm = Global.world_manager
-	var line: Array[Vector3i] = bresenham_line_3d(origin.x, origin.y, origin.z, target.x, target.y, target.z)
+	var line: Array[Vector4i] = bresenham_line_3d(origin.x, origin.y, origin.z, target.x, target.y, target.z, origin.w)
 	
-	var tiles: Array[Vector3i] = []
+	var tiles: Array[Vector4i] = []
 	
 	for i in range(0, line.size()): # skip origin
-		var p: Vector3i = line[i]
+		var p: Vector4i = line[i]
 
 		var dx: int = p.x - origin.x
 		var dy: int = p.y - origin.y
@@ -31,15 +31,15 @@ static func get_line_tiles(origin: Vector3i, target: Vector3i, reach: float, LOS
 		tiles.append(p)
 
 		if LOS:
-			if wm.layers[p.z]["cover"].get(Vector2i(p.x, p.y), 0) == 4:
+			if wm.layers[p.w][p.z]["cover"].get(Vector2i(p.x, p.y), 0) == 4:
 				break
 
 	return tiles
 
-static func get_cone_tiles(origin: Vector3i, target: Vector3i, reach: float, spread_degrees: float, LOS: bool = true) -> Array[Vector3i]:
+static func get_cone_tiles(origin: Vector4i, target: Vector4i, reach: float, spread_degrees: float, LOS: bool = true) -> Array[Vector4i]:
 	var wm = Global.world_manager
 	var visited: Dictionary = {}
-	var tiles: Array[Vector3i] = []
+	var tiles: Array[Vector4i] = []
 	var open: Array = [{"pos": origin, "dist": 0.0}]
 	
 	var cardinal_dirs: Array[Vector2i] = [
@@ -61,7 +61,7 @@ static func get_cone_tiles(origin: Vector3i, target: Vector3i, reach: float, spr
 
 	while open.size() > 0:
 		var current = open.pop_front()
-		var pos: Vector3i = current.pos
+		var pos: Vector4i = current.pos
 		var dist: float = current.dist
 		
 		if visited.has(pos):
@@ -91,18 +91,18 @@ static func get_cone_tiles(origin: Vector3i, target: Vector3i, reach: float, spr
 		
 		var z = pos.z
 		var xy: Vector2i= Vector2i(pos.x, pos.y)
-		var astar = wm.layers[z]["path_map"] as AStarGrid2D
+		var astar = wm.layers[pos.w][pos.z]["path_map"] as AStarGrid2D
 		
 		# Cardinal neighbors
 		for dir in cardinal_dirs:
 			var neighbor_xy = xy + dir
-			var neighbor: Vector3i = Vector3i(neighbor_xy.x, neighbor_xy.y, z)
+			var neighbor: Vector4i = Vector4i(neighbor_xy.x, neighbor_xy.y, z, pos.w)
 			
 			if not astar.region.has_point(neighbor_xy):
 				continue
 
 			if LOS:
-				if wm.layers[z]["cover"].get(Vector2i(neighbor.x, neighbor.y), 0) == 4:
+				if wm.layers[pos.w][pos.z]["cover"].get(Vector2i(neighbor.x, neighbor.y), 0) == 4:
 					continue
 			
 			open.append({"pos": neighbor, "dist": dist + 1.0})
@@ -110,13 +110,13 @@ static func get_cone_tiles(origin: Vector3i, target: Vector3i, reach: float, spr
 		# Diagonal neighbors
 		for dir in diagonal_dirs:
 			var neighbor_xy = xy + dir
-			var neighbor: Vector3i = Vector3i(neighbor_xy.x, neighbor_xy.y, z)
+			var neighbor: Vector4i = Vector4i(neighbor_xy.x, neighbor_xy.y, z, pos.w)
 			
 			if not astar.region.has_point(neighbor_xy):
 				continue
 			
 			#if LOS:
-				#if wm.layers[z]["cover"].get(Vector2i(neighbor.x, neighbor.y), 0) == 4:
+				#if wm.layers[pos.w][pos.z]["cover"].get(Vector2i(neighbor.x, neighbor.y), 0) == 4:
 					#continue
 			
 			open.append({"pos": neighbor, "dist": dist + 1.5})
@@ -124,22 +124,24 @@ static func get_cone_tiles(origin: Vector3i, target: Vector3i, reach: float, spr
 	tiles.pop_front()
 	return tiles
 
-static func get_burst_tiles(center: Vector3i, reach: float, LOS: bool = false) -> Array[Vector3i]:
+
+static func get_burst_tiles(center: Vector4i, reach: float, LOS: bool = false) -> Array[Vector4i]:
 	var wm = Global.world_manager
-	var tiles: Array[Vector3i] = []
+	var tiles: Array[Vector4i] = []
 
 	var z := center.z
-	var astar := wm.layers[z]["path_map"] as AStarGrid2D
+	var astar := wm.layers[center.w][center.z]["path_map"] as AStarGrid2D
 
 	var max_offset := ceili(reach)
 
 	for dx in range(-max_offset, max_offset + 1):
 		for dy in range(-max_offset, max_offset + 1):
 
-			var pos := Vector3i(
+			var pos := Vector4i(
 				center.x + dx,
 				center.y + dy,
-				z
+				z,
+				center.w
 			)
 
 			var xy := Vector2i(pos.x, pos.y)
@@ -164,7 +166,8 @@ static func get_burst_tiles(center: Vector3i, reach: float, LOS: bool = false) -
 
 	return tiles
 
-static func get_entities_from_tiles(tiles: Array[Vector3i]) -> Array:
+
+static func get_entities_from_tiles(tiles: Array[Vector4i]) -> Array:
 	var wm = Global.world_manager
 	var target_entities = []
 	for tile in tiles:
@@ -175,7 +178,8 @@ static func get_entities_from_tiles(tiles: Array[Vector3i]) -> Array:
 
 	return target_entities
 
-static func get_creatures_from_tiles(tiles: Array[Vector3i]) -> Array:
+
+static func get_creatures_from_tiles(tiles: Array[Vector4i]) -> Array:
 	var wm = Global.world_manager
 	var target_creatures = []
 	for tile in tiles:
@@ -186,7 +190,8 @@ static func get_creatures_from_tiles(tiles: Array[Vector3i]) -> Array:
 
 	return target_creatures
 
-static func shape_burst_entities(target_tile: Vector3i, reach: int) -> Array:
+
+static func shape_burst_entities(target_tile: Vector4i, reach: int) -> Array:
 	var target_entities = []
 	var wm = Global.world_manager
 	var tiles = get_burst_tiles(target_tile, reach)
@@ -208,12 +213,14 @@ static func shape_burst(target_entities, user, reach):
 		if distance_ok and visible:
 			target_entities.append(creature)
 
-static func is_in_range(origin: Vector3i, target: Vector3i, reach: int) -> bool:
+
+static func is_in_range(origin: Vector4i, target: Vector4i, reach: int) -> bool:
 	var dx = abs(origin.x - target.x)
 	var dy = abs(origin.y - target.y)
 	
 	var result = floor(sqrt(dx * dx + dy * dy))
 	return result <= reach
+
 
 static func activity_is_in_range(ctx: ActivityContext) -> bool:
 	if ctx.activity.is_valid_target_point(ctx.target, ctx.origin):
@@ -221,9 +228,13 @@ static func activity_is_in_range(ctx: ActivityContext) -> bool:
 	else:
 		return false
 
+
 static func char_in_range(user: Node, target: Node, reach: int) -> bool:
 	var user_coords = user.get_coords()
 	var target_coords = target.get_coords()
+	
+	#if user_coords.w != target.w:
+		#return false
 
 	var dx = abs(user_coords.x - target_coords.x)
 	var dy = abs(user_coords.y - target_coords.y)
@@ -231,27 +242,33 @@ static func char_in_range(user: Node, target: Node, reach: int) -> bool:
 	var result = floor(sqrt(dx * dx + dy * dy))
 	return result <= reach
 
-static func dist_sq_weighted_3d(a: Vector3i, b: Vector3i, z_weight: int = 2) -> int:
+
+static func dist_sq_weighted_3d(a: Vector4i, b: Vector4i, z_weight: int = 2) -> int:
 	var dx = a.x - b.x
 	var dy = a.y - b.y
 	var dz = (a.z - b.z) * z_weight
 	return dx * dx + dy * dy + dz * dz
 
-static func dist_weighted_3d(a: Vector3i, b: Vector3i, z_weight: int = 2) -> float:
+
+static func dist_weighted_3d(a: Vector4i, b: Vector4i, z_weight: int = 2) -> float:
 	return sqrt(dist_sq_weighted_3d(a, b, z_weight))
 
-static func pos_in_range_weighted_3d(a: Vector3i, b: Vector3i, reach: int, z_weight: int = 2) -> bool:
+
+static func pos_in_range_weighted_3d(a: Vector4i, b: Vector4i, reach: int, z_weight: int = 2) -> bool:
 	return dist_sq_weighted_3d(a, b, z_weight) <= reach * reach
+
 
 static func has_line_of_sight(origin_node, target_node):
 	var origin = origin_node.get_coords()
 	var target = target_node.get_coords()
 	return line_of_sight_exists(origin, target)
 
-static func has_line_of_sight_tile(origin_tile: Vector3i, target_tile: Vector3i, skip_end_points: bool = true) -> bool:
+
+static func has_line_of_sight_tile(origin_tile: Vector4i, target_tile: Vector4i, skip_end_points: bool = true) -> bool:
 	return line_of_sight_exists(origin_tile, target_tile, skip_end_points)
 
-#static func line_of_sight_exists(from_pos: Vector3i, to_pos: Vector3i, skip_end_points: bool = true) -> bool:
+
+#static func line_of_sight_exists(from_pos: Vector4i, to_pos: Vector4i, skip_end_points: bool = true) -> bool:
 	#var wm = Global.world_manager
 #
 	#var points = bresenham_line_3d(
@@ -264,8 +281,8 @@ static func has_line_of_sight_tile(origin_tile: Vector3i, target_tile: Vector3i,
 		#start = 0
 #
 	#for i in range(start, points.size() - 1):
-		#var current: Vector3i = points[i]
-		#var previous: Vector3i = points[i - 1]
+		#var current: Vector4i = points[i]
+		#var previous: Vector4i = points[i - 1]
 #
 		#var tile = get_tile_data(current.x, current.y, current.z)
 		#var tile_prev = get_tile_data(previous.x, previous.y, previous.z)
@@ -282,27 +299,29 @@ static func has_line_of_sight_tile(origin_tile: Vector3i, target_tile: Vector3i,
 			#var dx: int = current.x - previous.x
 			#var dy: int = current.y - previous.y
 #
-			#if wm.layers[current.z]["cover"].get(Vector2i(current.x, current.y), 0) == 4:
+			#if wm.layers[current.w][current.z]["cover"].get(Vector2i(current.x, current.y), 0) == 4:
 				#return false
 #
 			#if dx != 0 and dy != 0:
 				#var side_a := Vector2i(previous.x + dx, previous.y)
 				#var side_b := Vector2i(previous.x, previous.y + dy)
 #
-				#if wm.layers[current.z]["cover"].get(side_a, 0) == 4:
+				#if wm.layers[current.w][current.z]["cover"].get(side_a, 0) == 4:
 					#return false
 #
-				#if wm.layers[current.z]["cover"].get(side_b, 0) == 4:
+				#if wm.layers[current.w][current.z]["cover"].get(side_b, 0) == 4:
 					#return false
 #
 	#return true
 
-static func line_of_sight_exists(from_pos: Vector3i, to_pos: Vector3i, skip_end_points: bool = true) -> bool:
+
+static func line_of_sight_exists(from_pos: Vector4i, to_pos: Vector4i, skip_end_points: bool = true) -> bool:
 	var wm = Global.world_manager
 
 	var points = bresenham_line_3d(
 		from_pos.x, from_pos.y, from_pos.z,
-		to_pos.x, to_pos.y, to_pos.z
+		to_pos.x, to_pos.y, to_pos.z,
+		from_pos.w
 	)
 
 	var start: int = 1
@@ -310,11 +329,11 @@ static func line_of_sight_exists(from_pos: Vector3i, to_pos: Vector3i, skip_end_
 		start = 0
 
 	for i in range(start, points.size() - 1):
-		var current: Vector3i = points[i]
-		var previous: Vector3i = points[i - 1]
+		var current: Vector4i = points[i]
+		var previous: Vector4i = points[i - 1]
 
-		var tile = get_tile_data(current.x, current.y, current.z)
-		var tile_prev = get_tile_data(current.x, current.y, previous.z)
+		var tile = get_tile_data(current)
+		var tile_prev = get_tile_data(previous)
 
 		if current.z < previous.z: # Going down
 			if tile_prev == null or tile_prev.get_custom_data("floor") == true:
@@ -325,18 +344,20 @@ static func line_of_sight_exists(from_pos: Vector3i, to_pos: Vector3i, skip_end_
 				return false
 
 		else:
-			if wm.layers[current.z]["cover"].get(Vector2i(current.x, current.y), 0) == 4:
+			if wm.layers[current.w][current.z]["cover"].get(Vector2i(current.x, current.y), 0) == 4:
 				return false
 
 	return true
 
-static func get_tile_data(x: int, y: int, z: int):
+
+static func get_tile_data(coords: Vector4i):
 	var wm = Global.world_manager
-	var layer = wm.layers.get(z)
+	var layer = wm.layers.get(coords.w, {}).get(coords.z)
 	if not layer:
 		return null
 	var tile_map: TileMapLayer = layer["tile_map"]
-	return tile_map.get_cell_tile_data(Vector2i(x, y))
+	return tile_map.get_cell_tile_data(Vector2i(coords.x, coords.y))
+
 
 static func bresenham_line_3d(
 	x1: int,
@@ -344,9 +365,10 @@ static func bresenham_line_3d(
 	z1: int,
 	x2: int,
 	y2: int,
-	z2: int
-) -> Array[Vector3i]:
-	var points: Array[Vector3i] = []
+	z2: int,
+	w: int = 0
+) -> Array[Vector4i]:
+	var points: Array[Vector4i] = []
 
 	var dx: int = abs(x2 - x1)
 	var dy: int = abs(y2 - y1)
@@ -365,7 +387,7 @@ static func bresenham_line_3d(
 	var iy: int = 0
 	var iz: int = 0
 
-	points.append(Vector3i(x, y, z))
+	points.append(Vector4i(x, y, z, w))
 
 	while ix < dx or iy < dy or iz < dz:
 		# Distance to the next grid boundary, represented as:
@@ -486,7 +508,7 @@ static func bresenham_line_3d(
 						2:
 							pz += sz
 
-			var point := Vector3i(px, py, pz)
+			var point := Vector4i(px, py, pz, w)
 
 			if not points.has(point):
 				points.append(point)
@@ -505,8 +527,8 @@ static func bresenham_line_3d(
 
 	return points
 
-#static func bresenham_line_3d(x1: int, y1: int, z1: int, x2: int, y2: int, z2: int) -> Array[Vector3i]:
-	#var points: Array[Vector3i] = []
+#static func bresenham_line_3d(x1: int, y1: int, z1: int, x2: int, y2: int, z2: int) -> Array[Vector4i]:
+	#var points: Array[Vector4i] = []
 #
 	#var dx = abs(x2 - x1)
 	#var dy = abs(y2 - y1)
@@ -520,7 +542,7 @@ static func bresenham_line_3d(
 		#var p1 = 2 * dy - dx
 		#var p2 = 2 * dz - dx
 		#while x1 != x2:
-			#points.append(Vector3i(x1, y1, z1))
+			#points.append(Vector4i(x1, y1, z1))
 			#x1 += xs
 			#if p1 >= 0:
 				#y1 += ys
@@ -535,7 +557,7 @@ static func bresenham_line_3d(
 		#var p1 = 2 * dx - dy
 		#var p2 = 2 * dz - dy
 		#while y1 != y2:
-			#points.append(Vector3i(x1, y1, z1))
+			#points.append(Vector4i(x1, y1, z1))
 			#y1 += ys
 			#if p1 >= 0:
 				#x1 += xs
@@ -550,7 +572,7 @@ static func bresenham_line_3d(
 		#var p1 = 2 * dy - dz
 		#var p2 = 2 * dx - dz
 		#while z1 != z2:
-			#points.append(Vector3i(x1, y1, z1))
+			#points.append(Vector4i(x1, y1, z1))
 			#z1 += zs
 			#if p1 >= 0:
 				#y1 += ys
@@ -561,5 +583,5 @@ static func bresenham_line_3d(
 			#p1 += 2 * dy
 			#p2 += 2 * dx
 #
-	#points.append(Vector3i(x2, y2, z2))
+	#points.append(Vector4i(x2, y2, z2))
 	#return points

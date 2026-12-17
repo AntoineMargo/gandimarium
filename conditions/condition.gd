@@ -49,7 +49,7 @@ var information: String = ""
 
 @export_storage var user_uid: int = 0
 @export_storage var target_uid: int = 0
-@export_storage var tile_spawned_on: Vector3i = Vector3i(0, 0, 0)
+@export_storage var tile_spawned_on: Vector4i = Vector4i(0, 0, 0, 0)
 @export_storage var spell_rank: int = 0
 @export_storage var sources: Dictionary[String, int] = {}
 #@export_storage var info = {}

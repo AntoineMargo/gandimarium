@@ -66,7 +66,7 @@ func produce(user) -> Activity:
 	return instance
 
 
-func execute(user: Creature, targets: Array[Vector3i] = []) -> void:
+func execute(user: Creature, targets: Array[Vector4i] = []) -> void:
 	var instance = produce(user)
 	if targets:
 		instance.target_points.append_array(targets)

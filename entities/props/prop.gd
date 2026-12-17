@@ -10,7 +10,7 @@ func get_uid() -> int:
 	return data.uid
 
 
-func get_coords() -> Vector3i:
+func get_coords() -> Vector4i:
 	return data.pos
 
 
@@ -18,8 +18,8 @@ func general_setup(ctx: Context = null) -> void:
 	if !data:
 		var data_res: PropData = Library.get_prop(node.prop_id)
 		data = data_res.duplicate(true)
-	if data.pos == Vector3i(-1, -1, -1):
-		data.pos = Global.world_manager.pixels_to_tile(node.global_position, node.tilemap.id)
+	if data.pos == Vector4i(-1, -1, -1, -1):
+		data.pos = Global.world_manager.pixels_to_tile(node.global_position, node.tilemap.id, node.map.uid)
 	if data.uid == 0:
 		data.uid = Global.state_manager.next_uid(Enums.UIDType.PROP)
 		data.current_hp = data.max_hp
@@ -32,13 +32,13 @@ func general_setup(ctx: Context = null) -> void:
 
 ## To be used when the node has been loaded into the world.
 func runtime_setup() -> void:
-	var pos: Vector3i = get_coords()
+	var pos: Vector4i = get_coords()
 	var layer_coords = Vector2i(pos.x, pos.y)
 	Global.world_manager.add_to_tile_contents(self, pos)
-	Global.world_manager.layers[pos.z]["cover"][layer_coords] = data.cover
+	Global.world_manager.layers[pos.w][pos.z]["cover"][layer_coords] = data.cover
 	if data.blocks_movement:
-		Global.world_manager.layers[pos.z]["path_map"].set_point_solid(layer_coords, true)
-		Global.world_manager.layers[pos.z]["occupied"][layer_coords] = true
+		Global.world_manager.layers[pos.w][pos.z]["path_map"].set_point_solid(layer_coords, true)
+		Global.world_manager.layers[pos.w][pos.z]["occupied"][layer_coords] = true
 
 
 func take_damage(damage: int, resistance: Enums.Resistance):
@@ -83,10 +83,10 @@ func get_resistance(type: Enums.Resistance) -> int:
 
 func destroy_self():
 	var layer_coords = Vector2i(data.pos.x, data.pos.y)
-	Global.world_manager.layers[data.pos.z]["cover"][layer_coords] = 0
+	Global.world_manager.layers[data.pos.w][data.pos.z]["cover"][layer_coords] = 0
 	if data.blocks_movement:
-		Global.world_manager.layers[data.pos.z]["path_map"].set_point_solid(layer_coords, false)
-		Global.world_manager.layers[data.pos.z]["occupied"][layer_coords] = false
+		Global.world_manager.layers[data.pos.w][data.pos.z]["path_map"].set_point_solid(layer_coords, false)
+		Global.world_manager.layers[data.pos.w][data.pos.z]["occupied"][layer_coords] = false
 	Global.world_manager.remove_from_tile_contents(self, get_coords())
 	if data.is_runtime:
 		Global.state_manager.unregister_prop(self)
@@ -101,7 +101,7 @@ func operate(_creature: Creature):
 
 
 func print_info():
-	var pos: Vector3i = get_coords()
+	var pos: Vector4i = get_coords()
 	print("id: %s, pos: (%d, %d, %d)" % [data.id, pos.x, pos.y, pos.z])
 
 

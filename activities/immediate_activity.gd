@@ -15,7 +15,7 @@ func _cleanup() -> void:
 		prompt_result.clear()
 	SignalBus.change_cursor.emit("default")
 	Global.game_session.activity_handler = null
-	user_pos = Vector3i(0, 0, 0)
+	user_pos = Vector4i(0, 0, 0, 0)
 	target_points.clear()
 	SignalBus.update_all_character_ui.emit()
 
@@ -119,7 +119,7 @@ func resolve() -> void:
 	if final_targets.is_empty():
 		return
 	for target in final_targets:
-		var target_pos: Vector3i = target.get_coords() if target is Entity else target
+		var target_pos: Vector4i = target.get_coords() if target is Entity else target
 		var ctx = _build_context(shared_ctx, target_pos)
 		var passes_all_filters = true
 		for filter in target_filters:

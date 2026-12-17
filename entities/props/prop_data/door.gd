@@ -6,9 +6,9 @@ var sprite = null
 #func sync_grid_state():
 	#var layer_coords = Vector2i(pos.x, pos.y)
 #
-	#wm.layers[pos.z]["path_map"].set_point_solid(layer_coords, not is_active)
-	#wm.layers[pos.z]["occupied"][layer_coords] = not is_active
-	#wm.layers[pos.z]["cover"][layer_coords] = Enums.Cover.NONE if is_active else Enums.Cover.FULL
+	#wm.layers[pos.w][pos.z]["path_map"].set_point_solid(layer_coords, not is_active)
+	#wm.layers[pos.w][pos.z]["occupied"][layer_coords] = not is_active
+	#wm.layers[pos.w][pos.z]["cover"][layer_coords] = Enums.Cover.NONE if is_active else Enums.Cover.FULL
 #
 #func operate(creature: Creature):
 	#if is_active:
@@ -20,9 +20,9 @@ var sprite = null
 		#is_active = false
 		#blocks_movement = true
 		#var layer_coords = Vector2i(pos.x, pos.y)
-		#wm.layers[pos.z]["path_map"].set_point_solid(layer_coords, true)
-		#wm.layers[pos.z]["occupied"][layer_coords] = true
-		#wm.layers[pos.z]["cover"][layer_coords] = Enums.Cover.FULL
+		#wm.layers[pos.w][pos.z]["path_map"].set_point_solid(layer_coords, true)
+		#wm.layers[pos.w][pos.z]["occupied"][layer_coords] = true
+		#wm.layers[pos.w][pos.z]["cover"][layer_coords] = Enums.Cover.FULL
 		#sprite.texture = load("res://art/props/door_closed.png")
 	#else:
 		#if creature == Global.selected_char:
@@ -30,9 +30,9 @@ var sprite = null
 		#is_active = true
 		#blocks_movement = false
 		#var layer_coords = Vector2i(pos.x, pos.y)
-		#wm.layers[pos.z]["path_map"].set_point_solid(layer_coords, false)
-		#wm.layers[pos.z]["occupied"][layer_coords] = false
-		#wm.layers[pos.z]["cover"][layer_coords] = Enums.Cover.NONE
+		#wm.layers[pos.w][pos.z]["path_map"].set_point_solid(layer_coords, false)
+		#wm.layers[pos.w][pos.z]["occupied"][layer_coords] = false
+		#wm.layers[pos.w][pos.z]["cover"][layer_coords] = Enums.Cover.NONE
 		#sprite.texture = load("res://art/props/door_open.png")
 #
 #func initialize(m: Map = null) -> void:
@@ -42,10 +42,10 @@ var sprite = null
 		#return
 	#var layer_coords = Vector2i(pos.x, pos.y)
 	#wm.add_to_tile_contents(self, pos)
-	#wm.layers[pos.z]["cover"][layer_coords] = cover
+	#wm.layers[pos.w][pos.z]["cover"][layer_coords] = cover
 	#if blocks_movement:
-		#wm.layers[pos.z]["path_map"].set_point_solid(layer_coords, true)
-		#wm.layers[pos.z]["occupied"][layer_coords] = true
+		#wm.layers[pos.w][pos.z]["path_map"].set_point_solid(layer_coords, true)
+		#wm.layers[pos.w][pos.z]["occupied"][layer_coords] = true
 	#apply_mat_resistances()
 	#Global.door_manager.register_door(self)
 	#register()

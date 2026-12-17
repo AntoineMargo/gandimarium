@@ -2,6 +2,7 @@ extends Node2D
 class_name Map
 
 @export var id: String = "placeholder"
+@export var uid: int = -1
 
 @onready var current_tile_map_layer = $level0
 @onready var layers: Array[TileMapLayer] = [$level0]
@@ -41,7 +42,7 @@ func clear_data() -> void:
 
 func creatures_only_visible_if_on_layer():
 	for creature in creatures:
-		creature.visible = (creature.data.tile_z == current_tile_map_layer.id)
+		creature.visible = (creature.data.coords.z == current_tile_map_layer.id)
 
 
 func _ready() -> void:

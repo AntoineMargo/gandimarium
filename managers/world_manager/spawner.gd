@@ -10,7 +10,7 @@ func _guardian():
 		return false
 	var tile_coords = wm.get_tile_coords()
 	var tile_data = wm.current_tile_map_layer.get_cell_tile_data(tile_coords.vec2)
-	if not tile_data.get_custom_data("walkable") or wm.layers[wm.current_layer]["occupied"].get(tile_coords.vec2, false):
+	if not tile_data.get_custom_data("walkable") or wm.layers[wm.get_current_map_uid()][wm.current_layer]["occupied"].get(tile_coords.vec2, false):
 		print("Cannot spawn character on this tile!")
 		return false
 	return true
@@ -39,7 +39,7 @@ func apply_routine(creature: Creature, routine) -> void:
 
 
 ## Don't use guardian for scene tile spawners
-func spawn_creature_at_coords(data_file: String, coords: Vector3i, map_id: String, routine: String = "", guardian: bool = true) -> Creature:
+func spawn_creature_at_coords(data_file: String, coords: Vector4i, routine: String = "", guardian: bool = true) -> Creature:
 	if guardian and not _guardian():
 		return null
 
@@ -55,18 +55,15 @@ func spawn_creature_at_coords(data_file: String, coords: Vector3i, map_id: Strin
 	character.attach_node(character_node)
 
 	var layer_coords = Vector2i(coords.x, coords.y)
-	character.data.tile_x = coords.x
-	character.data.tile_y = coords.y
-	character.data.tile_z = coords.z
-	character.data.map_id = Global.world_manager.get_current_map_id()
+	character.data.coords = coords
 
-	character_node.position = wm.layers[coords.z]["tile_map"].map_to_local(layer_coords)
+	character_node.position = wm.layers[coords.w][coords.z]["tile_map"].map_to_local(layer_coords)
 
 	Global.game_session.add_child(character_node)
 
-	wm.layers[wm.current_layer]["occupied"][layer_coords] = true
+	wm.layers[wm.get_current_map_uid()][wm.current_layer]["occupied"][layer_coords] = true
 	wm.add_to_tile_contents(character, coords)
-	wm.layers[wm.current_layer]["path_map"].set_point_solid(layer_coords, true)
+	wm.layers[wm.get_current_map_uid()][wm.current_layer]["path_map"].set_point_solid(layer_coords, true)
 	
 	if char_data.inventory:
 		for container in char_data.inventory.list:
@@ -88,9 +85,9 @@ func spawn_creature_at_coords(data_file: String, coords: Vector3i, map_id: Strin
 	if routine:
 		call_deferred("apply_routine", character, routine)
 
-	var current_map_id: String = Global.world_manager.get_current_map_id()
+	var current_map_uid: int = wm.get_current_map_uid()
 	var current_layer: int = Global.world_manager.get_current_layer()
-	character.update_visibility(current_map_id, current_layer)
+	character.update_visibility(current_map_uid, current_layer)
 
 	return character
 
@@ -100,7 +97,7 @@ func spawn_creature(creature: Creature) -> void:
 	var layer_coords = Vector2i(tile_coords.x, tile_coords.y)
 	#var map_data = Global.map_manager.get_map_data_from_map_id(creature.get_map_id())
 	var tile_data = wm.current_tile_map_layer.get_cell_tile_data(layer_coords)
-	if not tile_data.get_custom_data("walkable") or wm.layers[tile_coords.z]["occupied"].get(layer_coords, false):
+	if not tile_data.get_custom_data("walkable") or wm.layers[tile_coords.w][tile_coords.z]["occupied"].get(layer_coords, false):
 		print("Cannot spawn creature on this tile!")
 
 	var creature_scene = preload("res://entities/creatures/creature.tscn")
@@ -108,13 +105,13 @@ func spawn_creature(creature: Creature) -> void:
 	creature.attach_node(creature_node)
 
 
-	creature_node.position = wm.layers[tile_coords.z]["tile_map"].map_to_local(layer_coords)
+	creature_node.position = wm.layers[tile_coords.w][tile_coords.z]["tile_map"].map_to_local(layer_coords)
 
 	Global.game_session.add_child(creature_node)
 
-	wm.layers[wm.current_layer]["occupied"][layer_coords] = true
+	wm.layers[wm.get_current_map_uid()][wm.current_layer]["occupied"][layer_coords] = true
 	wm.add_to_tile_contents(creature, tile_coords)
-	wm.layers[wm.current_layer]["path_map"].set_point_solid(layer_coords, true)
+	wm.layers[wm.get_current_map_uid()][wm.current_layer]["path_map"].set_point_solid(layer_coords, true)
 
 	Global.state_manager.call_deferred("register_creature", creature)
 	
@@ -123,9 +120,9 @@ func spawn_creature(creature: Creature) -> void:
 		#if weapon:
 			#weapon.item.initialize_attack_modes()
 
-	var current_map_id: String = Global.world_manager.get_current_map_id()
+	var current_map_uid: int = wm.get_current_map_uid()
 	var current_layer: int = Global.world_manager.get_current_layer()
-	creature.update_visibility(current_map_id, current_layer)
+	creature.update_visibility(current_map_uid, current_layer)
 
 	creature.loading_helper()
 

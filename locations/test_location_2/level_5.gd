@@ -1,3 +1,3 @@
 extends TileMapLayer
 
-@export var id: int = 505
+@export var id: int = 5

@@ -7,7 +7,7 @@ class_name AreaCondition
 @export var tile_attached_visual_config: AttachedVisualConfig = null
 
 @export_storage var uid: int
-@export_storage var affected_tiles: Array[Vector3i] = []
+@export_storage var affected_tiles: Array[Vector4i] = []
 @export_storage var linked_conditions: Array = []
 @export_storage var affected_entities_uids_to_conditions: Dictionary[int, Condition] = {}
 
@@ -33,7 +33,7 @@ func re_setup() -> void:
 	SignalBus.event.connect(handle_area_exit)
 
 
-func apply_tile_vfx(tiles: Array[Vector3i]) -> void:
+func apply_tile_vfx(tiles: Array[Vector4i]) -> void:
 	if tile_attached_visual_config:
 		
 		var specific_hit_effect = Library.get_scene("attached_visual_effect")
@@ -152,7 +152,7 @@ func handle_area_exit(reaction_event: ReactionEvent):
 	# The event entity is in control of this area condition
 	if area_follows_target and target == event_entity: 
 		for entity in affected_entities:
-			var entity_pos: Vector3i = entity.get_coords()
+			var entity_pos: Vector4i = entity.get_coords()
 			if entity_pos not in affected_tiles:
 				if applied_condition.duration == -1:
 					remove_from_entity(entity)
@@ -166,29 +166,29 @@ func clear_tiles():
 	for i in range(affected_tiles.size() - 1, -1, -1):
 		var tile = affected_tiles[i]
 		var layer_tile = Vector2i(tile.x, tile.y)
-		for element in wm.layers[tile.z]["contents"][layer_tile]:
+		for element in wm.layers[tile.w][tile.z]["contents"][layer_tile]:
 			if element is AreaCondition and element.id == self.id:
-				wm.layers[tile.z]["contents"][layer_tile].erase(element)
+				wm.layers[tile.w][tile.z]["contents"][layer_tile].erase(element)
 				break
 		affected_tiles.remove_at(i)
 
 
 func move_area(reaction_event: ReactionEvent) -> void:
-	#var old_pos: Vector3i = reaction_event.context.origin
-	var new_pos: Vector3i = reaction_event.context.target
-	var new_tiles: Array[Vector3i] = WorldMath.get_burst_tiles(new_pos, area_spread, area_LOS)
+	#var old_pos: Vector4i = reaction_event.context.origin
+	var new_pos: Vector4i = reaction_event.context.target
+	var new_tiles: Array[Vector4i] = WorldMath.get_burst_tiles(new_pos, area_spread, area_LOS)
 	clear_tiles()
 	for tile in new_tiles:
 		add_tile(tile)
 
 
-func add_tile(pos: Vector3i) -> void:
+func add_tile(pos: Vector4i) -> void:
 	print("ADD TILE: ", get_instance_id(), " UID: ", uid)
 	var wm = Global.world_manager
 	var layer_pos = Vector2i(pos.x, pos.y)
-	if not wm.layers[pos.z]["contents"].has(layer_pos):
-		wm.layers[pos.z]["contents"][layer_pos] = []
-	wm.layers[pos.z]["contents"][layer_pos].append(self)
+	if not wm.layers[pos.w][pos.z]["contents"].has(layer_pos):
+		wm.layers[pos.w][pos.z]["contents"][layer_pos] = []
+	wm.layers[pos.w][pos.z]["contents"][layer_pos].append(self)
 
 	affected_tiles.append(pos)
 	var entity_on_tile = wm.get_entity_at_pos(pos)

@@ -16,7 +16,7 @@ func find_next_target(ctx):
 
 
 
-func resolve_with_targets(targets: Array[Vector3i]) -> void:
+func resolve_with_targets(targets: Array[Vector4i]) -> void:
 	remove_invalid_points(targets)
 	if targets.is_empty():
 		_cleanup()
@@ -59,7 +59,7 @@ func resolve_with_targets(targets: Array[Vector3i]) -> void:
 				final_targets.append_array(affected_tiles)
 
 		for final_target in final_targets:
-			var target_pos: Vector3i = final_target.get_coords() if final_target is Entity else final_target
+			var target_pos: Vector4i = final_target.get_coords() if final_target is Entity else final_target
 			var ctx = null
 			if can_only_hit_once:
 				ctx = _build_context(shared_ctx, target_pos, already_hit)

@@ -81,7 +81,7 @@ signal clear_path_preview()
 signal session_half_ready()
 signal session_ready()
 signal map_ready(map: Map)
-signal update_visibility(map_id: String, layer: int)
+signal update_visibility(map_uid: int, layer: int)
 
 #Cursors
 signal change_cursor(name)

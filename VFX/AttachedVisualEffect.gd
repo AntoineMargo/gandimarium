@@ -56,7 +56,7 @@ func play_default_animation(layer_coords: Vector2i) -> void:
 		wm.flash_tile_overlay(layer_coords, flash_colour)
 
 
-func start(pos: Vector2, ctx: ActivityContext = null, tile: Vector3i = Vector3i(-1, -1, -1)) -> void:
+func start(pos: Vector2, ctx: ActivityContext = null, tile: Vector4i = Vector4i(-1, -1, -1, -1)) -> void:
 	global_position = pos + offset
 	activity_context = ctx
 

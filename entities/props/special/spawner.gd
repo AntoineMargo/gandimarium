@@ -17,8 +17,8 @@ class_name SpawnerProp
 	#var layer_coords = Vector2i(pos.x, pos.y)
 	#wm.add_to_tile_contents(self, pos)
 	#if blocks_movement:
-		#wm.layers[pos.z]["path_map"].set_point_solid(layer_coords, true)
-		#wm.layers[pos.z]["occupied"][layer_coords] = true
+		#wm.layers[pos.w][pos.z]["path_map"].set_point_solid(layer_coords, true)
+		#wm.layers[pos.w][pos.z]["occupied"][layer_coords] = true
 	#register()
 	#if not Global.state_manager.get_map_state(map_id).initialized:
 		#spawn_creature()

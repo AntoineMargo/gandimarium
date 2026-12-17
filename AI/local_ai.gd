@@ -21,7 +21,7 @@ func get_random_tile_in_zone(zone_rect: Rect2i) -> Vector2i:
 	return Vector2i(x, y)
 
 
-func perform_routine(override: Enums.Routine = Enums.Routine.NONE, tile: Vector3i = Vector3i(0, 0, 0)):
+func perform_routine(override: Enums.Routine = Enums.Routine.NONE, tile: Vector4i = Vector4i(0, 0, 0, 0)):
 	if !routine:
 		return
 	if Global.crisis_manager.crisis_mode:
@@ -44,10 +44,11 @@ func change_routine():
 	current_entry = routine.get_current_entry(time[1])
 	var ai_zones =  Global.world_manager.ai_zones
 	var valid_zones: Array[ZoneData] = []
-	var fav_level: int = creature.data.tile_z
-	if not ai_zones.has(fav_level):
+	var fav_level: int = creature.data.coords.z
+	var map_uid: int = creature.data.coords.w
+	if not (ai_zones.has(map_uid) and ai_zones[map_uid].has(fav_level)):
 		return
-	for zone in ai_zones[fav_level]:
+	for zone in ai_zones[map_uid][fav_level]:
 		if current_entry.location_tag in zone.tags:
 			valid_zones.append(zone)
 	if valid_zones.is_empty():
@@ -62,16 +63,16 @@ func patrol():
 	if not chosen_zones:
 		return
 	var chosen_zone = chosen_zones.pick_random()
-	var creature_coords: Vector3i = creature.get_coords()
+	var creature_coords: Vector4i = creature.get_coords()
 	var layer_coords: Vector2i = Vector2i(0, 0)
 	for i in range(3):
 		var tentative_coords = get_random_tile_in_zone(chosen_zone.rect)
-		if not wm.get_tile_occupied(Vector3i(tentative_coords.x, tentative_coords.y, creature_coords.z)):
+		if not wm.get_tile_occupied(Vector4i(tentative_coords.x, tentative_coords.y, creature_coords.z, creature_coords.w)):
 			layer_coords = tentative_coords
 			break
 	if layer_coords == Vector2i(0, 0):
 		layer_coords = Vector2i(creature_coords.x, creature_coords.y)
-	wm.interact_move(creature, Vector3i(layer_coords.x, layer_coords.y, creature_coords.z))
+	wm.interact_move(creature, Vector4i(layer_coords.x, layer_coords.y, creature_coords.z, creature_coords.w))
 
 
 func activate_permanent_buffs_on_self() -> void:

@@ -1,7 +1,7 @@
 extends PropData
 class_name PropDataPortal
 
-@export var destination: Vector3i = Vector3i(29, 30 ,0)
+@export var destination: Vector4i = Vector4i(29, 30, 0, 1)
 
 
 ## Setup here only sets the correct Z for the destionation variable.

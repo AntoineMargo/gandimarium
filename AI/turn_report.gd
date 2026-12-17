@@ -6,7 +6,7 @@ var starting_pp: int = 0
 var starting_ep: int = 0
 var starting_mp: int = 0
 
-var starting_position: Vector3i
+var starting_position: Vector4i
 
 var total_ap_used: int = 0
 

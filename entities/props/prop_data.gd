@@ -14,8 +14,7 @@ class_name PropData
 @export var cover: Enums.Cover
 @export var is_runtime: bool = false
 
-@export var map_id: String
-@export var pos: Vector3i = Vector3i(-1, -1, -1)
+@export var pos: Vector4i = Vector4i(-1, -1, -1, -1)
 @export var current_hp: int = 0
 @export_storage var is_active: bool = false
 

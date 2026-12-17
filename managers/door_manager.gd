@@ -7,7 +7,7 @@ var doors: Array[Door] = []
 
 #var changed: Array = []
 
-#func get_door_at(pos: Vector3i) -> WoodenDoorProp:
+#func get_door_at(pos: Vector4i) -> WoodenDoorProp:
 	#return doors.get(pos)
 
 func clear_data() -> void:
@@ -16,7 +16,7 @@ func clear_data() -> void:
 func register_door(door: Door) -> void:
 	doors.append(door)
 
-func deregister_door(pos: Vector3i) -> void:
+func deregister_door(pos: Vector4i) -> void:
 	for door in doors:
 		if door.pos == pos:
 			doors.erase(door)
@@ -27,7 +27,7 @@ func deregister_door(pos: Vector3i) -> void:
 	#for door in doors:
 		#var tile = door.pos
 		#var layer_tile = Vector2i(tile.x, tile.y)
-		#var pm = wm.layers[tile.z]["path_map"]
+		#var pm = wm.layers[tile.w][tile.z]["path_map"]
 #
 		#if pm.is_point_solid(layer_tile):
 			#changed.append(door)
@@ -41,7 +41,7 @@ func prepare_doors_for_pathfinding():
 	for door in doors:
 		var tile = door.pos
 		var layer_tile = Vector2i(tile.x, tile.y)
-		var pm = wm.layers[tile.z]["path_map"]
+		var pm = wm.layers[tile.w][tile.z]["path_map"]
 
 		if pm.is_point_solid(layer_tile):
 			#changed.append(door)
@@ -52,7 +52,7 @@ func prepare_doors_for_pathfinding():
 	#for door in changed:
 		#var tile = door.pos
 		#var layer_tile = Vector2i(tile.x, tile.y)
-		#var pm = wm.layers[tile.z]["path_map"]
+		#var pm = wm.layers[tile.w][tile.z]["path_map"]
 #
 		#pm.set_point_solid(layer_tile, true)
 

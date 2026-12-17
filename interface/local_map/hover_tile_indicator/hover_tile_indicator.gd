@@ -4,7 +4,7 @@ extends Node2D
 
 var draw_allowed: bool = true
 
-func set_tile(tile: Vector3i) -> void:
+func set_tile(tile: Vector4i) -> void:
 	position = Vector2(tile.x, tile.y) * tile_size
 	queue_redraw()
 

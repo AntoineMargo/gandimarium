@@ -6,10 +6,10 @@ var origin = null
 
 
 var user = null
-var user_pos: Vector3i = Vector3i(-1, -1, -1)
+var user_pos: Vector4i = Vector4i(-1, -1, -1, -1)
 
 var target = null
-var target_pos: Vector3i = Vector3i(-1, -1, -1)
+var target_pos: Vector4i = Vector4i(-1, -1, -1, -1)
 
 var distance: int = -1
 
@@ -23,7 +23,7 @@ var created_props: Array[Prop] = []
 var created_creatures: Array[Creature] = []
 var created_maps: Array[MapData] = []
 
-var tile_spawned_on: Vector3i = Vector3i(0, 0, 0)
+var tile_spawned_on: Vector4i = Vector4i(0, 0, 0, 0)
 
 var info = {}
 

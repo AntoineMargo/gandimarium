@@ -8,7 +8,7 @@ var most_vulnerable_enemy: Creature = null
 var closest_ally: Creature = null
 var most_vulnerable_ally: Creature = null
 
-#var enemy_positions: Dictionary[Creature, Vector3i] = {}
+#var enemy_positions: Dictionary[Creature, Vector4i] = {}
 
 var allies: Array[Creature]
 var enemies: Array[Creature]

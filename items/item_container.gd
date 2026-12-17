@@ -10,7 +10,7 @@ var selected_attacks: Dictionary[Enums.AttackCategory, Enums.AttackType] = {}
 
 @export_storage var owner_uid: int = 0
 
-var owner = null # Resource? Vector3i for Props?
+var owner = null # Resource? Vector4i for Props?
 
 @export_storage var uid: int = 0
 

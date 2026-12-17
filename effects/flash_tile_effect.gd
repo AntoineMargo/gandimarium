@@ -12,11 +12,11 @@ func apply(_source, target, _degree: int = 2) -> void:
 
 
 #func apply_context(ctx: Context) -> bool:
-	#var effect_origin: Vector3i
+	#var effect_origin: Vector4i
 	#
 	#if ctx is ActivityContext:
 		#effect_origin = ctx.user.get_coords()
-		#var tiles: Array[Vector3i] = ctx.activity.compute_affected_area(effect_origin)
+		#var tiles: Array[Vector4i] = ctx.activity.compute_affected_area(effect_origin)
 		#for tile in tiles:
 			#var layer_tile: Vector2i = Vector2i(tile.x, tile.y)
 			#Global.world_manager.flash_tile_overlay(layer_tile, colour)
@@ -26,14 +26,14 @@ func apply(_source, target, _degree: int = 2) -> void:
 
 
 #func apply_context(ctx: Context) -> bool:
-	#var effect_origin: Vector3i
+	#var effect_origin: Vector4i
 	#
 	#if ctx is ActivityContext:
 		#if ctx.target is Entity:
 			#effect_origin = ctx.target.get_coords()
 		#else:
 			#effect_origin = ctx.target
-		#var tiles: Array[Vector3i] = ctx.activity.compute_affected_area(effect_origin)
+		#var tiles: Array[Vector4i] = ctx.activity.compute_affected_area(effect_origin)
 		#for tile in tiles:
 			#var layer_tile: Vector2i = Vector2i(tile.x, tile.y)
 			#Global.world_manager.flash_tile_overlay(layer_tile, colour)

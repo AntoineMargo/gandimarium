@@ -1,10 +1,10 @@
 class_name HTNHelper
 
 const DIRS = [
-	Vector3i(-1,0,0),
-	Vector3i(1,0,0),
-	Vector3i(0,-1,0),
-	Vector3i(0,1,0),
+	Vector4i(-1,0,0,0),
+	Vector4i(1,0,0,0),
+	Vector4i(0,-1,0,0),
+	Vector4i(0,1,0,0),
 ]
 
 static func enough_AP(entry: ActivityVariant, total_ap_cost: int, report: TacticalReport) -> bool:
@@ -96,12 +96,12 @@ static func choose_target(wanted_act: WantedAct, planned_act: PlannedAct, report
 							var wanted_distance: int = requirement_to.pre_executed.reach
 							var current_distance: float = WorldMath.dist_weighted_3d(origin, target, 1)
 							if wanted_distance > current_distance:
-								var optimal_pos: Vector3i = find_optimal_pos_for_activity(origin, target, wanted_distance)
+								var optimal_pos: Vector4i = find_optimal_pos_for_activity(origin, target, wanted_distance)
 								planned_act.targets.append(optimal_pos)
 								requirement_to.position = optimal_pos
 							else:
 								var path = Global.world_manager.path_to_target_adjacency(target, origin, wanted_distance)
-								var in_range_tile: Vector3i = path[-1]
+								var in_range_tile: Vector4i = path[-1]
 								planned_act.targets.append(in_range_tile)
 								requirement_to.position = in_range_tile
 
@@ -118,7 +118,7 @@ static func choose_target(wanted_act: WantedAct, planned_act: PlannedAct, report
 						planned_act.targets.append(report.creature.get_coords())
 
 
-static func find_ideal_pos(origin_pos: Vector3i, target_pos: Vector3i, activity_reach: int) -> Vector3i:
+static func find_ideal_pos(origin_pos: Vector4i, target_pos: Vector4i, activity_reach: int) -> Vector4i:
 	var current_distance = WorldMath.dist_weighted_3d(origin_pos, target_pos, 1)
 
 	if current_distance <= activity_reach:
@@ -127,15 +127,15 @@ static func find_ideal_pos(origin_pos: Vector3i, target_pos: Vector3i, activity_
 	var direction: Vector2 = Vector2(origin_pos.x - target_pos.x, origin_pos.y - target_pos.y).normalized()
 	var ideal: Vector2 = Vector2(target_pos.x, target_pos.y) + direction * activity_reach
 
-	return Vector3i(roundi(ideal.x), roundi(ideal.y), target_pos.z)
+	return Vector4i(roundi(ideal.x), roundi(ideal.y), target_pos.z, target_pos.w)
 
 
-static func flood_fill_to_optimal_pos(start_tile: Vector3i, target_tile: Vector3i, act_reach: int) -> Vector3i:
+static func flood_fill_to_optimal_pos(start_tile: Vector4i, target_tile: Vector4i, act_reach: int) -> Vector4i:
 
 	var wm = Global.world_manager
 
-	var queue: Array[Vector3i] = [start_tile]
-	var visited: Dictionary[Vector3i, bool] = {}
+	var queue: Array[Vector4i] = [start_tile]
+	var visited: Dictionary[Vector4i, bool] = {}
 
 	var forward: Vector2 = Vector2(start_tile.x - target_tile.x, start_tile.y - target_tile.y).normalized()
 
@@ -160,7 +160,7 @@ static func flood_fill_to_optimal_pos(start_tile: Vector3i, target_tile: Vector3
 			return current_tile
 
 		for dir in DIRS:
-			var next_tile: Vector3i = current_tile + dir
+			var next_tile: Vector4i = current_tile + dir
 
 			if visited.has(next_tile):
 				#print("	New tile(%d, %d): already visited." % [next_tile.x, next_tile.y])
@@ -180,11 +180,11 @@ static func flood_fill_to_optimal_pos(start_tile: Vector3i, target_tile: Vector3
 			#print("	New tile(%d, %d): ACCEPTED." % [next_tile.x, next_tile.y])
 			queue.append(next_tile)
 
-	return Vector3i(-1, -1, -1)
+	return Vector4i(-1, -1, -1, -1)
 
-static func find_optimal_pos_for_activity(origin_pos: Vector3i, target_pos: Vector3i, activity_reach: int) -> Vector3i:
-	var ideal_pos: Vector3i = find_ideal_pos(origin_pos, target_pos, activity_reach)
-	var optimal_tile: Vector3i = flood_fill_to_optimal_pos(ideal_pos, target_pos, activity_reach)
+static func find_optimal_pos_for_activity(origin_pos: Vector4i, target_pos: Vector4i, activity_reach: int) -> Vector4i:
+	var ideal_pos: Vector4i = find_ideal_pos(origin_pos, target_pos, activity_reach)
+	var optimal_tile: Vector4i = flood_fill_to_optimal_pos(ideal_pos, target_pos, activity_reach)
 	return optimal_tile
 	
 
@@ -231,7 +231,7 @@ static func update_positions(wanted_acts: Array[WantedAct], planned_acts: Array[
 	if planned_act.targets.is_empty():
 		return
 	
-	var new_position: Vector3i = planned_act.targets[-1]
+	var new_position: Vector4i = planned_act.targets[-1]
 	
 	i += 1
 	while i < wanted_acts.size():
@@ -345,7 +345,7 @@ static func generate_sequence(method: HTNMethod, report: TacticalReport) -> Arra
 			planned_act.position = report.crisis.turn.starting_position
 			if i > 0:
 				var previous_planned_act: PlannedAct = planned_acts[i - 1]
-				if previous_planned_act and previous_planned_act.position != Vector3i(-1, -1, -1):
+				if previous_planned_act and previous_planned_act.position != Vector4i(-1, -1, -1, -1):
 					planned_act.position = previous_planned_act.position
 			planned_act.activity_variant = find_best_activity(wanted_act, total_ap_cost, report)
 			if planned_act.activity_variant == null:
@@ -402,7 +402,7 @@ static func utility_score_jitter(score: int, jitter_strength: int) -> int:
 			#planned_act.position = report.crisis.turn.starting_position
 			#if i > 0:
 				#var previous_planned_act: PlannedAct = planned_acts[i - 1]
-				#if previous_planned_act and previous_planned_act.position != Vector3i(-1, -1, -1):
+				#if previous_planned_act and previous_planned_act.position != Vector4i(-1, -1, -1, -1):
 					#planned_act.position = previous_planned_act.position
 			#planned_act.activity_variant = find_best_activity(wanted_act, total_ap_cost, report)
 			#if planned_act.activity_variant == null:
@@ -451,7 +451,7 @@ static func utility_score_jitter(score: int, jitter_strength: int) -> int:
 							#var current_distance: float = WorldMath.dist_weighted_3d(origin, target, 1)
 							#
 							#var path = Global.world_manager.path_to_target_adjacency(target, origin, wanted_distance)
-							#var in_range_tile: Vector3i = path[-1]
+							#var in_range_tile: Vector4i = path[-1]
 							#planned_act.targets.append(in_range_tile)
 							#requirement_to.position = in_range_tile
 #
@@ -482,7 +482,7 @@ static func utility_score_jitter(score: int, jitter_strength: int) -> int:
 							#var distance: int = requirement_to.pre_executed.reach
 							#var origin = report.creature.get_coords()
 							#var path = Global.world_manager.path_to_adjacency(target, origin, distance)
-							#var in_range_tile: Vector3i = path[-1]
+							#var in_range_tile: Vector4i = path[-1]
 							#planned_act.targets.append(in_range_tile)
 							#requirement_to.position = in_range_tile
 #

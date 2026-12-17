@@ -5,4 +5,4 @@ class_name  ZoneData
 @export var tags: Array[String] = []
 @export var priority: float = 1.0
 @export var capacity: int
-#@export var anchors: Array[Vector3i]
+#@export var anchors: Array[Vector4i]

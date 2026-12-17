@@ -66,18 +66,18 @@ class_name Activity
 @export_range(1, 12) var default_rank: int = 1
 
 var user = null
-var user_pos: Vector3i
+var user_pos: Vector4i
 var concentration: Concentration = null
 var weapon: ItemContainer = null
 var condition_id: String = ""
 
-var target_points: Array[Vector3i] = []
+var target_points: Array[Vector4i] = []
 var target_entities: Array = []
 
 var imported_context: ActivityContext = null
 
 
-func play_default_hit_effect(affected_tiles: Array[Vector3i]) -> void:
+func play_default_hit_effect(affected_tiles: Array[Vector4i]) -> void:
 	var wm = Global.world_manager
 	for tile in affected_tiles:
 		var layer_coords: Vector2i = Vector2i(tile.x, tile.y)
@@ -96,7 +96,7 @@ func play_general_hit_effect(ctx: ActivityContext) -> void:
 
 
 func play_specific_hit_effect(ctx: ActivityContext) -> void:
-	var affected_tiles: Array[Vector3i] = ctx.affected_tiles
+	var affected_tiles: Array[Vector4i] = ctx.affected_tiles
 	if affected_tiles.is_empty():
 		return
 
@@ -146,7 +146,7 @@ func _import_context():
 			concentration = imported_context.concentration
 
 
-func _build_context(shared_ctx: SharedContext = null, target_pos: Vector3i = Vector3i(-1, -1, -1), already_hit = null) -> ActivityContext:
+func _build_context(shared_ctx: SharedContext = null, target_pos: Vector4i = Vector4i(-1, -1, -1, -1), already_hit = null) -> ActivityContext:
 	var ctx = ActivityContext.new()
 	if shared_ctx:
 		ctx.shared_context = shared_ctx
@@ -155,7 +155,7 @@ func _build_context(shared_ctx: SharedContext = null, target_pos: Vector3i = Vec
 	ctx.user = user
 	ctx.user_pos = user.get_coords()
 
-	if target_pos != Vector3i(-1, -1, -1):
+	if target_pos != Vector4i(-1, -1, -1, -1):
 		ctx.target_pos = target_pos
 		ctx.target = Global.world_manager.get_entity_at_pos(target_pos)
 
@@ -351,9 +351,9 @@ func validate_condition_absence(entity) -> bool:
 	return true
 
 
-func is_valid_target_point(point: Vector3i, alt_user_pos: Vector3i = Vector3i(-1, -1, -1)) -> bool:
-	var source: Vector3i
-	if alt_user_pos != Vector3i(-1, -1, -1):
+func is_valid_target_point(point: Vector4i, alt_user_pos: Vector4i = Vector4i(-1, -1, -1, -1)) -> bool:
+	var source: Vector4i
+	if alt_user_pos != Vector4i(-1, -1, -1, -1):
 		source = alt_user_pos
 	else:
 		user_pos = user.get_coords()
@@ -368,13 +368,13 @@ func is_valid_target_point(point: Vector3i, alt_user_pos: Vector3i = Vector3i(-1
 	return true
 
 
-func remove_invalid_points(targets: Array[Vector3i]):
+func remove_invalid_points(targets: Array[Vector4i]):
 	for i in range(targets.size() - 1, -1, -1):
 		if not is_valid_target_point(targets[i]):
 			targets.remove_at(i)
 
 
-func compute_affected_area(target_location: Vector3i) -> Array[Vector3i]:
+func compute_affected_area(target_location: Vector4i) -> Array[Vector4i]:
 	match shape:
 		Enums.Shape.BURST:
 			return WorldMath.get_burst_tiles(target_location, spread, spread_requires_LOS)

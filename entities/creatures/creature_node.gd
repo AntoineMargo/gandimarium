@@ -147,10 +147,10 @@ func dodge(attack_angle: float, distance: float = 3.0) -> void:
 	tween.tween_property(sprite_node, "position", Vector2.ZERO, 0.10)
 
 
-func update_visibility(map_id: String, current_layer: int) -> void:
+func update_visibility(map_uid: int, current_layer: int) -> void:
 	if not data:
 		return
-	if map_id == data.map_id and current_layer == data.tile_z:
+	if map_uid == data.coords.w and current_layer == data.coords.z:
 		self.visible = true
 	else:
 		self.visible = false
@@ -163,21 +163,19 @@ func get_stat(stat):
 	return 0
 
 
-func get_coords() -> Vector3i:
+func get_coords() -> Vector4i:
 	if creature:
 		return creature.get_coords()
 	if data:
-		return Vector3i(data.tile_x, data.tile_y, data.tile_z)
-	return Vector3i.ZERO
+		return data.coords
+	return Vector4i.ZERO
 
 
-func set_coords(new_coords: Vector3i) -> void:
+func set_coords(new_coords: Vector4i) -> void:
 	if creature:
 		creature.set_coords(new_coords)
 	elif data:
-		data.tile_x = new_coords.x
-		data.tile_y = new_coords.y
-		data.tile_z = new_coords.z
+		data.coords = new_coords
 
 
 func _ready() -> void:

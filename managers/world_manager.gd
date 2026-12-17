@@ -67,6 +67,12 @@ func get_current_map_id() -> String:
 	return current_map.id
 
 
+func get_current_map_uid() -> int:
+	if not current_map:
+		return 0
+	return current_map.uid
+
+
 func get_current_layer() -> int:
 	return current_layer
 
@@ -84,7 +90,7 @@ func get_current_layer() -> int:
 	#return prop
 #
 #
-#func spawn_prop_at_pos(prop: Prop, pos: Vector3i) -> Prop:
+#func spawn_prop_at_pos(prop: Prop, pos: Vector4i) -> Prop:
 	#prop.is_runtime = true
 	#prop.pos = pos
 #
@@ -132,7 +138,7 @@ func spawn_prop_from_handle(prop: Prop) -> Prop:
 	return prop
 
 
-func spawn_prop_at_pos_from_data(prop_data: PropData, pos: Vector3i, ctx: Context = null) -> Prop:
+func spawn_prop_at_pos_from_data(prop_data: PropData, pos: Vector4i, ctx: Context = null) -> Prop:
 	var prop: Prop = Prop.new()
 	var prop_scene = preload("res://entities/props/prop.tscn")
 	var prop_node: PropNode = prop_scene.instantiate()
@@ -159,39 +165,9 @@ func spawn_prop_at_pos_from_data(prop_data: PropData, pos: Vector3i, ctx: Contex
 	return prop
 
 
-#func handle_prop_node(prop_node: PropNode) -> Prop:
-	#var map_state: MapState = Global.state_manager.get_map_state(prop_node.map.id)
-	#var normalized_z: int = prop_node.parent_layer.id % 1000
-	#var pos: Vector3i = Global.world_manager.pixels_to_tile(prop_node.global_position, normalized_z)
-	#var registered_prop: Prop = map_state.original_prop_registry.get(pos) 
-	#if !registered_prop:
-		#registered_prop = Prop.new()
-		#registered_prop.data = Library.get_prop(prop_node.prop_id)
-		#map_state.original_prop_registry[pos] = registered_prop
-	#return registered_prop
-
-
-#func spawn_prop_scene(scene: PackedScene, pos: Vector3i) -> Prop:
-	#var prop: Prop = scene.instantiate()
-	#prop.scene = scene
-	#prop.is_runtime = true
-	#prop.pos = pos
-#
-	#for layer in current_map.get_children():
-		#print("layer id: %d" % layer.id)
-		#if layer.id == pos.z:
-			#layer.props.add_child(prop)
-			#prop.global_position = tile_to_pixels(pos)
-			#prop.initialize()
-			#break
-#
-	#Global.state_manager.add_prop_to_delta(prop)
-	#return prop
-
-
-func get_entity_at_pos(pos: Vector3i):
+func get_entity_at_pos(pos: Vector4i):
 	var layer_pos = Vector2i(pos.x, pos.y)
-	var pos_contents = layers[pos.z]["contents"].get(layer_pos)
+	var pos_contents = layers[pos.w][pos.z]["contents"].get(layer_pos)
 	if pos_contents:
 		for element in pos_contents:
 			if element is Creature:
@@ -201,25 +177,25 @@ func get_entity_at_pos(pos: Vector3i):
 	return null
 
 
-func get_prop_at_pos(pos: Vector3i) -> Prop:
+func get_prop_at_pos(pos: Vector4i) -> Prop:
 	var layer_pos = Vector2i(pos.x, pos.y)
-	if layers[pos.z]["contents"].has(layer_pos):
-		for element in layers[pos.z]["contents"][layer_pos]:
+	if layers[pos.w][pos.z]["contents"].has(layer_pos):
+		for element in layers[pos.w][pos.z]["contents"][layer_pos]:
 			if element is Prop:
 				return element
 	return null
 
-func get_creature_at_pos(coords: Vector3i) -> Creature:
+func get_creature_at_pos(coords: Vector4i) -> Creature:
 	var layer_coords = Vector2i(coords.x, coords.y)
-	if layers[coords.z]["contents"].has(layer_coords):
-		var tile: Array = layers[coords.z]["contents"][layer_coords]
+	if layers[coords.w][coords.z]["contents"].has(layer_coords):
+		var tile: Array = layers[coords.w][coords.z]["contents"][layer_coords]
 		for element in tile:
 			if element is Creature:
 				return element
 	return null
 
 
-#func move_prop(old_pos: Vector3i, new_pos: Vector3i):
+#func move_prop(old_pos: Vector4i, new_pos: Vector4i):
 	#var old_prop = get_prop_at_pos(old_pos)
 	#var new_prop = spaw(old_prop.scene, new_pos)
 	#new_prop.current_hp = old_prop.current_hp
@@ -234,18 +210,18 @@ func determine_size(map: Map):
 			map_height = tile_map_limits.size.y
 			return
 
-func get_tile_data(tile: Vector3i):
-	return layers[tile.z]["tile_map"].get_cell_tile_data(Vector2i(tile.x, tile.y))
+func get_tile_data(tile: Vector4i):
+	return layers[tile.w][tile.z]["tile_map"].get_cell_tile_data(Vector2i(tile.x, tile.y))
 
-func set_tile_move_cost(tile: Vector3i, cost: float) -> void:
-	layers[tile.z]["move_cost"][Vector2i(tile.x, tile.y)].set(cost)
+func set_tile_move_cost(tile: Vector4i, cost: float) -> void:
+	layers[tile.w][tile.z]["move_cost"][Vector2i(tile.x, tile.y)].set(cost)
 
-func get_tile_move_cost(tile: Vector3i) -> float:
-	return layers[tile.z]["move_cost"].get(Vector2i(tile.x, tile.y), 1)
+func get_tile_move_cost(tile: Vector4i) -> float:
+	return layers[tile.w][tile.z]["move_cost"].get(Vector2i(tile.x, tile.y), 1)
 
-func get_tile_contents(tile: Vector3i) -> Array:
+func get_tile_contents(tile: Vector4i) -> Array:
 	var layer_tile = Vector2i(tile.x, tile.y)
-	var contents = layers[tile.z]["contents"]
+	var contents = layers[tile.w][tile.z]["contents"]
 
 	var result = contents.get(layer_tile)
 	if result == null:
@@ -255,9 +231,9 @@ func get_tile_contents(tile: Vector3i) -> Array:
 	return result
 
 
-func change_tile_move_cost(tile: Vector3i, new_cost: float) -> void:
+func change_tile_move_cost(tile: Vector4i, new_cost: float) -> void:
 	var layer_tile = Vector2i(tile.x, tile.y)
-	layers[tile.z]["move_cost"][layer_tile] = new_cost
+	layers[tile.w][tile.z]["move_cost"][layer_tile] = new_cost
 
 
 func clear_data() -> void:
@@ -269,26 +245,32 @@ func clear_data() -> void:
 
 func add_map_data(map: Map, layer_ids: Array[int]) -> void:
 	setup_layers(map)
-	setup_ramps(layer_ids)
+	setup_ramps(map.uid, layer_ids)
 
 
-func remove_map_data(layer_ids: Array[int]) -> void:
-	remove_layers(layer_ids)
-	remove_layer_links(layer_ids)
+func remove_map_data(map_uid: int, layer_ids: Array[int]) -> void:
+	remove_layers(map_uid, layer_ids)
+	remove_layer_links(map_uid, layer_ids)
 
 
-func remove_layers(layer_ids: Array[int]) -> void:
-	var keys: Array = layers.keys()
-	for key in keys:
-		if key in layer_ids:
-			layers.erase(key)
+func remove_layers(map_uid: int, layer_ids: Array[int]) -> void:
+	if not layers.has(map_uid):
+		return
+	for layer_id in layers[map_uid].keys():
+		if layer_id in layer_ids:
+			layers[map_uid].erase(layer_id)
+	if layers[map_uid].is_empty():
+		layers.erase(map_uid)
 
 
-func remove_layer_links(layer_ids: Array[int]) -> void:
-	var keys: Array = layer_links.keys()
-	for key in keys:
-		if key in layer_ids:
-			layers.erase(key)
+func remove_layer_links(map_uid: int, layer_ids: Array[int]) -> void:
+	if not layer_links.has(map_uid):
+		return
+	for layer_id in layer_links[map_uid].keys():
+		if layer_id in layer_ids:
+			layer_links[map_uid].erase(layer_id)
+	if layer_links[map_uid].is_empty():
+		layer_links.erase(map_uid)
 
 
 func can_fit_at(anchor: Vector2i, entity_size: Vector2i, map_rect: Rect2i, base_astar: AStarGrid2D) -> bool:
@@ -323,6 +305,8 @@ func build_astar_array(layer: TileMapLayer) -> Array[AStarGrid2D]:
 
 
 func setup_layers(map: Map):
+	if not layers.has(map.uid):
+		layers[map.uid] = {}
 	for child in map.get_children():
 		if child is TileMapLayer:
 			var layer = child
@@ -335,7 +319,7 @@ func setup_layers(map: Map):
 			var item_visual = {};
 			var path_maps: Array[AStarGrid2D] = build_astar_array(layer)
 
-			layers[id] = {
+			layers[map.uid][id] = {
 				"tile_map": layer,
 				"noise_map": path_maps[0],
 				"path_map": path_maps[1],
@@ -367,7 +351,7 @@ func setup_layers(map: Map):
 					if tile_data:
 						var tile_cover = tile_data.get_custom_data("cover")
 						if tile_cover == 4:
-							layers[id]["cover"][coords] = Enums.Cover.FULL
+							layers[map.uid][id]["cover"][coords] = Enums.Cover.FULL
 							path_maps[0].set_point_weight_scale(coords, 10.0) # noise map
 							path_maps[1].set_point_solid(coords, true) # 1x1 path map
 
@@ -382,15 +366,17 @@ func setup_layers(map: Map):
 							#size_astar.set_point_solid(anchor, true)
 
 	if not layers.is_empty() and not current_tile_map_layer:
-		current_layer = 500
-		current_tile_map_layer = layers[current_layer]["tile_map"]
+		current_layer = 0
+		current_tile_map_layer = layers[map.uid][current_layer]["tile_map"]
 
 
-func setup_ramps(layer_ids: Array[int]) -> void:
+func setup_ramps(map_uid: int, layer_ids: Array[int]) -> void:
+	if not layer_links.has(map_uid):
+		layer_links[map_uid] = {}
 	for z in layer_ids:
-		var layer: TileMapLayer = layers[z]["tile_map"]
+		var layer: TileMapLayer = layers[map_uid][z]["tile_map"]
 		var used_rect: Rect2i = layer.get_used_rect()
-		layer_links[z] = {}
+		layer_links[map_uid][z] = {}
 
 		for x in range(used_rect.position.x, used_rect.end.x):
 			for y in range(used_rect.position.y, used_rect.end.y):
@@ -413,31 +399,33 @@ func setup_ramps(layer_ids: Array[int]) -> void:
 
 				if tile_data.get_custom_data("ramp_up"):
 					var up_z: int = z + 1
-					if layers.has(up_z):
-						if not layer_links[z].has(pos):
-							layer_links[z][pos] = []
-						layer_links[z][pos].append([up_z, pos])
+					if layers.has(map_uid) and layers[map_uid].has(up_z):
+						if not layer_links[map_uid][z].has(pos):
+							layer_links[map_uid][z][pos] = []
+						layer_links[map_uid][z][pos].append([up_z, pos])
 
 				if tile_data.get_custom_data("ramp_down"):
 					var down_z: int = z - 1
-					if layers.has(down_z):
-						if not layer_links[z].has(pos):
-							layer_links[z][pos] = []
-						layer_links[z][pos].append([down_z, pos])
+					if layers.has(map_uid) and layers[map_uid].has(down_z):
+						if not layer_links[map_uid][z].has(pos):
+							layer_links[map_uid][z][pos] = []
+						layer_links[map_uid][z][pos].append([down_z, pos])
 
 
 func setup_ai_zones():
+	if not ai_zones.has(current_map.uid):
+		ai_zones[current_map.uid] = {}
 	for layer in current_map.get_children():
 		if layer is TileMapLayer:
 			var id = layer.id
 			for child in layer.get_children():
 				if child is ZonePainter:
-					ai_zones[id] = child.zones
+					ai_zones[current_map.uid][id] = child.zones
 
 
-func get_reachable_tiles_3D_with_diagonals(start: Vector3i, max_cost: float) -> Array[Vector3i]:
+func get_reachable_tiles_3D_with_diagonals(start: Vector4i, max_cost: float) -> Array[Vector4i]:
 	var visited: Dictionary = {}
-	var reachable: Array[Vector3i] = []
+	var reachable: Array[Vector4i] = []
 	var open := [ { "pos": start, "cost": 0.0 } ]
 
 	var cardinal_dirs := [
@@ -455,7 +443,7 @@ func get_reachable_tiles_3D_with_diagonals(start: Vector3i, max_cost: float) -> 
 
 	while open.size() > 0:
 		var current = open.pop_front()
-		var pos: Vector3i = current.pos
+		var pos: Vector4i = current.pos
 		var cost: float = current.cost
 
 		if visited.has(pos) and visited[pos] <= cost:
@@ -466,12 +454,12 @@ func get_reachable_tiles_3D_with_diagonals(start: Vector3i, max_cost: float) -> 
 
 		var z := pos.z
 		var xy: Vector2i = Vector2i(pos.x, pos.y)
-		var astar := layers[z]["path_map"] as AStarGrid2D
+		var astar := layers[pos.w][pos.z]["path_map"] as AStarGrid2D
 
 		# Cardinal neighbors (1.0x cost)
 		for dir in cardinal_dirs:
 			var neighbor_xy = xy + dir
-			var neighbor: Vector3i = Vector3i(neighbor_xy.x, neighbor_xy.y, z)
+			var neighbor: Vector4i = Vector4i(neighbor_xy.x, neighbor_xy.y, z, pos.w)
 
 			if not astar.region.has_point(neighbor_xy):
 				continue
@@ -489,7 +477,7 @@ func get_reachable_tiles_3D_with_diagonals(start: Vector3i, max_cost: float) -> 
 		# Diagonal neighbors (1.5x cost)
 		for dir in diagonal_dirs:
 			var neighbor_xy = xy + dir
-			var neighbor: Vector3i = Vector3i(neighbor_xy.x, neighbor_xy.y, z)
+			var neighbor: Vector4i = Vector4i(neighbor_xy.x, neighbor_xy.y, z, pos.w)
 
 			if not astar.region.has_point(neighbor_xy):
 				continue
@@ -510,13 +498,13 @@ func get_reachable_tiles_3D_with_diagonals(start: Vector3i, max_cost: float) -> 
 				open.append({ "pos": neighbor, "cost": new_cost })
 
 		# Vertical ramps/stairs
-		if layer_links.has(z) and layer_links[z].has(xy):
-			for link in layer_links[z][xy]:
+		if layer_links.has(pos.w) and layer_links[pos.w].has(pos.z) and layer_links[pos.w][pos.z].has(xy):
+			for link in layer_links[pos.w][pos.z][xy]:
 				var new_z = link[0]
 				var new_xy = link[1]
-				var neighbor: Vector3i = Vector3i(new_xy.x, new_xy.y, new_z)
+				var neighbor: Vector4i = Vector4i(new_xy.x, new_xy.y, new_z, pos.w)
 
-				var new_astar = layers[new_z]["path_map"]
+				var new_astar = layers[neighbor.w][neighbor.z]["path_map"]
 				if not new_astar.region.has_point(new_xy):
 					continue
 				if new_astar.is_point_solid(new_xy):
@@ -534,9 +522,9 @@ func get_reachable_tiles_3D_with_diagonals(start: Vector3i, max_cost: float) -> 
 	return reachable
 
 
-## @deprecated: use get_tile_occupied(tile: Vector3i) instead
+## @deprecated: use get_tile_occupied(tile: Vector4i) instead
 func is_tile_occupied(coords):
-	if layers[current_layer]["occupied"][coords.vec2]:
+	if layers[get_current_map_uid()][current_layer]["occupied"][coords.vec2]:
 		return true
 
 
@@ -552,7 +540,7 @@ func is_tile_occupied(coords):
 		#var painted_instance = painted_scene.instantiate()
 		#painted_instance.add_to_group("reachable_overlay")
 		#
-		#var tilemap = layers[current_layer]["tile_map"]
+		#var tilemap = layers[get_current_map_uid()][current_layer]["tile_map"]
 		#var world_pos = tilemap.map_to_local(coords_2d)
 		#painted_instance.position = world_pos
 		#
@@ -574,29 +562,31 @@ func is_tile_occupied(coords):
 	#char.reachable_tiles = get_reachable_tiles_3D_with_diagonals(coords.vec3, size)
 
 
-func add_item_visual(coords: Vector3i):
+func add_item_visual(coords: Vector4i):
 	var layer_coords = Vector2i(coords.x, coords.y)
-	if not layers[coords.z]["item_visual"].has(layer_coords): # Meaning there's no visual (it's not an array!)
+	if not layers[coords.w][coords.z]["item_visual"].has(layer_coords): # Meaning there's no visual (it's not an array!)
 		var visual_scene = preload("res://items/item_scene.tscn")
 		var visual_instance = visual_scene.instantiate()
 		visual_instance.position = current_tile_map_layer.map_to_local(layer_coords)
 		current_tile_map_layer.add_child(visual_instance)
-		layers[coords.z]["item_visual"][layer_coords] = visual_instance
+		layers[coords.w][coords.z]["item_visual"][layer_coords] = visual_instance
 
 
 func update_layer_visibility():
-	for id in layers.keys():
-		var layer_data = layers[id]
-		if layer_data:
-			layer_data["tile_map"].visible = (id == current_layer)
+	var map_uid: int = get_current_map_uid()
+	for key in layers.keys():
+		for layer_id in layers[key].keys():
+			var layer_data = layers[key][layer_id]
+			if layer_data:
+				layer_data["tile_map"].visible = (key == map_uid and layer_id == current_layer)
 
 
 func change_map(next_map: Map, next_layer_track: Array[int]) -> void:
 	current_map = next_map
 	layer_track = next_layer_track
-	current_layer = 500
+	current_layer = 0
 	change_layer(0)
-	SignalBus.update_visibility.emit(current_map.id, current_layer)
+	SignalBus.update_visibility.emit(current_map.uid, current_layer)
 
 
 func change_layer(direction: int):
@@ -609,12 +599,12 @@ func change_layer(direction: int):
 	
 	index = clamp(index + direction, 0, layer_track.size() - 1)
 	current_layer = layer_track[index]
-	current_tile_map_layer = layers[current_layer]["tile_map"]
+	current_tile_map_layer = layers[get_current_map_uid()][current_layer]["tile_map"]
 	update_layer_visibility()
 	#creatures_visible_if_on_layer()
 	print("Layer %d" % current_layer)
 	SignalBus.message.emit("Layer %d" % current_layer)
-	SignalBus.update_visibility.emit(current_map.id, current_layer)
+	SignalBus.update_visibility.emit(current_map.uid, current_layer)
 	selection_highlight.update_selection_highlight()
 
 
@@ -632,17 +622,17 @@ func change_layer(direction: int):
 	#index = clamp(index + direction, 0, ids.size() - 1)
 	#current_layer = ids[index]
 	#update_layer_visibility()
-	#current_tile_map_layer = layers[current_layer]["tile_map"]
+	#current_tile_map_layer = layers[get_current_map_uid()][current_layer]["tile_map"]
 	#selection_highlight.update_selection_highlight()
 	#print("Layer %d" % current_layer)
 	#SignalBus.message.emit("Layer %d" % current_layer)
 
 
-func turn_path_from_pixels_to_tiles(path: Array[Vector3i], tile_size: int = Global.TILE_SIZE):
+func turn_path_from_pixels_to_tiles(path: Array[Vector4i], tile_size: int = Global.TILE_SIZE):
 	var tile_path = []
 	for element in path:
 		@warning_ignore("integer_division")
-		tile_path.append(Vector3i(element.x / tile_size, element.y / tile_size, element.z))
+		tile_path.append(Vector4i(element.x / tile_size, element.y / tile_size, element.z, element.w))
 	
 	return tile_path
 
@@ -726,12 +716,12 @@ func find_path_index_by_cost(path, move_budget):
 	return path.size() - 1
 
 
-func path_to_adjacency(origin: Vector3i, goal: Vector3i, distance: int):
+func path_to_adjacency(origin: Vector4i, goal: Vector4i, distance: int):
 	var layer_origin = Vector2i(origin.x, origin.y)
 	var layer_goal = Vector2i(goal.x, goal.y)
 	
-	var origin_path_map = layers[origin.z]["path_map"]
-	var goal_path_map = layers[goal.z]["path_map"]
+	var origin_path_map = layers[origin.w][origin.z]["path_map"]
+	var goal_path_map = layers[goal.w][goal.z]["path_map"]
 	
 	# making characters non-blocking since Godot 4.6 doesn't like that anymore
 	origin_path_map.set_point_solid(layer_origin, false)
@@ -764,17 +754,17 @@ func path_to_target_adjacency(o, t, distance):
 	var origin_solid: bool = false
 	var target_solid: bool = false
 
-	var origin: Vector3i
-	var target: Vector3i
+	var origin: Vector4i
+	var target: Vector4i
 
-	if o is Vector3i:
+	if o is Vector4i:
 		origin = o
 	elif o.has_method("get_coords"):
 		origin = o.get_coords()
 	else:
 		return
 	
-	if t is Vector3i:
+	if t is Vector4i:
 		target = t
 	elif t.has_method("get_coords"):
 		target = t.get_coords()
@@ -784,8 +774,8 @@ func path_to_target_adjacency(o, t, distance):
 	var layer_origin = Vector2i(origin.x, origin.y)
 	var layer_target = Vector2i(target.x, target.y)
 	
-	var origin_path_map = layers[origin.z]["path_map"]
-	var target_path_map = layers[target.z]["path_map"]
+	var origin_path_map = layers[origin.w][origin.z]["path_map"]
+	var target_path_map = layers[target.w][target.z]["path_map"]
 	
 
 	if origin_path_map.is_point_solid(layer_origin):
@@ -836,8 +826,8 @@ func path_to_target_adjacency(o, t, distance):
 	#var goal_solid: bool = false
 #
 	#var goal = creature.get_coords()
-	#var origin: Vector3i
-	#if target is Vector3i:
+	#var origin: Vector4i
+	#if target is Vector4i:
 		#origin = target
 	#elif target is Entity:
 		#origin = target.get_coords()
@@ -847,8 +837,8 @@ func path_to_target_adjacency(o, t, distance):
 	#var layer_goal = Vector2i(goal.x, goal.y)
 	#var layer_origin = Vector2i(origin.x, origin.y)
 	#
-	#var origin_path_map = layers[origin.z]["path_map"]
-	#var goal_path_map = layers[goal.z]["path_map"]
+	#var origin_path_map = layers[origin.w][origin.z]["path_map"]
+	#var goal_path_map = layers[goal.w][goal.z]["path_map"]
 	#
 #
 	#if origin_path_map.is_point_solid(layer_origin):
@@ -882,53 +872,53 @@ func path_to_target_adjacency(o, t, distance):
 	#return path
 
 
-func get_multi_level_path_for_creature(creature: Creature, goal: Vector3i, allow_occupied_goal: bool = false, easy_doors: bool = false) -> Array[Vector3i]:
+func get_multi_level_path_for_creature(creature: Creature, goal: Vector4i, allow_occupied_goal: bool = false, easy_doors: bool = false) -> Array[Vector4i]:
 	if easy_doors:
 		Global.door_manager.prepare_doors_for_pathfinding()
 	var coords = creature.get_coords()
 	#var layer_coords = Vector2i(coords.x, coords.y)
-	#layers[coords.z]["path_map"].set_point_solid(layer_coords, false)
-	var path: Array[Vector3i] = get_multi_level_path(coords, goal, allow_occupied_goal)
-	#layers[coords.z]["path_map"].set_point_solid(layer_coords, true)
+	#layers[coords.w][coords.z]["path_map"].set_point_solid(layer_coords, false)
+	var path: Array[Vector4i] = get_multi_level_path(coords, goal, allow_occupied_goal)
+	#layers[coords.w][coords.z]["path_map"].set_point_solid(layer_coords, true)
 	if easy_doors:
 		Global.door_manager.reset_doors_to_previous_state()
 	return path
 
 
-## returns path array of steps to goal tile by tile in Vector3i format.
-func get_multi_level_path(start: Vector3i, goal: Vector3i, allow_occupied_goal: bool = false) -> Array[Vector3i]:
+## returns path array of steps to goal tile by tile in Vector4i format.
+func get_multi_level_path(start: Vector4i, goal: Vector4i, allow_occupied_goal: bool = false) -> Array[Vector4i]:
 	
 	var start_was_occupied: bool = false
 	var goal_was_occupied: bool = false
 	var start_xy: Vector2i = Vector2i(start.x, start.y)
 	var goal_xy: Vector2i = Vector2i(goal.x, goal.y)
 
-	if layers[start.z]["path_map"].is_point_solid(start_xy):
+	if layers[start.w][start.z]["path_map"].is_point_solid(start_xy):
 		start_was_occupied = true
-		layers[start.z]["occupied"][start_xy] = false
-		layers[start.z]["path_map"].set_point_solid(start_xy, false)
+		layers[start.w][start.z]["occupied"][start_xy] = false
+		layers[start.w][start.z]["path_map"].set_point_solid(start_xy, false)
 
-	if allow_occupied_goal and layers[goal.z]["path_map"].is_point_solid(goal_xy):
+	if allow_occupied_goal and layers[goal.w][goal.z]["path_map"].is_point_solid(goal_xy):
 		goal_was_occupied = true
-		layers[goal.z]["occupied"][goal_xy] = false
-		layers[goal.z]["path_map"].set_point_solid(goal_xy, false)
+		layers[goal.w][goal.z]["occupied"][goal_xy] = false
+		layers[goal.w][goal.z]["path_map"].set_point_solid(goal_xy, false)
 
 	var path_array: Array = []
 	var visited: Dictionary = {}
 	var success = _find_recursive_path(start, goal, path_array, visited)
 
 	if start_was_occupied:
-		layers[start.z]["occupied"][start_xy] = true
-		layers[start.z]["path_map"].set_point_solid(start_xy, true)
+		layers[start.w][start.z]["occupied"][start_xy] = true
+		layers[start.w][start.z]["path_map"].set_point_solid(start_xy, true)
 
 	if goal_was_occupied:
-		layers[goal.z]["occupied"][goal_xy] = true
-		layers[goal.z]["path_map"].set_point_solid(goal_xy, true)
+		layers[goal.w][goal.z]["occupied"][goal_xy] = true
+		layers[goal.w][goal.z]["path_map"].set_point_solid(goal_xy, true)
 
 	if not success:
 		return []
 
-	var full_path: Array[Vector3i] = []
+	var full_path: Array[Vector4i] = []
 	for segment in path_array:
 		full_path.append_array(segment)
 
@@ -936,9 +926,9 @@ func get_multi_level_path(start: Vector3i, goal: Vector3i, allow_occupied_goal: 
 
 
 ## Returns if a tile is occupied or not
-func get_tile_occupied(tile: Vector3i) -> bool:
+func get_tile_occupied(tile: Vector4i) -> bool:
 	var tile_coords: Vector2i = Vector2i(tile.x, tile.y)
-	var layer = layers.get(tile.z)
+	var layer = layers.get(tile.w, {}).get(tile.z)
 	
 	if layer == null:
 		push_error("no layer")
@@ -951,24 +941,24 @@ func get_tile_occupied(tile: Vector3i) -> bool:
 	return occupied.get(tile_coords, false)
 
 
-func get_hovered_tile() -> Vector3i:
+func get_hovered_tile() -> Vector4i:
 	if not current_tile_map_layer:
-		return Vector3i(0, 0, 0)
+		return Vector4i(0, 0, 0, 0)
 	var screen_mouse_pos = get_viewport().get_mouse_position()
 	var canvas_transform = get_viewport().get_canvas_transform()
 	var world_mouse_pos = canvas_transform.affine_inverse() * screen_mouse_pos
 	var coords_2d = Vector2i(current_tile_map_layer.local_to_map(world_mouse_pos))
-	return Vector3i(coords_2d.x, coords_2d.y, current_layer)
+	return Vector4i(coords_2d.x, coords_2d.y, current_layer, get_current_map_uid())
 
 
-func get_tile_coords_under_cursor() -> Vector3i:
+func get_tile_coords_under_cursor() -> Vector4i:
 	if not current_tile_map_layer:
-		return Vector3i(0, 0, 0)
+		return Vector4i(0, 0, 0, 0)
 	var screen_mouse_pos = get_viewport().get_mouse_position()
 	var canvas_transform = get_viewport().get_canvas_transform()
 	var world_mouse_pos = canvas_transform.affine_inverse() * screen_mouse_pos
 	var coords_2d = Vector2i(current_tile_map_layer.local_to_map(world_mouse_pos))
-	return Vector3i(coords_2d[0], coords_2d[1], current_layer)
+	return Vector4i(coords_2d[0], coords_2d[1], current_layer, get_current_map_uid())
 
 
 ## @deprecated: use "get_hovered_tile"
@@ -977,7 +967,7 @@ func get_tile_coords() -> Dictionary:
 	var canvas_transform = get_viewport().get_canvas_transform()
 	var world_mouse_pos = canvas_transform.affine_inverse() * screen_mouse_pos
 	var coords_2d = Vector2i(current_tile_map_layer.local_to_map(world_mouse_pos))
-	var coords_3d = Vector3i(coords_2d[0], coords_2d[1], current_layer)
+	var coords_3d = Vector4i(coords_2d[0], coords_2d[1], current_layer, get_current_map_uid())
 	return {
 		"vec3": coords_3d,
 		"vec2": coords_2d
@@ -985,31 +975,28 @@ func get_tile_coords() -> Dictionary:
 
 ## @deprecated: use get_coords(character) from Creature instead
 func get_char_coords(character) -> Dictionary:
-	var pos_3d = Vector3i(
-	character.data.tile_x,
-	character.data.tile_y,
-	character.data.tile_z)
+	var pos_3d = character.data.coords
 	return {
 		"vec3": pos_3d,
 		"vec2": Vector2i(pos_3d.x, pos_3d.y)
 	}
 
 
-func add_to_tile_contents(element, coords: Vector3i):
+func add_to_tile_contents(element, coords: Vector4i):
 	var layer_coords = Vector2i(coords.x, coords.y)
-	if not layers[coords.z]["contents"].has(layer_coords):
-		layers[coords.z]["contents"][layer_coords] = []
-	layers[coords.z]["contents"][layer_coords].append(element)
+	if not layers[coords.w][coords.z]["contents"].has(layer_coords):
+		layers[coords.w][coords.z]["contents"][layer_coords] = []
+	layers[coords.w][coords.z]["contents"][layer_coords].append(element)
 	@warning_ignore("unused_variable")
-	var tile: Array = layers[coords.z]["contents"][layer_coords]
+	var tile: Array = layers[coords.w][coords.z]["contents"][layer_coords]
 	print("test")
 
 
 
-func remove_from_tile_contents(element, coords: Vector3i):
+func remove_from_tile_contents(element, coords: Vector4i):
 	var layer_coords = Vector2i(coords.x, coords.y)
-	if layers[coords.z]["contents"].has(layer_coords):
-		var contents = layers[coords.z]["contents"][layer_coords]
+	if layers[coords.w][coords.z]["contents"].has(layer_coords):
+		var contents = layers[coords.w][coords.z]["contents"][layer_coords]
 		if element in contents:
 			contents.erase(element)
 			
@@ -1017,23 +1004,23 @@ func remove_from_tile_contents(element, coords: Vector3i):
 			for other in contents:
 				if other is ItemContainer:
 					still_has_items = true
-			if not still_has_items and layers[coords.z]["item_visual"].has(layer_coords):
+			if not still_has_items and layers[coords.w][coords.z]["item_visual"].has(layer_coords):
 				remove_item_visual(coords)
 
 
-func remove_item_visual(coords: Vector3i):
+func remove_item_visual(coords: Vector4i):
 	var layer_coords = Vector2i(coords.x, coords.y)
-	var visual = layers[coords.z]["item_visual"].get(layer_coords)
+	var visual = layers[coords.w][coords.z]["item_visual"].get(layer_coords)
 	if visual:
 		visual.queue_free()
-		layers[coords.z]["item_visual"].erase(layer_coords)
+		layers[coords.w][coords.z]["item_visual"].erase(layer_coords)
 
 
 func flash_tile_overlay(tile_pos: Vector2i, colour: Color = Color(0.0, 1.0, 0.0, 1.0)) -> void:
 	var flash_scene = preload("res://interface/local_map/flash_tile_effect.tscn")
 	var flash_instance = flash_scene.instantiate()
 	
-	var tilemap = layers[current_layer]["tile_map"]
+	var tilemap = layers[get_current_map_uid()][current_layer]["tile_map"]
 	var world_pos = tilemap.map_to_local(tile_pos)
 	flash_instance.position = world_pos
 	
@@ -1042,13 +1029,13 @@ func flash_tile_overlay(tile_pos: Vector2i, colour: Color = Color(0.0, 1.0, 0.0,
 	flash_instance.get_node("AnimationPlayer").play("flash")
 
 
-func spawn_creature_at_coords(data_file: String, coords: Vector3i, map_id: String, routine: String = "") -> Creature:
-	return spawner.spawn_creature_at_coords(data_file, coords, map_id, routine)
+func spawn_creature_at_coords(data_file: String, coords: Vector4i, routine: String = "") -> Creature:
+	return spawner.spawn_creature_at_coords(data_file, coords, routine)
 
 
-## takes a tile's coords in either Vector3i or Vector2i format and returns them in pixel format
+## takes a tile's coords in either Vector4i or Vector2i format and returns them in pixel format
 func tile_to_pixels(coords) -> Vector2:
-	if coords is Vector3i:
+	if coords is Vector4i:
 		coords = Vector2i(coords.x, coords.y)
 	elif coords is Vector2i:
 		pass
@@ -1058,35 +1045,38 @@ func tile_to_pixels(coords) -> Vector2:
 	return Vector2((coords.x * Global.TILE_SIZE + Global.TILE_SIZE * 0.5), (coords.y * Global.TILE_SIZE + Global.TILE_SIZE * 0.5))
 
 
-## takes a tile's coords in pixel format and returns it in Vector2i format
+## takes a tile's coords in pixel format and returns it in Vector4i format
 ## second parameter is optional: the z-level of the location, current_layer by default
-func pixels_to_tile(coords: Vector2, level: int = current_layer) -> Vector3i:
+## third parameter is optional: the map uid, current map by default
+func pixels_to_tile(coords: Vector2, level: int = current_layer, map_uid: int = -1) -> Vector4i:
+	if map_uid == -1:
+		map_uid = get_current_map_uid()
 	@warning_ignore("narrowing_conversion")
-	return Vector3i(coords.x / Global.TILE_SIZE, coords.y / Global.TILE_SIZE, level)
+	return Vector4i(coords.x / Global.TILE_SIZE, coords.y / Global.TILE_SIZE, level, map_uid)
 
 
-func _find_recursive_path(start: Vector3i, goal: Vector3i, path_array: Array, visited: Dictionary) -> bool:
+func _find_recursive_path(start: Vector4i, goal: Vector4i, path_array: Array, visited: Dictionary) -> bool:
 	var key = str(start)
 	if visited.has(key):
 		return false
 	visited[key] = true
 	if start.z == goal.z:
-		var path2D: PackedVector2Array = layers[start.z]["path_map"].get_point_path(Vector2i(start.x, start.y), Vector2i(goal.x, goal.y))
+		var path2D: PackedVector2Array = layers[start.w][start.z]["path_map"].get_point_path(Vector2i(start.x, start.y), Vector2i(goal.x, goal.y))
 		if path2D.is_empty():
 			return false
-		var path_3d: Array[Vector3i] = []
+		var path_3d: Array[Vector4i] = []
 		for p in path2D:
 			# Convert from world coordinates to grid coordinates
 			@warning_ignore("integer_division")
-			path_3d.append(Vector3i(int(p.x) / Global.TILE_SIZE, int(p.y) / Global.TILE_SIZE, start.z))
+			path_3d.append(Vector4i(int(p.x) / Global.TILE_SIZE, int(p.y) / Global.TILE_SIZE, start.z, start.w))
 		path_array.append(path_3d)
 		return true
 	# Look for ramps on this level
-	if not layer_links.has(start.z):
+	if not (layer_links.has(start.w) and layer_links[start.w].has(start.z)):
 		print("	not layer_links.has(start.z)")
 		return false
-	for ramp_xy in layer_links[start.z].keys():
-		var pm = layers[start.z]["path_map"]
+	for ramp_xy in layer_links[start.w][start.z].keys():
+		var pm = layers[start.w][start.z]["path_map"]
 		var start_2d = Vector2i(start.x, start.y)
 		var was_solid = pm.is_point_solid(start_2d)
 		if was_solid:
@@ -1100,16 +1090,16 @@ func _find_recursive_path(start: Vector3i, goal: Vector3i, path_array: Array, vi
 		#print("path2ramp last =", last_pos, " expected =", ramp_xy)
 		if last_pos != ramp_xy:
 			continue
-		var path_3d: Array[Vector3i] = []
+		var path_3d: Array[Vector4i] = []
 		for p in path2ramp:
 			# Convert from world coordinates to grid coordinates
 			@warning_ignore("integer_division")
-			path_3d.append(Vector3i(int(p.x) / Global.TILE_SIZE, int(p.y) / Global.TILE_SIZE, start.z))
+			path_3d.append(Vector4i(int(p.x) / Global.TILE_SIZE, int(p.y) / Global.TILE_SIZE, start.z, start.w))
 		path_array.append(path_3d)
-		for link in layer_links[start.z][ramp_xy]:
+		for link in layer_links[start.w][start.z][ramp_xy]:
 			var next_z: int = link[0]
 			var next_pos: Vector2i = link[1]
-			var new_start = Vector3i(next_pos.x, next_pos.y, next_z)
+			var new_start = Vector4i(next_pos.x, next_pos.y, next_z, start.w)
 			if _find_recursive_path(new_start, goal, path_array, visited):
 				return true
 		# Backtrack if this ramp path didn't work out
@@ -1117,7 +1107,7 @@ func _find_recursive_path(start: Vector3i, goal: Vector3i, path_array: Array, vi
 	return false
 
 
-func _apply_step_side_effects(creature: Creature, current_tile: Vector3i, next_tile: Vector3i):
+func _apply_step_side_effects(creature: Creature, current_tile: Vector4i, next_tile: Vector4i):
 	handle_tile_conditions(next_tile, creature)
 	selection_highlight.update_selection_highlight()
 
@@ -1127,29 +1117,27 @@ func _apply_step_side_effects(creature: Creature, current_tile: Vector3i, next_t
 	flash_path([current_tile])
 
 
-func _apply_step_state(creature: Creature, current_tile: Vector3i, next_tile: Vector3i):
+func _apply_step_state(creature: Creature, current_tile: Vector4i, next_tile: Vector4i):
 	var layer_current_tile = Vector2i(current_tile.x, current_tile.y)
 	var layer_next_tile = Vector2i(next_tile.x, next_tile.y)
 
-	layers[current_tile.z]["cover"][layer_current_tile] = Enums.Cover.NONE
-	layers[current_tile.z]["occupied"][layer_current_tile] = false
-	layers[current_tile.z]["path_map"].set_point_solid(layer_current_tile, false)
+	layers[current_tile.w][current_tile.z]["cover"][layer_current_tile] = Enums.Cover.NONE
+	layers[current_tile.w][current_tile.z]["occupied"][layer_current_tile] = false
+	layers[current_tile.w][current_tile.z]["path_map"].set_point_solid(layer_current_tile, false)
 	remove_from_tile_contents(creature, current_tile)
 
-	creature.data.tile_x = next_tile.x
-	creature.data.tile_y = next_tile.y
-	creature.data.tile_z = next_tile.z
+	creature.data.coords = next_tile
 
-	layers[next_tile.z]["cover"][layer_next_tile] = Enums.Cover.QUARTER
-	layers[next_tile.z]["occupied"][layer_next_tile] = true
-	layers[next_tile.z]["path_map"].set_point_solid(layer_next_tile, true)
+	layers[next_tile.w][next_tile.z]["cover"][layer_next_tile] = Enums.Cover.QUARTER
+	layers[next_tile.w][next_tile.z]["occupied"][layer_next_tile] = true
+	layers[next_tile.w][next_tile.z]["path_map"].set_point_solid(layer_next_tile, true)
 	add_to_tile_contents(creature, next_tile)
 
-	creature.visible = (creature.data.tile_z == current_layer)
-	creature.global_position = layers[next_tile.z]["tile_map"].map_to_local(layer_next_tile)
+	creature.visible = (creature.data.coords.z == current_layer)
+	creature.global_position = layers[next_tile.w][next_tile.z]["tile_map"].map_to_local(layer_next_tile)
 	creature.mover.position = Vector2.ZERO
 
-func get_step_cost(current_tile: Vector3i, next_tile: Vector3i) -> float:
+func get_step_cost(current_tile: Vector4i, next_tile: Vector4i) -> float:
 	var current = Vector2i(current_tile.x, current_tile.y)
 	var next = Vector2i(next_tile.x, next_tile.y)
 	var delta = next - current
@@ -1165,7 +1153,7 @@ func get_step_cost(current_tile: Vector3i, next_tile: Vector3i) -> float:
 	
 	return step_cost
 
-func move_char_along_path(creature: Creature, path: Array[Vector3i], step_speed: float) -> bool:
+func move_char_along_path(creature: Creature, path: Array[Vector4i], step_speed: float) -> bool:
 	path_preview.make_inactive()
 
 	creature.interrupted = false
@@ -1194,32 +1182,30 @@ func move_char_along_path(creature: Creature, path: Array[Vector3i], step_speed:
 	Global.game_session.end_async_operation()
 	return true
 
-func move_char_to_tile(creature: Creature, origin: Vector3i, target: Vector3i):
+func move_char_to_tile(creature: Creature, origin: Vector4i, target: Vector4i):
 	path_preview.clear_all()
 	var layer_origin = Vector2i(origin.x, origin.y)
 	var layer_target = Vector2i(target.x, target.y)
 	
-	layers[origin.z]["cover"][layer_origin] = Enums.Cover.NONE
-	layers[origin.z]["occupied"][layer_origin] = false
-	layers[origin.z]["path_map"].set_point_solid(layer_origin, false)
+	layers[origin.w][origin.z]["cover"][layer_origin] = Enums.Cover.NONE
+	layers[origin.w][origin.z]["occupied"][layer_origin] = false
+	layers[origin.w][origin.z]["path_map"].set_point_solid(layer_origin, false)
 	remove_from_tile_contents(creature, origin)
 	
-	creature.data.tile_x = target.x
-	creature.data.tile_y = target.y
-	creature.data.tile_z = target.z
+	creature.data.coords = target
 	
-	layers[target.z]["cover"][layer_target] = Enums.Cover.QUARTER
-	layers[target.z]["occupied"][layer_target] = true
-	layers[target.z]["path_map"].set_point_solid(layer_target, true)
+	layers[target.w][target.z]["cover"][layer_target] = Enums.Cover.QUARTER
+	layers[target.w][target.z]["occupied"][layer_target] = true
+	layers[target.w][target.z]["path_map"].set_point_solid(layer_target, true)
 	add_to_tile_contents(creature, target)
 
-func try_move_char_abs(creature: Creature, origin: Vector3i, target: Vector3i):
+func try_move_char_abs(creature: Creature, origin: Vector4i, target: Vector4i):
 	move_char_to_tile(creature, origin, target)
 
-func select_creature_on_tile(coordinates: Vector3i) -> bool:
+func select_creature_on_tile(coordinates: Vector4i) -> bool:
 	var layer_coords = Vector2i(coordinates.x, coordinates.y)
-	if layers[current_layer]["contents"].has(layer_coords):
-		for element in layers[current_layer]["contents"][layer_coords]:
+	if layers[get_current_map_uid()][current_layer]["contents"].has(layer_coords):
+		for element in layers[get_current_map_uid()][current_layer]["contents"][layer_coords]:
 			if element is Creature:
 				if not Global.game_session.player_lock and element.data.player_controlled:
 					Global.selected_char = element
@@ -1234,15 +1220,15 @@ func select_creature_on_tile(coordinates: Vector3i) -> bool:
 	return false
 
 
-func preview_path(to_tile: Vector3i) -> void:
+func preview_path(to_tile: Vector4i) -> void:
 	var to_tile_vec2 = Vector2i(to_tile.x, to_tile.y)
 	var creature = Global.focus_char
 	if !creature:
 		return
 	var o_coords = get_char_coords(creature)
 	var path = null
-	var path_map = layers[to_tile.z]["path_map"]
-	if not path_map.region.has_point(to_tile_vec2) or path_map.is_point_solid(to_tile_vec2) or layers[to_tile.z]["occupied"].get(to_tile_vec2):
+	var path_map = layers[to_tile.w][to_tile.z]["path_map"]
+	if not path_map.region.has_point(to_tile_vec2) or path_map.is_point_solid(to_tile_vec2) or layers[to_tile.w][to_tile.z]["occupied"].get(to_tile_vec2):
 		path_preview.clear_all()
 		#print("Preview: Invalid target location.")
 		return
@@ -1255,7 +1241,7 @@ func preview_path(to_tile: Vector3i) -> void:
 		return
 
 	var costs = turn_path_array_into_cost_array(path)
-	path_preview.update_path(path, layers[current_layer]["tile_map"], costs)
+	path_preview.update_path(path, layers[get_current_map_uid()][current_layer]["tile_map"], costs)
 
 
 func _get_element_priority(element) -> int:
@@ -1270,9 +1256,9 @@ func _get_element_priority(element) -> int:
 	return 0
 
 
-func get_priority_element_on_tile(coords: Vector3i):
+func get_priority_element_on_tile(coords: Vector4i):
 	var layer_coords = Vector2i(coords.x, coords.y)
-	var elements = layers[coords.z]["contents"].get(layer_coords, [])
+	var elements = layers[coords.w][coords.z]["contents"].get(layer_coords, [])
 
 	var best = null
 	var best_priority: int = -1
@@ -1321,7 +1307,7 @@ func _simple_interact_disambiguation(force_interact: bool = false):
 			else:
 				interact_operate(Global.selected_char, element, coords)
 
-func get_close_to_target(creature: Creature, target: Vector3i, distance: int) -> bool:
+func get_close_to_target(creature: Creature, target: Vector4i, distance: int) -> bool:
 	var char_coords = creature.get_coords()
 	if char_coords.z == target.z and WorldMath.is_in_range(char_coords, target, 1):
 		pass
@@ -1333,11 +1319,11 @@ func get_close_to_target(creature: Creature, target: Vector3i, distance: int) ->
 				return false
 	return true
 
-func interact_operate(creature: Creature, element: Prop, coords: Vector3i):
+func interact_operate(creature: Creature, element: Prop, coords: Vector4i):
 	if get_close_to_target(creature, coords, 1):
 		creature.perform_operate(element)
 
-func interact_grab(creature: Creature, element: ItemContainer, coords: Vector3i):
+func interact_grab(creature: Creature, element: ItemContainer, coords: Vector4i):
 	if get_close_to_target(creature, coords, 1):
 		creature.grab_item_container_from_coords(element, coords)
 
@@ -1352,15 +1338,15 @@ func _on_world_select():
 	#var coords = get_tile_coords_under_cursor()
 	#var layer_coords = Vector2i(coords.x, coords.y)
 	#if Global.selected_char:
-		#if layers[current_layer]["occupied"].get(layer_coords):
+		#if layers[get_current_map_uid()][current_layer]["occupied"].get(layer_coords):
 			#_interact_attack(coords)
 		#else:
 			#interact_move(Global.selected_char, coords)
 
-func _interact_attack(coords: Vector3i):
+func _interact_attack(coords: Vector4i):
 	var layer_coords = Vector2i(coords.x, coords.y)
 	var target: Creature
-	for element in layers[coords.z]["contents"].get(layer_coords):
+	for element in layers[coords.w][coords.z]["contents"].get(layer_coords):
 		if element is Creature:
 			target = element
 			break
@@ -1392,56 +1378,54 @@ func calculate_ap_cost(cost: float, current_available_mp: float, mp_per_ap: floa
 		return ap_consumed
 
 
-## Returns map index using the range found in the pos.z.
-func get_map_index(pos: Vector3i) -> int:
-	@warning_ignore("integer_division")
-	return pos.z / 1000
+## Returns the map uid stored in the w component of the position.
+func get_map_index(pos: Vector4i) -> int:
+	return pos.w
 
 
-func teleport(character: Creature, target: Vector3i):
-	var origin = character.get_coords()
+func teleport(creature: Creature, target: Vector4i):
+	var origin = creature.get_coords()
 	var layer_origin = Vector2i(origin.x, origin.y)
 	var layer_target = Vector2i(target.x, target.y)
-	var path_map = layers[target.z]["path_map"]
+	var path_map = layers[target.w][target.z]["path_map"]
 	
-	if not path_map.region.has_point(layer_target) or path_map.is_point_solid(layer_target) or layers[target.z]["occupied"].get(layer_target):
+	if not path_map.region.has_point(layer_target) or path_map.is_point_solid(layer_target) or layers[target.w][target.z]["occupied"].get(layer_target):
 		print("Invalid target location.")
 		return
 	
-	character.global_position = layers[target.z]["tile_map"].map_to_local(layer_origin)
-	move_char_to_tile(character, origin, target)
-	character.global_position = layers[target.z]["tile_map"].map_to_local(layer_target)
-	character.mover.position = Vector2.ZERO # Very necessary because of position/global_position mismatch during real-time move
+	creature.global_position = layers[target.w][target.z]["tile_map"].map_to_local(layer_origin)
+	move_char_to_tile(creature, origin, target)
+	creature.global_position = layers[target.w][target.z]["tile_map"].map_to_local(layer_target)
+	creature.mover.position = Vector2.ZERO # Very necessary because of position/global_position mismatch during real-time move
 	
-	character.mover._on_stop_all_movement()
+	creature.mover._on_stop_all_movement()
 	
-	var origin_map_index: int = get_map_index(origin)
-	var target_map_index: int = get_map_index(target)
-	if origin_map_index != target_map_index:
-		character.data.map_id = Global.map_manager.get_map_from_index(target_map_index).id
-		var origin_map_data: MapData = Global.map_manager.get_map_data_from_index(origin_map_index)
-		var target_map_data: MapData = Global.map_manager.get_map_data_from_index(target_map_index)
-		Global.map_manager.transfer_creature(character, origin_map_data.root, target_map_data.root)
+	var origin_map_uid: int = get_map_index(origin)
+	var target_map_uid: int = get_map_index(target)
+	if origin_map_uid != target_map_uid:
+		var origin_map: Map = Global.map_manager.get_map_from_uid(origin_map_uid)
+		var target_map: Map = Global.map_manager.get_map_from_uid(target_map_uid)
+		Global.map_manager.transfer_creature(creature, origin_map, target_map)
 
-	character.visible = (character.data.tile_z == current_layer)
+	creature.visible = (creature.data.coords.w == current_map.uid and creature.data.coords.z == current_layer)
 	SignalBus.update_all_character_ui.emit()
 	selection_highlight.update_selection_highlight()
 	#SignalBus.sight_check.emit(target, map)
 
 
-func interact_move(character: Creature, target: Vector3i):
+func interact_move(character: Creature, target: Vector4i):
 	var origin = character.get_coords()
 	var layer_origin = Vector2i(origin.x, origin.y)
 	var layer_target = Vector2i(target.x, target.y)
 	var path = null
-	var path_map = layers[target.z]["path_map"]
+	var path_map = layers[target.w][target.z]["path_map"]
 	if not path_map.region.has_point(layer_target):
 		print("Invalid target location.")
 		return
 	if path_map.is_point_solid(layer_target):
 		print("Invalid target location.")
 		return
-	if layers[target.z]["occupied"].get(layer_target):
+	if layers[target.w][target.z]["occupied"].get(layer_target):
 		print("Invalid target location.")
 		return
 
@@ -1462,16 +1446,16 @@ func interact_move(character: Creature, target: Vector3i):
 		move_char_along_path(character, path, step_speed)
 	else:
 		character.mover.begin_path(path)
-	character.visible = (character.data.tile_z == current_layer)
+	character.visible = (character.data.coords.z == current_layer)
 	if character == Global.selected_char:
 		SignalBus.update_all_character_ui.emit()
 	selection_highlight.update_selection_highlight()
 
 
-func handle_tile_conditions(tile: Vector3i, entity):
+func handle_tile_conditions(tile: Vector4i, entity):
 	var layer_tile: Vector2i = Vector2i(tile.x, tile.y)
-	if layers[tile.z]["contents"].has(layer_tile):
-		for element in layers[tile.z]["contents"][layer_tile]:
+	if layers[tile.w][tile.z]["contents"].has(layer_tile):
+		for element in layers[tile.w][tile.z]["contents"][layer_tile]:
 			if element is AreaCondition and element.trigger == Enums.AreaConditionTrigger.ENTER:
 				element.apply_to_entity(entity)
 
@@ -1484,7 +1468,7 @@ func flash_path(path: Array) -> void:
 			flash_tile_overlay(point_coords)
 
 
-func visualize_area(tiles: Array[Vector3i], rect_container: Array, line_container: Array, colour: Color = Color8(0, 255, 0, 255)) -> void:
+func visualize_area(tiles: Array[Vector4i], rect_container: Array, line_container: Array, colour: Color = Color8(0, 255, 0, 255)) -> void:
 	# Convert tiles array to a set for fast lookup
 	var tile_set = {}
 	for tile in tiles:
@@ -1505,12 +1489,12 @@ func visualize_area(tiles: Array[Vector3i], rect_container: Array, line_containe
 		# Draw border lines where there's no adjacent tile
 		draw_tile_borders(tile, tile_set, pos, line_container, colour)
 
-func draw_tile_borders(tile: Vector3i, tile_set: Dictionary, pixel_pos: Vector2, line_container: Array, colour) -> void:
+func draw_tile_borders(tile: Vector4i, tile_set: Dictionary, pixel_pos: Vector2, line_container: Array, colour) -> void:
 	var directions = [
-		{"offset": Vector3i(-1, 0, 0), "start": Vector2(0, 0), "end": Vector2(0, Global.TILE_SIZE)},  # LEFT
-		{"offset": Vector3i(1, 0, 0), "start": Vector2(Global.TILE_SIZE, 0), "end": Vector2(Global.TILE_SIZE, Global.TILE_SIZE)},  # RIGHT
-		{"offset": Vector3i(0, -1, 0), "start": Vector2(0, 0), "end": Vector2(Global.TILE_SIZE, 0)},  # UP (north)
-		{"offset": Vector3i(0, 1, 0), "start": Vector2(0, Global.TILE_SIZE), "end": Vector2(Global.TILE_SIZE, Global.TILE_SIZE)}  # DOWN (south)
+		{"offset": Vector4i(-1, 0, 0, 0), "start": Vector2(0, 0), "end": Vector2(0, Global.TILE_SIZE)},  # LEFT
+		{"offset": Vector4i(1, 0, 0, 0), "start": Vector2(Global.TILE_SIZE, 0), "end": Vector2(Global.TILE_SIZE, Global.TILE_SIZE)},  # RIGHT
+		{"offset": Vector4i(0, -1, 0, 0), "start": Vector2(0, 0), "end": Vector2(Global.TILE_SIZE, 0)},  # UP (north)
+		{"offset": Vector4i(0, 1, 0, 0), "start": Vector2(0, Global.TILE_SIZE), "end": Vector2(Global.TILE_SIZE, Global.TILE_SIZE)}  # DOWN (south)
 	]
 	
 	for dir in directions:
@@ -1562,7 +1546,7 @@ func time_effects_on_creatures(n):
 
 
 func establish_initial_creature_visibility() -> void:
-	SignalBus.update_visibility.emit(current_map.id, current_layer)
+	SignalBus.update_visibility.emit(current_map.uid, current_layer)
 
 
 func _ready() -> void:

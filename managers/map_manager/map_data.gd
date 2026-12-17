@@ -3,9 +3,11 @@ extends Resource
 class_name MapData
 
 var id: int = 0
-var root: Map = null
+var uid: int = -1
 var name: String = ""
-var base_z: int
+
+var root: Map = null
+
 var layer_ids: Array[int] = []
 
 

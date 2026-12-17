@@ -17,11 +17,11 @@ func update_selection_highlight():
 	var tile_pos: Vector2i
 	
 	if target is Creature:
-		if target.data.tile_z != wm.current_layer:
+		if target.data.coords.z != wm.current_layer:
 			self.visible = false
 			return
-		tile_pos = Vector2i(target.data.tile_x, target.data.tile_y)
-	elif target is Vector3i:
+		tile_pos = Vector2i(target.data.coords.x, target.data.coords.y)
+	elif target is Vector4i:
 		if target.z != wm.current_layer:
 			self.visible = false
 			return

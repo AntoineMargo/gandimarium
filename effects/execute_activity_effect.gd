@@ -22,8 +22,8 @@ func apply_context(ctx: Context) -> bool:
 	var new_context: ActivityContext = clone_context(ctx)
 	var instance = activity.duplicate(true)
 	instance.imported_context = new_context
-	var target_point: Vector3i
-	if ctx.target is Vector3i:
+	var target_point: Vector4i
+	if ctx.target is Vector4i:
 		target_point = ctx.target
 	else:
 		target_point = ctx.target.get_coords()

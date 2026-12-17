@@ -3,20 +3,20 @@ class_name NoiseManager
 
 var wm = null
 
-func check_path_to_noise(origin: Vector3i, goal: Vector3i) -> float:
+func check_path_to_noise(origin: Vector4i, goal: Vector4i) -> float:
 	if origin.z != goal.z:
 		return 999
 		
-	var noise_map = wm.layers[origin.z]["noise_map"]
-	var tile_map = wm.layers[origin.z]["tile_map"]
+	var noise_map = wm.layers[origin.w][origin.z]["noise_map"]
+	var tile_map = wm.layers[origin.w][origin.z]["tile_map"]
 
 	var path: PackedVector2Array = noise_map.get_point_path(Vector2i(origin.x, origin.y), Vector2i(goal.x, goal.y))
 	if path:
 		return calculate_noise_path_2D(path, tile_map)
 	return 999
 
-func check_vertical_noise(origin: Vector3i, goal: Vector3i) -> float:
-	var path = WorldMath.bresenham_line_3d(origin.x, origin.y, origin.z, goal.x, goal.y, goal.z)
+func check_vertical_noise(origin: Vector4i, goal: Vector4i) -> float:
+	var path = WorldMath.bresenham_line_3d(origin.x, origin.y, origin.z, goal.x, goal.y, goal.z, origin.w)
 	var cost = calculate_noise_path_3D(path)
 	return cost
 
@@ -32,8 +32,8 @@ func calculate_noise_path_3D(path) -> float:
 
 		var delta = curr - prev
 		
-		var prev_map = wm.layers[prev.z]["tile_map"]
-		var curr_map = wm.layers[curr.z]["tile_map"]
+		var prev_map = wm.layers[prev.w][prev.z]["tile_map"]
+		var curr_map = wm.layers[curr.w][curr.z]["tile_map"]
 		
 		var prev_tile_data = prev_map.get_cell_tile_data(Vector2i(prev.x, prev.y))
 		var curr_tile_data = curr_map.get_cell_tile_data(Vector2i(curr.x, curr.y))
@@ -91,12 +91,12 @@ func calculate_noise_path_2D(path, tile_map) -> float:
 	
 	return total_cost
 
-func get_sound_vector(origin: Vector3i, sound: Vector3i) -> Vector3i:
+func get_sound_vector(origin: Vector4i, sound: Vector4i) -> Vector4i:
 	if origin == sound:
-		return Vector3i.ZERO
+		return Vector4i.ZERO
 	
-	var dir: Vector3i = sound - origin
-	return Vector3i(sign(dir.x), sign(dir.y), sign(dir.z))
+	var dir: Vector4i = sound - origin
+	return Vector4i(sign(dir.x), sign(dir.y), sign(dir.z), 0)
 
 
 
@@ -120,12 +120,12 @@ func get_sound_vector(origin: Vector3i, sound: Vector3i) -> Vector3i:
 
 
 const DIRS = [
-	Vector3i(-1,0,0),
-	Vector3i(1,0,0),
-	Vector3i(0,-1,0),
-	Vector3i(0,1,0),
-	Vector3i(0,0,-1),
-	Vector3i(0,0,1)
+	Vector4i(-1,0,0,0),
+	Vector4i(1,0,0,0),
+	Vector4i(0,-1,0,0),
+	Vector4i(0,1,0,0),
+	Vector4i(0,0,-1,0),
+	Vector4i(0,0,1,0)
 ]
 
 var sound_map = null
@@ -138,35 +138,38 @@ func setup_noise_manager() -> void:
 func create_sound_map() -> void:
 	sound_map = {}
 
-	for z in wm.layers.keys():
-		sound_map[z] = []
+	for map_uid in wm.layers.keys():
+		sound_map[map_uid] = {}
+		for z in wm.layers[map_uid].keys():
+			sound_map[map_uid][z] = []
 
-		for x in range(wm.map_width):
-			sound_map[z].append([])
+			for x in range(wm.map_width):
+				sound_map[map_uid][z].append([])
 
-			for y in range(wm.map_height):
-				sound_map[z][x].append(-1)
+				for y in range(wm.map_height):
+					sound_map[map_uid][z][x].append(-1)
 
 func create_buckets() -> void:
 	buckets = []
 	for i in range(50):
 		buckets.append([])
 
-func get_noise_value_at_pos(pos: Vector3i) -> int:
-	return sound_map[pos.z][pos.x][pos.y]
+func get_noise_value_at_pos(pos: Vector4i) -> int:
+	return sound_map[pos.w][pos.z][pos.x][pos.y]
 
-func propagate_sound(origin: Vector3i, sound_power: int):
-	for z in sound_map:
-		for x in range(wm.map_width):
-			for y in range(wm.map_height):
-				sound_map[z][x][y] = -1
+func propagate_sound(origin: Vector4i, sound_power: int):
+	for map_uid in sound_map.keys():
+		for z in sound_map[map_uid].keys():
+			for x in range(wm.map_width):
+				for y in range(wm.map_height):
+					sound_map[map_uid][z][x][y] = -1
 
 	for b in buckets:
 		b.clear()
 
 	sound_power = min(sound_power, buckets.size() - 1)
 
-	sound_map[origin.z][origin.x][origin.y] = sound_power
+	sound_map[origin.w][origin.z][origin.x][origin.y] = sound_power
 	buckets[sound_power].append(origin)
 
 	for power in range(sound_power, 0, -1):
@@ -175,7 +178,7 @@ func propagate_sound(origin: Vector3i, sound_power: int):
 
 				var n = tile + dir
 
-				if !sound_map.has(n.z):
+				if not (sound_map.has(n.w) and sound_map[n.w].has(n.z)):
 					continue
 
 				if n.x < 0 or n.y < 0:
@@ -186,7 +189,7 @@ func propagate_sound(origin: Vector3i, sound_power: int):
 				var cost: int
 
 				if dir.z == 0:
-					cost = 1 + get_horizontal_cost(n.x, n.y, n.z)
+					cost = 1 + get_horizontal_cost(n)
 				else:
 					cost = 1 + get_vertical_cost(tile, dir)
 					if cost >= 2: # If there's a roof/floor
@@ -197,14 +200,14 @@ func propagate_sound(origin: Vector3i, sound_power: int):
 				if new_power <= 0:
 					continue
 
-				if new_power > sound_map[n.z][n.x][n.y]:
-					sound_map[n.z][n.x][n.y] = new_power
+				if new_power > sound_map[n.w][n.z][n.x][n.y]:
+					sound_map[n.w][n.z][n.x][n.y] = new_power
 					buckets[new_power].append(n)
 
-func get_horizontal_cost(x:int, y:int, z:int) -> int:
+func get_horizontal_cost(tile: Vector4i) -> int:
 
-	var coords = Vector2i(x, y)
-	var tilemap = wm.layers[z]["tile_map"]
+	var coords = Vector2i(tile.x, tile.y)
+	var tilemap = wm.layers[tile.w][tile.z]["tile_map"]
 	var tile_data = tilemap.get_cell_tile_data(coords)
 
 	if tile_data:
@@ -227,7 +230,7 @@ func get_horizontal_cost(x:int, y:int, z:int) -> int:
 
 	return 1
 
-func get_vertical_cost(tile: Vector3i, dir: Vector3i) -> int:
+func get_vertical_cost(tile: Vector4i, dir: Vector4i) -> int:
 
 	var check_z : int
 	var coords = Vector2i(tile.x, tile.y)
@@ -237,10 +240,10 @@ func get_vertical_cost(tile: Vector3i, dir: Vector3i) -> int:
 	else:
 		check_z = tile.z + 1
 
-	if !wm.layers.has(check_z):
+	if not (wm.layers.has(tile.w) and wm.layers[tile.w].has(check_z)):
 		return 100
 
-	var tilemap = wm.layers[check_z]["tile_map"]
+	var tilemap = wm.layers[tile.w][check_z]["tile_map"]
 	var tile_data = tilemap.get_cell_tile_data(coords)
 
 	if !tile_data:

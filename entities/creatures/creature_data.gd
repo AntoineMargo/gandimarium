@@ -65,10 +65,7 @@ class_name CreatureData
 @export_range(0, 10000) var social: int = 10000
 
 # Tactical information
-@export var map_id: String = ""
-@export var tile_x: int = 0
-@export var tile_y: int = 0
-@export var tile_z: int = 0
+@export var coords: Vector4i = Vector4i(0, 0, 0, 0)
 
 ## Creature is not deleted from game_state when it dies.
 @export var permanent: bool = true

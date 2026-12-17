@@ -22,7 +22,7 @@ func apply_context(ctx: Context) -> bool:
 
 
 #func apply_context(ctx: Context) -> bool:
-	#if ctx.target is Vector3i:
+	#if ctx.target is Vector4i:
 		#var prop_data = Library.get_prop(prop_id)
 		#var prop: Prop = Global.world_manager.spawn_prop_at_pos_from_data(prop_data, ctx.target, ctx)
 		#ctx.created_props.append(prop)

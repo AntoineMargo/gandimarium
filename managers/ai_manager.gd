@@ -15,7 +15,7 @@ func clear_data() -> void:
 	active_number = 0
 	last_performed_routine = 0
 
-func sight_check(origin: Vector3i, map: Map):
+func sight_check(origin: Vector4i, map: Map):
 	for creature in map.creatures:
 		if creature.data.player_controlled == false and creature.data.state == Enums.State.CONSCIOUS:
 			var creature_coords = creature.get_coords()
@@ -26,7 +26,7 @@ func sight_check(origin: Vector3i, map: Map):
 					creature.evaluate_entering_crisis(potential_creature)
 					SignalBus.stop_all_movement.emit()
 
-func hearing_check(origin: Vector3i, strength: int, map: Map):
+func hearing_check(origin: Vector4i, strength: int, map: Map):
 	for creature in map.creatures:
 		if creature.data.player_controlled == false and creature.data.state == Enums.State.CONSCIOUS:
 			var creature_coords = creature.get_coords()

@@ -1,8 +1,6 @@
 extends Node
 class_name MapManager
 
-const MAP_SPACING: int = 1000
-
 var next_map_index: int = 0
 
 var maps: Dictionary[int, MapData] = {}
@@ -30,11 +28,7 @@ func change_map() -> void:
 
 ## Assumes the creature is on a loaded map at the moment of call.
 func get_map_of_creature(creature: Creature) -> Map:
-	var creature_map_id: String = creature.data.map_id
-	for map_data in maps.values():
-		if map_data.root.id == creature_map_id:
-			return map_data.root
-	return null
+	return get_map_from_uid(creature.get_coords().w)
 
 
 func get_map_data_from_index(index: int) -> MapData:
@@ -77,19 +71,31 @@ func get_map_layer_from_layer_id(layer_id: int, map_id: String) -> TileMapLayer:
 	return null
 
 
-func get_map_index(coords: Vector3i) -> int:
-	@warning_ignore("integer_division")
-	return coords.z / 1000
+## The map's uid is stored in the w component of the tile coords.
+func get_map_index(coords: Vector4i) -> int:
+	return coords.w
 
 
-func get_map_data_from_coords(coords: Vector3i) -> MapData:
-	var map_index: int = get_map_index(coords)
-	return get_map_data_from_index(map_index)
+func get_map_data_from_coords(coords: Vector4i) -> MapData:
+	return get_map_data_from_uid(coords.w)
 
 
-func get_map_from_coords(coords: Vector3i) -> Map:
-	var map_index: int = get_map_index(coords)
-	return get_map_from_index(map_index)
+func get_map_from_coords(coords: Vector4i) -> Map:
+	return get_map_from_uid(coords.w)
+
+
+func get_map_data_from_uid(uid: int) -> MapData:
+	for map_data in maps.values():
+		if map_data.root and map_data.root.uid == uid:
+			return map_data
+	return null
+
+
+func get_map_from_uid(uid: int) -> Map:
+	var map_data: MapData = get_map_data_from_uid(uid)
+	if not map_data:
+		return null
+	return map_data.root
 
 
 func get_current_map() -> Map:
@@ -142,29 +148,19 @@ func setup_map(map: Map) -> MapData:
 	return map_data
 
 
-func offset_layers(element: Node, offset: int) -> void:
-	for child in element.get_children():
-		if child is TileMapLayer:
-			var child_id = child.get("id")
-			if child_id:
-				child.id += offset
-		offset_layers(child, offset)
-
-
 func create_map_data(map: Map) -> MapData:
 	var new_map_data: MapData = MapData.new()
 
 	new_map_data.id = next_map_index
-	new_map_data.base_z = next_map_index * MAP_SPACING
-
-	offset_layers(map, new_map_data.base_z)
 
 	new_map_data.root = map
 	new_map_data.name = map.id
+	new_map_data.uid = map.uid
 
 	for child in map.get_children():
-		if child is TileMapLayer and child.get("id"):
-			new_map_data.layer_ids.append(child.id)
+		if child is TileMapLayer:
+			var id =  child.get("id")
+			new_map_data.layer_ids.append(id)
 
 	maps[next_map_index] = new_map_data
 	next_map_index += 1
@@ -190,7 +186,7 @@ func remove_map(map_id: int) -> void:
 	if removed_map_id == current_map_id:
 		change_map()
 	
-	Global.world_manager.remove_map_data(map_data.layer_ids)
+	Global.world_manager.remove_map_data(map_data.root.uid, map_data.layer_ids)
 
 	map_data.root.free()
 

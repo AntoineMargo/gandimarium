@@ -1,7 +1,7 @@
 extends PropNode
 class_name PortalProp
 
-@export var destination: Vector3i = Vector3i(29, 30 ,0)
+@export var destination: Vector4i = Vector4i(29, 30, 0, 1)
 
 func setup(ctx: Context) -> void:
 	var map_data: MapData = ctx.created_maps[0]
@@ -13,4 +13,4 @@ func operate(creature: Creature):
 	Global.world_manager.teleport(creature, destination)
 
 #func operate(creature: Creature):
-	#Global.world_manager.teleport(creature, Vector3i(29, 30, 1500))
+	#Global.world_manager.teleport(creature, Vector4i(29, 30, 1500))

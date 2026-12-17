@@ -33,7 +33,7 @@ class_name Item
 }
 
 #@export_storage var uid: int = 0
-#@export_storage var owner = null # Resource? Vector3i for Props?
+#@export_storage var owner = null # Resource? Vector4i for Props?
 #@export_storage var owner_uid: int = 0
 
 func get_attack_variants(category: Enums.AttackCategory) -> Dictionary[Enums.AttackType, ActivityVariant]:

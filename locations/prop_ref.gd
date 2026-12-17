@@ -1,15 +1,13 @@
 extends Resource
 class_name PropRef
 
-var map_id: String = ""
-var pos: Vector3i = Vector3i(-1, -1, -1)
+var pos: Vector4i = Vector4i(-1, -1, -1, -1)
 
 func get_prop() -> Prop:
 	return null
 
 
-func _init(m: String, p: Vector3i) -> void:
-	map_id = m
+func _init(p: Vector4i) -> void:
 	pos = p
 	#prop = node
 

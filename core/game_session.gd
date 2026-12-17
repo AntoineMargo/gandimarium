@@ -45,7 +45,7 @@ var active_party: Party = null
 var player_party: Party = null
 
 var activity_handler: Activity = null
-var last_hovered_tile: Vector3i
+var last_hovered_tile: Vector4i
 var pending_crisis_operation_count: int = 0
 
 var session_half_ready: bool = false
@@ -91,7 +91,7 @@ func end_async_operation() -> void:
 		#return false
 
 
-func handle_world_hover(tile: Vector3i) -> void:
+func handle_world_hover(tile: Vector4i) -> void:
 	if Input.is_action_pressed("Ctrl") and Global.selected_char and not activity_handler:
 		var selected_weapon_activity: Activity = Global.selected_char.get_selected_weapon_activity()
 		if !selected_weapon_activity:

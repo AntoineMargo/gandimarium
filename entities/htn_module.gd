@@ -99,7 +99,7 @@ func choose_target(wanted_act: WantedAct, planned_act: PlannedAct, report: Dicti
 							var distance: int = requirement_to.pre_executed.reach
 							var origin = report["creature"].get_coords()
 							var path = wm.path_to_adjacency(target, origin, distance)
-							var in_range_tile: Vector3i = path[-1]
+							var in_range_tile: Vector4i = path[-1]
 							planned_act.targets.append(in_range_tile)
 							requirement_to.position = in_range_tile
 
@@ -240,7 +240,7 @@ func update_positions(wanted_acts: Array[WantedAct], planned_acts: Array[Planned
 	if planned_act.targets.is_empty():
 		return
 	
-	var new_position: Vector3i = planned_act.targets[-1]
+	var new_position: Vector4i = planned_act.targets[-1]
 	
 	i += 1
 	while i < wanted_acts.size():
@@ -275,7 +275,7 @@ func produce_sequence(report) -> Array[PlannedAct]:
 			planned_act.position = report["original_pos"]
 			if i > 0:
 				var previous_planned_act: PlannedAct = planned_acts[i - 1]
-				if previous_planned_act and previous_planned_act.position != Vector3i(-1, -1, -1):
+				if previous_planned_act and previous_planned_act.position != Vector4i(-1, -1, -1, -1):
 					planned_act.position = previous_planned_act.position
 			planned_act.activity_variant = find_best_activity(wanted_act, report)
 			if planned_act.activity_variant == null:

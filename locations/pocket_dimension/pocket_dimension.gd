@@ -1,16 +1,16 @@
 extends Map
 class_name Dimension
 
-var portal_location: Vector3i = Vector3i(0, 0, 0)
+var portal_location: Vector4i = Vector4i(0, 0, 0, 0)
 
-func find_ejection_spots(destination: Vector3i, amount: int) -> Array[Vector3i]:
-	var result: Array[Vector3i] = []
+func find_ejection_spots(destination: Vector4i, amount: int) -> Array[Vector4i]:
+	var result: Array[Vector4i] = []
 
 	if amount <= 0:
 		return result
 
-	var pos: Vector3i = destination
-	var direction: Vector3i = Vector3i.RIGHT
+	var pos: Vector4i = destination
+	var direction: Vector4i = Vector4i(1, 0, 0, 0)
 	var steps: int = 1
 
 	while result.size() < amount:
@@ -24,13 +24,13 @@ func find_ejection_spots(destination: Vector3i, amount: int) -> Array[Vector3i]:
 					if result.size() >= amount:
 						return result
 
-			direction = Vector3i(-direction.y, direction.x, direction.z)
+			direction = Vector4i(-direction.y, direction.x, direction.z, 0)
 
 		steps += 1
 
 	return result
 
 func destroy_self() -> void:
-	var spots: Array[Vector3i] = find_ejection_spots(portal_location, creatures.size())
+	var spots: Array[Vector4i] = find_ejection_spots(portal_location, creatures.size())
 	for i in range(creatures.size() - 1, -1, -1):
 		Global.world_manager.teleport(creatures[i], spots[i])

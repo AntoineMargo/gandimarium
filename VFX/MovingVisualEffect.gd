@@ -24,7 +24,7 @@ var total_path_length: float = 0.0
 var distance_travelled: float = 0.0
 var path_segment_index: int = 1
 
-var target_tile: Vector3i
+var target_tile: Vector4i
 
 # Runtime
 
@@ -74,7 +74,7 @@ func launch_with_payload(ctx: ActivityContext):
 		launch(ctx.user_pos, ctx.target_pos, ctx)
 
 
-func launch(from_tile: Vector3i, to_tile: Vector3i, ctx: ActivityContext) -> void:
+func launch(from_tile: Vector4i, to_tile: Vector4i, ctx: ActivityContext) -> void:
 	var wm = Global.world_manager
 	var from_pos: Vector2 = wm.tile_to_pixels(from_tile)
 	var to_pos: Vector2 = wm.tile_to_pixels(to_tile)
@@ -234,7 +234,7 @@ func spawn_general_hit_effect(pos: Vector2, ctx: ActivityContext) -> void:
 func spawn_specific_hit_effects(ctx: ActivityContext):
 	var wm = Global.world_manager
 
-	var affected_tiles: Array[Vector3i] = ctx.affected_tiles
+	var affected_tiles: Array[Vector4i] = ctx.affected_tiles
 	if affected_tiles.is_empty():
 		return
 

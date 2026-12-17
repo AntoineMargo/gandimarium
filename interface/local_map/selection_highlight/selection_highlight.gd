@@ -17,7 +17,7 @@ func update_selection_highlight():
 		visible = false
 		return
 
-	if wm.current_map.id == target.data.map_id and wm.current_layer == target.data.tile_z:
+	if wm.current_map.uid == target.data.coords.w and wm.current_layer == target.data.coords.z:
 		visible = true
 	else:
 		visible = false

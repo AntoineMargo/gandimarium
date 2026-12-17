@@ -12,7 +12,7 @@ var target_roll: int = 0
 var result: int = 0
 #var degree: int = 0
 
-var affected_tiles: Array[Vector3i] = []
+var affected_tiles: Array[Vector4i] = []
 
 var projectile_instance: MovingVisualEffect = null
 

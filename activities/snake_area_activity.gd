@@ -4,22 +4,22 @@ class_name SnakeAreaActivity
 var is_dragging: bool = false
 var spread_left: int = 0
 
-#func handle_hover(_tile: Vector3i) -> void:
+#func handle_hover(_tile: Vector4i) -> void:
 	#pass
 
-func handle_hover(tile: Vector3i) -> void:
-	var tiles: Array[Vector3i] = [tile]
+func handle_hover(tile: Vector4i) -> void:
+	var tiles: Array[Vector4i] = [tile]
 	wm.clear_visualization(wm.preview_visualized_rects, wm.preview_visualized_lines)
 	if not WorldMath.is_in_range(user_pos, tile, reach) or not WorldMath.has_line_of_sight_tile(user_pos, tile):
 		wm.visualize_area(tiles, wm.preview_visualized_rects, wm.preview_visualized_lines, Color(255, 0, 0, 255))
 		return
 	wm.visualize_area(tiles, wm.preview_visualized_rects, wm.preview_visualized_lines)
 
-func compute_affected_area(_target_location: Vector3i) -> Array[Vector3i]:
-	var tiles: Array[Vector3i] = []
+func compute_affected_area(_target_location: Vector4i) -> Array[Vector4i]:
+	var tiles: Array[Vector4i] = []
 	return tiles
 
-func step_toward(a: Vector3i, b: Vector3i) -> Vector3i:
+func step_toward(a: Vector4i, b: Vector4i) -> Vector4i:
 	var dx = sign(b.x - a.x)
 	var dy = sign(b.y - a.y)
 	@warning_ignore("unused_variable")
@@ -27,9 +27,9 @@ func step_toward(a: Vector3i, b: Vector3i) -> Vector3i:
 
 	# orthogonal only
 	if abs(b.x - a.x) > abs(b.y - a.y):
-		return a + Vector3i(dx,0,0)
+		return a + Vector4i(dx,0,0,0)
 	else:
-		return a + Vector3i(0,dy,0)
+		return a + Vector4i(0,dy,0,0)
 
 func start_drag():
 	var start_tile = wm.get_hovered_tile()
@@ -119,7 +119,7 @@ func execute() -> void:
 	if target_points:
 		resolve_with_targets(target_points)
 	else:
-		Global.game_session.last_hovered_tile = Vector3i(-1,-1,-1)
+		Global.game_session.last_hovered_tile = Vector4i(-1,-1,-1,-1)
 		resolve_ui()
 
 func resolve_ui() -> void:
@@ -174,7 +174,7 @@ func resolve_with_targets(targets: Array) -> void:
 		final_targets = make_targets_unique(final_targets)
 
 	for final_target in final_targets:
-		var target_pos: Vector3i = final_target.get_coords() if final_target is Entity else final_target
+		var target_pos: Vector4i = final_target.get_coords() if final_target is Entity else final_target
 		var ctx = _build_context(shared_ctx, target_pos)
 		var passes_all_filters = true
 		for filter in target_filters:

@@ -836,7 +836,7 @@ func add_container_to_inventory(container: ItemContainer) -> void:
 		SignalBus.message.emit("Picked up %s." % container.item.name)
 
 
-func grab_item_container_from_coords(item_container: ItemContainer, coords: Vector3i) -> void:
+func grab_item_container_from_coords(item_container: ItemContainer, coords: Vector4i) -> void:
 	initialize_item_container(item_container)
 	Global.world_manager.remove_from_tile_contents(item_container, coords)
 	data.inventory.add_container(item_container)
@@ -1197,17 +1197,8 @@ func set_cooperative(target_id: int, value: int) -> void:
 	data.relationships.set_cooperative(target_id, value)
 
 
-func get_map_id() -> String:
-	return data.map_id
-
-
-func get_coords() -> Vector3i:
-	var pos_3d = Vector3i(
-		data.tile_x,
-		data.tile_y,
-		data.tile_z
-	)
-	return pos_3d
+func get_coords() -> Vector4i:
+	return data.coords
 
 
 func get_size_in_tiles() -> Vector2i:
@@ -1224,22 +1215,20 @@ func get_size_in_tiles() -> Vector2i:
 	return Vector2i(1, 1)
 
 
-func get_footprint() -> Array[Vector3i]:
+func get_footprint() -> Array[Vector4i]:
 	var coords = get_coords()
-	var tiles: Array[Vector3i] = []
+	var tiles: Array[Vector4i] = []
 	var dimensions: Vector2i = get_size_in_tiles()
 
 	for x in range(dimensions.x):
 		for y in range(dimensions.y):
-			tiles.append(coords + Vector3i(x, y, 0))
+			tiles.append(coords + Vector4i(x, y, 0, 0))
 
 	return tiles
 
 
-func set_coords(new_coords: Vector3i) -> void:
-	data.tile_x = new_coords.x
-	data.tile_y = new_coords.y
-	data.tile_z = new_coords.z
+func set_coords(new_coords: Vector4i) -> void:
+	data.coords = new_coords
 
 
 func get_current_spell_rank_table() -> SpellCosts:
@@ -1587,21 +1576,21 @@ func turn_start() -> void:
 
 func handle_tile_conditions() -> void:
 	var wm = Global.world_manager
-	if not wm or not wm.layers.has(data.tile_z):
+	if not wm or not (wm.layers.has(data.coords.w) and wm.layers[data.coords.w].has(data.coords.z)):
 		return
-	var layer_tile: Vector2i = Vector2i(data.tile_x, data.tile_y)
-	if wm.layers[data.tile_z]["contents"].has(layer_tile):
-		for element in wm.layers[data.tile_z]["contents"][layer_tile]:
+	var layer_tile: Vector2i = Vector2i(data.coords.x, data.coords.y)
+	if wm.layers[data.coords.w][data.coords.z]["contents"].has(layer_tile):
+		for element in wm.layers[data.coords.w][data.coords.z]["contents"][layer_tile]:
 			if element is AreaCondition and element.trigger == Enums.AreaConditionTrigger.TURN_START:
 				element.apply_to_entity(self)
 
 
-func sight_check(target_tile: Vector3i, creature: Creature = null) -> bool: 
+func sight_check(target_tile: Vector4i, creature: Creature = null) -> bool: 
 	if not creature:
 		push_warning("No creature as argument to sight_check.")
 		return false
 
-	var origin_tile = Vector3i(data.tile_x, data.tile_y, data.tile_z)
+	var origin_tile = get_coords()
 	if WorldMath.pos_in_range_weighted_3d(origin_tile, target_tile, (data.base_stats.get_aptitude(Enums.Aptitude.SENSE) * 4)):
 		if WorldMath.has_line_of_sight_tile(origin_tile, target_tile):
 			var sight = creature.data.sight
@@ -1655,11 +1644,11 @@ func decay_needs(n) -> void:
 
 func destroy_self() -> void:
 	var wm = Global.world_manager
-	var layer_coords = Vector2i(data.tile_x, data.tile_y)
-	if wm and wm.layers.has(data.tile_z):
-		wm.layers[data.tile_z]["path_map"].set_point_solid(layer_coords, false)
-		wm.layers[data.tile_z]["cover"][layer_coords] = Enums.Cover.NONE
-		wm.layers[data.tile_z]["occupied"][layer_coords] = false
+	var layer_coords = Vector2i(data.coords.x, data.coords.y)
+	if wm and wm.layers.has(data.coords.w) and wm.layers[data.coords.w].has(data.coords.z):
+		wm.layers[data.coords.w][data.coords.z]["path_map"].set_point_solid(layer_coords, false)
+		wm.layers[data.coords.w][data.coords.z]["cover"][layer_coords] = Enums.Cover.NONE
+		wm.layers[data.coords.w][data.coords.z]["occupied"][layer_coords] = false
 		wm.remove_from_tile_contents(self, get_coords())
 	Global.state_manager.unregister_creature(self)
 	#var map = Global.map_manager.get_map_by_id(data.map_id)
@@ -1712,9 +1701,9 @@ func handle_event(reaction_event: ReactionEvent) -> void:
 				return
 
 
-func update_visibility(map_id: String, current_layer: int) -> void:
+func update_visibility(map_uid: int, current_layer: int) -> void:
 	if node:
-		node.update_visibility(map_id, current_layer)
+		node.update_visibility(map_uid, current_layer)
 
 
 func loading_helper() -> void:

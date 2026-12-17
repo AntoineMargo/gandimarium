@@ -43,7 +43,7 @@ func close_door_if_open():
 
 func open_door_if_encountered(tile):
 	if not creature.data.player_controlled:
-		var elements = wm.layers[tile.z]["contents"].get(Vector2i(tile.x, tile.y), [])
+		var elements = wm.layers[tile.w][tile.z]["contents"].get(Vector2i(tile.x, tile.y), [])
 		for element in elements:
 			if element is Door:
 				door = element
@@ -52,15 +52,15 @@ func open_door_if_encountered(tile):
 			door.operate(creature)
 
 func move_to_next_point(delta):
-	var old_point: Vector3i = creature.get_coords()
-	var point: Vector3i = path[path_index]
-	var next_point: Vector3i
+	var old_point: Vector4i = creature.get_coords()
+	var point: Vector4i = path[path_index]
+	var next_point: Vector4i
 	if path_index + 1 < path.size():
 		next_point = path[path_index + 1]
 	else:
 		next_point = path[path_index]
 
-	creature.visible = (creature.data.tile_z == wm.current_layer)
+	creature.visible = (creature.data.coords.w == wm.current_map.uid and creature.data.coords.z == wm.current_layer)
 
 	var target = wm.tile_to_pixels(point)
 
@@ -97,7 +97,7 @@ func _on_stop_all_movement():
 		return
 
 	var old_coords = creature.get_coords()
-	var closest_tile = wm.pixels_to_tile(global_position, old_coords.z)
+	var closest_tile = wm.pixels_to_tile(global_position, old_coords.z, old_coords.w)
 
 	global_position = wm.tile_to_pixels(closest_tile)
 	active = false

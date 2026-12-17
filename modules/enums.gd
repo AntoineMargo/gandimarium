@@ -416,7 +416,9 @@ enum ActivityTag {
 	SPELL,
 	WEAPON_ATTACK,
 	HOSTILE,
-	BENEFICIAL
+	BENEFICIAL,
+	ATMOSPHERIC,
+	GROUND
 }
 
 enum TileTag {
